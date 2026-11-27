@@ -9,6 +9,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 type OneOrMany<T> = T | T[];
 export interface GalleryQuery {
+	page?: 'list' | 'buttons' | 'design' | 'overlays';
 	/** 'none' or a comparison id from comparisons.ts. */
 	compare?: string;
 	content?: 'everyday' | 'stress' | 'photos';
@@ -63,6 +64,7 @@ export async function openGallery(page: Page, query: GalleryQuery = {}): Promise
 		await page.goto(url);
 		await gallery.waitFor({ timeout: 120_000 });
 	}
+	if (query.page && query.page !== 'list') return gallery;
 	const current = page.locator('[data-variant="current"]').first();
 	await current.waitFor();
 	return current;

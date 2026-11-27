@@ -2,6 +2,7 @@ import { chromium, expect, test, type Locator, type Page } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { DEVICE } from '../devices';
 import { aimCamera, installCamera } from './camera';
 import {
 	addItemByTyping,
@@ -236,7 +237,7 @@ test('the item detail sheet fits a phone without scrolling', async ({ page }) =>
 	// An iPhone 17 in portrait. The sheet is compact on purpose: name and
 	// quantity share a row, the labels ride as placeholders, and the aisles are
 	// an icon grid. So every field and every seeded aisle is on screen at once.
-	await page.setViewportSize({ width: 402, height: 874 });
+	await page.setViewportSize(DEVICE.iphone17.viewport);
 	await registerAccount(page, 'Layoutde');
 	await createList(page, 'Layoutprobe');
 	await openListView(page);
@@ -536,7 +537,7 @@ async function darkest(page: Page, clip: { x: number; y: number; width: number; 
 test('an iPad mini held landscape lays out as a tablet, a phone held landscape as a phone', async ({
 	page
 }) => {
-	await page.setViewportSize({ width: 1133, height: 744 });
+	await page.setViewportSize(DEVICE.ipadMiniLandscape.viewport);
 	await registerAccount(page, 'Layoutipad');
 	await createList(page, 'Layoutprobe');
 
@@ -603,13 +604,13 @@ test('an iPad mini held landscape lays out as a tablet, a phone held landscape a
 
 	// Safari on an iPad mini held landscape, under its tab, tab-bar and
 	// favourites bars, still counts as a tablet.
-	await page.setViewportSize({ width: 1133, height: 560 });
+	await page.setViewportSize(DEVICE.ipadMiniLandscape.browser);
 	const short = await actions.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
 	expect(new Set(short).size, 'a short iPad keeps the row').toBe(1);
 
 	// An iPad mini held portrait with large text: the row wraps rather than
 	// running off the screen.
-	await page.setViewportSize({ width: 744, height: 1133 });
+	await page.setViewportSize(DEVICE.ipadMiniPortrait.viewport);
 	await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
 	const right = await page.locator('.app-shell').evaluate((el) => el.getBoundingClientRect().right);
 	const ends = await actions.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
@@ -673,7 +674,7 @@ test('the scanner keeps its size from the camera to the product found', async ({
 // face and its latest change under the name, a long name, and an empty list
 // with neither. A card's count is centred with its ⋮.
 test('home cards are one height, with the count centred', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
+	await page.setViewportSize(DEVICE.iphone16e.viewport);
 	await registerAccount(page, 'Layoutcards');
 	await createList(page, 'Kurz');
 	await openListView(page);
@@ -746,7 +747,7 @@ test('the invite QR fits a small phone’s share sheet with four members', async
 	page,
 	browser
 }) => {
-	await page.setViewportSize({ width: 412, height: 839 });
+	await page.setViewportSize(DEVICE.pixel9a.browser);
 	await registerAccount(page, 'Layoutqr');
 	await createList(page, 'Probe');
 	for (const n of [2, 3, 4]) {

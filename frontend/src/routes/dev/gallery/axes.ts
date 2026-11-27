@@ -11,7 +11,7 @@ export type Theme = 'light' | 'dark';
 type Density = 'comfortable' | 'compact' | 'list';
 type View = 'shop' | 'list';
 
-type Page = 'list' | 'buttons' | 'design';
+type Page = 'list' | 'buttons' | 'design' | 'overlays';
 
 export interface GalleryState {
 	/** The list's states, the button family (ButtonGallery) or the design system (DesignGallery). */
@@ -58,7 +58,8 @@ export const AXES = {
 		choices: [
 			['list', 'Liste'],
 			['buttons', 'Buttons'],
-			['design', 'Gestaltung']
+			['design', 'Gestaltung'],
+			['overlays', 'Dialoge & Blätter']
 		],
 		default: 'list'
 	},

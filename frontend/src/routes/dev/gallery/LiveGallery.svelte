@@ -13,6 +13,7 @@
 	import GalleryPreview from './GalleryPreview.svelte';
 	import ButtonGallery from './ButtonGallery.svelte';
 	import DesignGallery from './DesignGallery.svelte';
+	import OverlayGallery from './OverlayGallery.svelte';
 	import { fixtures } from './fixtures';
 	import { AXES, AXIS_IDS, parseState, toSearch, type Axis, type GalleryState } from './axes';
 	import { COMPARISONS, CURRENT } from './comparisons';
@@ -146,6 +147,8 @@
 		{#key s.locale}<ButtonGallery themes={s.theme} width={s.width} />{/key}
 	{:else if s.page === 'design'}
 		{#key s.locale}<DesignGallery themes={s.theme} />{/key}
+	{:else if s.page === 'overlays'}
+		{#key s.locale}<OverlayGallery />{/key}
 	{:else}
 		<p class="hint">
 			Tippen hakt in der jeweiligen Vorschau ab. Mengen und Entfernen im Detail funktionieren lokal;

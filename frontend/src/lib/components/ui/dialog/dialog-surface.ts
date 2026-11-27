@@ -3,7 +3,7 @@
 // 16px in from the screen's edges, padded 16px like a sheet, its blocks 16px
 // apart, never taller than the visible viewport (a long one scrolls inside).
 export const dialogSurface =
-	'fixed top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh)/2)] left-1/2 z-(--layer-modal) grid max-h-[calc(var(--vv-height,100dvh)-2rem)] w-full max-w-[min(calc(100%-2rem),var(--dialog-max))] -translate-1/2 gap-4 overflow-y-auto p-4 text-sm text-foreground outline-none duration-(--motion-pop) data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95';
+	'fixed top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh)/2)] left-1/2 z-(--layer-modal) grid max-h-[calc(var(--vv-height,100dvh)-2rem)] w-full max-w-[min(calc(100%-2rem),var(--dialog-max))] -translate-1/2 gap-4 overflow-y-auto p-4 text-sm text-foreground outline-none transition-none duration-(--motion-pop) data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95';
 
 /**
  * Keeps a centred fixed dialog inside the visual viewport while an on-screen
