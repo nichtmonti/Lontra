@@ -401,7 +401,7 @@
 	"home_leave_confirm_last": "Du bist das einzige Mitglied von „{name}“. Wenn du die Liste verlässt, wird sie mit allen Artikeln gelöscht, und das lässt sich nicht rückgängig machen.",
 	"home_rename_shared_label": "Name für alle",
 	"home_rename_local_label": "Name nur für dich",
-	"home_rename_local_hint": "Nur du siehst ihn, auf allen deinen Geräten. Leer lassen, um den Namen für alle zu sehen.",
+	"home_rename_local_hint": "Nur du siehst ihn, auf allen deinen Geräten.",
 	"home_card_activity": "{who} · {when}",
 	"home_card_activity_you": "Du",
 	"list_shared_name": "Bei anderen: „{name}“",

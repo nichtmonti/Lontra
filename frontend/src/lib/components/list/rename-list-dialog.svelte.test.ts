@@ -59,9 +59,7 @@ describe('RenameListDialog', () => {
 		expect(own.value).toBe('');
 		expect(own.placeholder).toBe('Zuhause');
 		expect(within(dialog).getByLabelText<HTMLInputElement>('Name für alle').value).toBe('Zuhause');
-		expect(
-			within(dialog).getByText('Nur du siehst ihn, auf allen deinen Geräten.', { exact: false })
-		).toBeDefined();
+		expect(within(dialog).getByText('Nur du siehst ihn, auf allen deinen Geräten.')).toBeDefined();
 
 		await fireEvent.input(own, { target: { value: ' Zuhause bei Anna ' } });
 		await fireEvent.click(within(dialog).getByRole('button', { name: 'Speichern' }));

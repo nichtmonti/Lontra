@@ -417,7 +417,7 @@
 	"home_leave_confirm_last": "You are the only member of “{name}”. Leaving deletes the list and all its items, and this cannot be undone.",
 	"home_rename_shared_label": "Name for everyone",
 	"home_rename_local_label": "Name just for you",
-	"home_rename_local_hint": "Only you see it, on all your devices. Leave it empty to see the name for everyone.",
+	"home_rename_local_hint": "Only you see it, on all your devices.",
 	"home_card_activity": "{who} · {when}",
 	"home_card_activity_you": "You",
 	"list_shared_name": "Others see “{name}”",
