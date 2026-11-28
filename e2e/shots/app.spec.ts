@@ -594,7 +594,7 @@ for (const locale of LOCALES) {
 			await hold(READ);
 			await tap(0, sheet.getByRole('button', { name: msg(locale, 'share_create_link') }));
 			await expect(page.getByTestId('invite-link')).toBeVisible();
-			const invite = await page.locator('[data-testid="invite-link"] span').innerText();
+			const invite = await page.getByTestId('invite-link').inputValue();
 			await hold(READ);
 			await tap(0, sheet.getByText(msg(locale, 'share_qr'), { exact: true }));
 			await hold(READ);

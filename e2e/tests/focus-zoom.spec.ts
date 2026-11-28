@@ -4,7 +4,8 @@ import {
 	addVirtualAuthenticator,
 	createList,
 	nicknameField,
-	openListView
+	openListView,
+	showInviteLink
 } from './helpers';
 
 // iOS Safari zooms the viewport whenever a focused text control computes below
@@ -115,6 +116,18 @@ for (const vp of VIEWPORTS) {
 				await row.locator('.row-name').click();
 				await expectNoZoom(page, 'item detail sheet', page.locator('#detail-note'));
 				await page.keyboard.press('Escape');
+
+				await page.getByTestId('list-menu').click();
+				await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
+				const inviteLink = await showInviteLink(page);
+				await expectNoZoom(page, 'share sheet', inviteLink);
+				await page.keyboard.press('Escape');
+
+				await page.goto(`${listUrl}/import`);
+				await expectNoZoom(page, 'import paste', page.locator('#import-text'));
+				await page.locator('#import-text').fill('Milch\nBrot');
+				await page.getByRole('button', { name: 'Weiter' }).click();
+				await expectNoZoom(page, 'import review', page.locator('#import-target'));
 
 				await page.goto('/settings');
 				// The nickname row opens its prompt ([D-269]).

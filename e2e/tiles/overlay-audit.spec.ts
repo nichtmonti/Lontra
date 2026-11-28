@@ -212,6 +212,8 @@ interface Measurement {
 	vw: number;
 	vh: number;
 	smallControls: string[];
+	/** Visible text inputs/textareas/selects below iOS Safari's 16px no-zoom floor. */
+	smallFonts: string[];
 	unhittablePrimary: string | null;
 	unhittableInput: string | null;
 	/** The lowest bottom edge of a visible button or input. */
@@ -245,11 +247,36 @@ async function measureOverlay(el: Locator, kind: OverlaySpec['kind']): Promise<M
 		);
 
 		const smallControls: string[] = [];
+		const smallFonts: string[] = [];
+		const nonTextTypes = new Set([
+			'checkbox',
+			'radio',
+			'file',
+			'range',
+			'color',
+			'hidden',
+			'button',
+			'submit',
+			'reset',
+			'image'
+		]);
 		let controlsBottom = 0;
-		for (const ctrl of elNode.querySelectorAll<HTMLElement>('button, input')) {
+		for (const ctrl of elNode.querySelectorAll<HTMLElement>('button, input, textarea, select')) {
 			const r = ctrl.getBoundingClientRect();
 			if (r.width === 0 && r.height === 0) continue;
 			controlsBottom = Math.max(controlsBottom, r.bottom);
+			const isTextControl =
+				ctrl.tagName === 'TEXTAREA' ||
+				ctrl.tagName === 'SELECT' ||
+				(ctrl instanceof HTMLInputElement && !nonTextTypes.has(ctrl.type));
+			if (isTextControl) {
+				const fontSize = parseFloat(getComputedStyle(ctrl).fontSize);
+				if (fontSize < 16) {
+					smallFonts.push(
+						`${ctrl.tagName.toLowerCase()}[${ctrl.id || ctrl.getAttribute('aria-label') || ctrl.getAttribute('placeholder')}] ${fontSize}px`
+					);
+				}
+			}
 			// Skip icon buttons whose hit area expands to >= 44px via ::after
 			// (`hit-target` or `size-10` icon buttons with `after:-inset-1`, [D-312]).
 			const isIconExpanded =
@@ -305,6 +332,7 @@ async function measureOverlay(el: Locator, kind: OverlaySpec['kind']): Promise<M
 			vw,
 			vh,
 			smallControls,
+			smallFonts,
 			unhittablePrimary,
 			unhittableInput,
 			controlsBottom,
@@ -336,6 +364,7 @@ function checkMeasurement(
 	if (m.docOverflowX > 1)
 		findings.push(`${tag}: document horizontal overflow +${m.docOverflowX}px`);
 	for (const c of m.smallControls) findings.push(`${tag}: small control ${c}`);
+	for (const f of m.smallFonts) findings.push(`${tag}: focus-zoom risk (<16px) ${f}`);
 	if (m.envBottom !== safeArea.bottom) {
 		findings.push(`${tag}: env(safe-area-inset-bottom) ${m.envBottom}px, set ${safeArea.bottom}px`);
 	}

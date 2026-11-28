@@ -60,7 +60,7 @@ describe('CategoryFormSheet — saving', () => {
 	// closes only once the first save has been written.
 	it('adds one category for a double tap', async () => {
 		let finish!: () => void;
-		vi.mocked(addCategory).mockImplementation(
+		vi.mocked(addCategory).mockImplementationOnce(
 			() => new Promise<string>((r) => (finish = () => r('cat-new')))
 		);
 		render(CategoryFormSheet, { props: props({ kind: 'add' }, []) });
@@ -72,6 +72,19 @@ describe('CategoryFormSheet — saving', () => {
 
 		await waitFor(() => expect(addCategory).toHaveBeenCalled());
 		expect(addCategory).toHaveBeenCalledTimes(1);
+	});
+
+	it('submits through the native form when triggered from the name field', async () => {
+		const p = props({ kind: 'add' }, []);
+		render(CategoryFormSheet, { props: p });
+
+		const nameInput = await screen.findByLabelText<HTMLInputElement>('Name');
+		await fireEvent.input(nameInput, { target: { value: 'Bäckerei' } });
+		await fireEvent.submit(nameInput.form!);
+
+		await waitFor(() => expect(p.onclose).toHaveBeenCalledTimes(1));
+		expect(addCategory).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(addCategory).mock.calls[0][1].name).toBe('Bäckerei');
 	});
 });
 

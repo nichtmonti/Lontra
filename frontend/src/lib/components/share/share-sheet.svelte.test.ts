@@ -79,7 +79,8 @@ describe('ShareSheet', () => {
 		});
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-abc')).toBeDefined();
+			const input = screen.getByDisplayValue<HTMLInputElement>('https://example.test/join#tok-abc');
+			expect(input.readOnly).toBe(true);
 		});
 
 		expect(vi.mocked(activeInvite)).toHaveBeenCalledWith('list-1');
@@ -91,13 +92,15 @@ describe('ShareSheet', () => {
 		const qrChoice = screen.getByRole('tab', { name: 'QR' });
 		expect(linkChoice.getAttribute('aria-selected')).toBe('true');
 		expect(qrChoice.getAttribute('aria-selected')).toBe('false');
-		expect(screen.getByRole('tabpanel').textContent).toContain('https://example.test/join#tok-abc');
+		expect(
+			within(screen.getByRole('tabpanel')).getByDisplayValue('https://example.test/join#tok-abc')
+		).toBeDefined();
 		expect(screen.queryByText('Scannen zum Beitreten')).toBeNull();
 		await fireEvent.click(qrChoice);
 		await waitFor(() => expect(qrChoice.getAttribute('aria-selected')).toBe('true'));
 		expect(linkChoice.getAttribute('aria-selected')).toBe('false');
 		expect(screen.getByText('Scannen zum Beitreten')).toBeDefined();
-		expect(screen.queryByText('https://example.test/join#tok-abc')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-abc')).toBeNull();
 	});
 
 	it('lists the members in the order they joined, not by account id', async () => {
@@ -214,7 +217,7 @@ describe('ShareSheet', () => {
 		render(ShareSheet, { open: true, listId: 'list-2', onclose: vi.fn() });
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-old')).toBeDefined();
+			expect(screen.getByDisplayValue('https://example.test/join#tok-old')).toBeDefined();
 		});
 
 		// [D-351] Only revoking is red: a new link leaves the list one that works.
@@ -234,7 +237,7 @@ describe('ShareSheet', () => {
 		await fireEvent.click(create);
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-new')).toBeDefined();
+			expect(screen.getByDisplayValue('https://example.test/join#tok-new')).toBeDefined();
 		});
 		// Reset must read as a *done* event, not a silent token swap: a toast,
 		// as every done-message, says the old link is gone.
@@ -245,7 +248,7 @@ describe('ShareSheet', () => {
 		// The old link must be gone from the screen too — resetting is the way a
 		// user kills a link they already sent someone, so continuing to offer it
 		// for copying would defeat the whole action.
-		expect(screen.queryByText('https://example.test/join#tok-old')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-old')).toBeNull();
 	});
 
 	it('"Link zurückziehen" leaves no link, and "Link erstellen" makes one ([D-310])', async () => {
@@ -259,7 +262,7 @@ describe('ShareSheet', () => {
 		);
 
 		render(ShareSheet, { open: true, listId: 'list-2', onclose: vi.fn() });
-		await screen.findByText('https://example.test/join#tok-old');
+		await screen.findByDisplayValue('https://example.test/join#tok-old');
 
 		// Like the reset it retires the link already sent, so it is confirmed.
 		await fireEvent.click(screen.getByRole('button', { name: 'Link zurückziehen' }));
@@ -274,11 +277,11 @@ describe('ShareSheet', () => {
 			)
 		);
 		expect(vi.mocked(revokeInvite)).toHaveBeenCalledWith('list-2');
-		expect(screen.queryByText('https://example.test/join#tok-old')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-old')).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Neuer Link' })).toBeNull();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Link erstellen' }));
-		expect(await screen.findByText('https://example.test/join#tok-new')).toBeDefined();
+		expect(await screen.findByDisplayValue('https://example.test/join#tok-new')).toBeDefined();
 		expect(vi.mocked(resetInvite)).toHaveBeenCalledWith('list-2');
 		expect(screen.queryByText(/Link zurückgezogen/)).toBeNull();
 	});
@@ -293,7 +296,7 @@ describe('ShareSheet', () => {
 		vi.mocked(revokeInvite).mockResolvedValue();
 
 		const { rerender } = render(ShareSheet, { open: true, listId: 'list-2', onclose: vi.fn() });
-		await screen.findByText('https://example.test/join#tok-old');
+		await screen.findByDisplayValue('https://example.test/join#tok-old');
 		await fireEvent.click(screen.getByRole('button', { name: 'Link zurückziehen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Zurückziehen' }));
 		await waitFor(() => expect(showToast).toHaveBeenCalled());
@@ -305,7 +308,7 @@ describe('ShareSheet', () => {
 		expect(await screen.findByText('Diese Liste hat gerade keinen Einladungslink.')).toBeDefined();
 		expect(screen.getByRole('button', { name: 'Link erstellen' })).toBeDefined();
 		expect(screen.queryByText(/Link zurückgezogen/)).toBeNull();
-		expect(screen.queryByText('https://example.test/join#tok-old')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-old')).toBeNull();
 		expect(vi.mocked(resetInvite)).not.toHaveBeenCalled();
 	});
 
@@ -317,7 +320,7 @@ describe('ShareSheet', () => {
 		vi.mocked(revokeInvite).mockRejectedValue(new Error('Serverfehler'));
 
 		render(ShareSheet, { open: true, listId: 'list-2', onclose: vi.fn() });
-		await screen.findByText('https://example.test/join#tok-old');
+		await screen.findByDisplayValue('https://example.test/join#tok-old');
 		await fireEvent.click(screen.getByRole('button', { name: 'Link zurückziehen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Zurückziehen' }));
 
@@ -340,7 +343,7 @@ describe('ShareSheet', () => {
 		render(ShareSheet, { open: true, listId: 'list-2', onclose: vi.fn() });
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-old')).toBeDefined();
+			expect(screen.getByDisplayValue('https://example.test/join#tok-old')).toBeDefined();
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Neuer Link' }));
@@ -352,7 +355,7 @@ describe('ShareSheet', () => {
 		);
 		// A failed rotation may still have committed server-side, so the old link
 		// may already be dead — it must not stay on screen as if the reset hadn't happened.
-		expect(screen.queryByText('https://example.test/join#tok-old')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-old')).toBeNull();
 		// …but the retry is right there, the confirmation's own button — and it
 		// mints for real on the second attempt.
 		vi.mocked(resetInvite).mockResolvedValue(
@@ -361,7 +364,7 @@ describe('ShareSheet', () => {
 		await fireEvent.click(within(dialog).getByRole('button', { name: 'Neuen Link erstellen' }));
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-new')).toBeDefined();
+			expect(screen.getByDisplayValue('https://example.test/join#tok-new')).toBeDefined();
 		});
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
@@ -400,7 +403,7 @@ describe('ShareSheet', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
 
 		await waitFor(() => {
-			expect(screen.getByText('https://example.test/join#tok-old')).toBeDefined();
+			expect(screen.getByDisplayValue('https://example.test/join#tok-old')).toBeDefined();
 		});
 		expect(vi.mocked(resetInvite)).not.toHaveBeenCalled();
 	});
@@ -415,12 +418,12 @@ describe('ShareSheet', () => {
 		vi.mocked(activeInvite).mockResolvedValueOnce(invite({ list: 'list-1', token: 'tok-one' }));
 
 		const { rerender } = render(ShareSheet, { open: true, listId: 'list-1', onclose: vi.fn() });
-		expect(await screen.findByText('https://example.test/join#tok-one')).toBeDefined();
+		expect(await screen.findByDisplayValue('https://example.test/join#tok-one')).toBeDefined();
 
 		let answerTwo!: (inv: Invite) => void;
 		vi.mocked(activeInvite).mockReturnValueOnce(new Promise((r) => (answerTwo = r)));
 		await rerender({ open: true, listId: 'list-2', onclose: vi.fn() });
-		expect(screen.queryByText('https://example.test/join#tok-one')).toBeNull();
+		expect(screen.queryByDisplayValue('https://example.test/join#tok-one')).toBeNull();
 
 		// A late answer for list-1 must not overwrite list-2's.
 		let answerOneAgain!: (inv: Invite) => void;
@@ -430,10 +433,10 @@ describe('ShareSheet', () => {
 			invite({ id: 'inv-2', list: 'list-2', token: 'tok-two' })
 		);
 		await rerender({ open: true, listId: 'list-2', onclose: vi.fn() });
-		expect(await screen.findByText('https://example.test/join#tok-two')).toBeDefined();
+		expect(await screen.findByDisplayValue('https://example.test/join#tok-two')).toBeDefined();
 		answerOneAgain(invite({ list: 'list-1', token: 'tok-one' }));
 		answerTwo(invite({ id: 'inv-2b', list: 'list-2', token: 'tok-stale' }));
 		await new Promise((r) => setTimeout(r, 0));
-		expect(screen.getByText('https://example.test/join#tok-two')).toBeDefined();
+		expect(screen.getByDisplayValue('https://example.test/join#tok-two')).toBeDefined();
 	});
 });

@@ -189,7 +189,7 @@ export async function showInviteLink(page: Page, create = 'Link erstellen'): Pro
 export async function inviteLinkFor(page: Page): Promise<string> {
 	await page.getByTestId('list-menu').click();
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
-	const link = await (await showInviteLink(page)).locator('span').innerText();
+	const link = await (await showInviteLink(page)).inputValue();
 	await page.keyboard.press('Escape');
 	return link;
 }

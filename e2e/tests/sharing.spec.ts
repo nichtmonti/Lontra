@@ -87,9 +87,9 @@ test(
 		await expect(
 			pageA.getByText('Neuer Link erstellt. Der alte funktioniert nicht mehr.')
 		).toBeVisible();
-		const linkText = pageA.locator('[data-testid="invite-link"] span');
-		await expect(linkText).not.toHaveText(oldLink);
-		const newLink = await linkText.innerText();
+		const linkInput = pageA.getByTestId('invite-link');
+		await expect(linkInput).not.toHaveValue(oldLink);
+		const newLink = await linkInput.inputValue();
 		await pageA.keyboard.press('Escape');
 
 		// The OLD link is now dead — a fresh, signed-out visitor sees the §7.6

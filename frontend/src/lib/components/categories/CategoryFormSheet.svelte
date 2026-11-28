@@ -160,65 +160,80 @@
 </script>
 
 <Sheet open={target !== null} title={formTitle} {onclose}>
-	<Field error={takenError}>
-		<FieldLabel for="ce-form-name">
-			{t('common_name')}
-		</FieldLabel>
-		<Input
-			id="ce-form-name"
-			dir="auto"
-			maxlength={maxBytesFor('list_categories', 'name')}
-			bind:value={draftName}
-			placeholder={namePlaceholder}
-		/>
-	</Field>
-	<Field>
-		<FieldLabel id="ce-form-emoji">{t('categories_emoji')}</FieldLabel>
-		<RadioGroup.Root
-			bind:value={draftIcon}
-			aria-labelledby="ce-form-emoji"
-			data-testid="emoji-grid"
-			orientation="horizontal"
-			class="grid grid-cols-6 gap-1.5"
-		>
-			{#each EMOJI_PICK as emoji (emoji)}
-				<PickerTile
-					value={emoji}
-					aria-label={emoji}
-					class="icon-plate grid aspect-square place-items-center rounded-control border border-border hover:border-line-strong"
-				>
-					<CategoryIcon icon={emoji} chip={2.25} />
-				</PickerTile>
-			{/each}
-		</RadioGroup.Root>
-	</Field>
-	<Field>
-		<FieldLabel id="ce-form-color">{t('categories_color')}</FieldLabel>
-		<RadioGroup.Root
-			bind:value={draftColor}
-			aria-labelledby="ce-form-color"
-			data-testid="color-grid"
-			orientation="horizontal"
-			class="flex flex-wrap gap-2"
-		>
-			{#each PALETTE as token (token)}
-				<PickerTile
-					value={token}
-					aria-label={t(COLOR_LABEL_KEYS[token])}
-					style={categoryStyle(token)}
-					class="size-11 rounded-full bg-(--c) border-2 border-surface ring-1 ring-border hover:ring-line-strong"
-				/>
-			{/each}
-		</RadioGroup.Root>
-	</Field>
-	{#if mode === 'edit' && editingTemplate}
-		<Button variant="ghost" class="ce-reset w-full" onclick={() => void resetForm()}>
-			{t('categories_reset_default')}
-		</Button>
-	{/if}
+	<form
+		id="ce-form"
+		class="flex flex-col gap-4"
+		onsubmit={(event) => {
+			event.preventDefault();
+			void saveForm();
+		}}
+	>
+		<Field error={takenError}>
+			<FieldLabel for="ce-form-name">
+				{t('common_name')}
+			</FieldLabel>
+			<Input
+				id="ce-form-name"
+				dir="auto"
+				enterkeyhint="done"
+				maxlength={maxBytesFor('list_categories', 'name')}
+				bind:value={draftName}
+				placeholder={namePlaceholder}
+			/>
+		</Field>
+		<Field>
+			<FieldLabel id="ce-form-emoji">{t('categories_emoji')}</FieldLabel>
+			<RadioGroup.Root
+				bind:value={draftIcon}
+				aria-labelledby="ce-form-emoji"
+				data-testid="emoji-grid"
+				orientation="horizontal"
+				class="grid grid-cols-6 gap-1.5"
+			>
+				{#each EMOJI_PICK as emoji (emoji)}
+					<PickerTile
+						value={emoji}
+						aria-label={emoji}
+						class="icon-plate grid aspect-square place-items-center rounded-control border border-border hover:border-line-strong"
+					>
+						<CategoryIcon icon={emoji} chip={2.25} />
+					</PickerTile>
+				{/each}
+			</RadioGroup.Root>
+		</Field>
+		<Field>
+			<FieldLabel id="ce-form-color">{t('categories_color')}</FieldLabel>
+			<RadioGroup.Root
+				bind:value={draftColor}
+				aria-labelledby="ce-form-color"
+				data-testid="color-grid"
+				orientation="horizontal"
+				class="flex flex-wrap gap-2"
+			>
+				{#each PALETTE as token (token)}
+					<PickerTile
+						value={token}
+						aria-label={t(COLOR_LABEL_KEYS[token])}
+						style={categoryStyle(token)}
+						class="size-11 rounded-full bg-(--c) border-2 border-surface ring-1 ring-border hover:ring-line-strong"
+					/>
+				{/each}
+			</RadioGroup.Root>
+		</Field>
+		{#if mode === 'edit' && editingTemplate}
+			<Button
+				type="button"
+				variant="ghost"
+				class="ce-reset w-full"
+				onclick={() => void resetForm()}
+			>
+				{t('categories_reset_default')}
+			</Button>
+		{/if}
+	</form>
 	<!-- Save stays on screen while the pickers scroll ([D-327]). -->
 	{#snippet footer()}
-		<Button type="button" class="ce-form-save w-full" onclick={() => void saveForm()}>
+		<Button type="submit" form="ce-form" class="ce-form-save w-full">
 			{t('common_save')}
 		</Button>
 	{/snippet}

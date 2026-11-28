@@ -40,8 +40,7 @@
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { fieldClass } from '#lib/components/ui/input/field-class.js';
-	import { cn } from '#lib/utils.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { Segmented } from '#lib/components/ui/segmented/index.js';
 	import Link from '@lucide/svelte/icons/link';
 	import QrCode from '@lucide/svelte/icons/qr-code';
@@ -277,12 +276,16 @@
 						{#snippet panel(mode)}
 							{#if mode === 'link'}
 								<div class="flex flex-col gap-2">
-									<div
-										class={cn(fieldClass, 'invite-link font-mono text-sm text-muted-foreground')}
+									<Input
+										type="url"
+										readonly
+										value={url}
+										dir="ltr"
+										aria-label={t('share_invite_link')}
+										class="invite-link font-mono text-muted-foreground"
 										data-testid="invite-link"
-									>
-										<span class="block truncate" dir="ltr">{url}</span>
-									</div>
+										onfocus={(event) => event.currentTarget.select()}
+									/>
 									<!-- Sharing is the sheet's job, so it is the primary ([D-284]). -->
 									<div class="grid grid-cols-2 gap-2">
 										<Button onclick={() => void handleShare(url)}>
