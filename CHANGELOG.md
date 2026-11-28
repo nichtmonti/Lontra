@@ -8,7 +8,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 
 ## Unreleased
 
-- **Press Enter to save a category, and tap the invite link to select it.** The category form submits with Enter from its name field, and the share sheet’s invite link is a selectable, scrollable read-only field.
+- **Press Enter to save a category, and tap the invite link to select it.** The category form submits with Enter from its name field, the share sheet’s invite link is a selectable, scrollable read-only field, and the barcode scan button now uses the browser’s native tooltip on desktop ([D-95]).
 - **More room in “Rename”.** A shorter hint under “Name just for you” leaves more room for the buttons above the iPhone keyboard ([D-360]).
 - **Swiping a dialog or sheet no longer scrolls the page behind it.** Long prompts and sheets still scroll inside their own card ([D-365]).
 - **Landscape controls clear the iPhone’s camera cutout.** The app and bottom sheets inset their content from both screen edges.

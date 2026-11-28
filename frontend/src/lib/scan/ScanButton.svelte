@@ -26,12 +26,6 @@
 	import { applyDedupHit } from '#lib/actions/items.js';
 	import { Dialog, DialogContent, DialogTitle } from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import {
-		Tooltip,
-		TooltipProvider,
-		TooltipTrigger,
-		TooltipContent
-	} from '#lib/components/ui/tooltip/index.js';
 	import Camera from '@lucide/svelte/icons/camera';
 	import CloseButton from '#lib/components/ui/CloseButton.svelte';
 	interface Props {
@@ -81,29 +75,18 @@
 	});
 </script>
 
-<TooltipProvider>
-	<Tooltip>
-		<TooltipTrigger>
-			{#snippet child({ props })}
-				<Button
-					{...props}
-					variant="ghost"
-					size="icon"
-					type="button"
-					class="scan-trigger"
-					data-testid="scan-trigger"
-					onclick={() => scan.open()}
-					aria-label={scanLabel}
-				>
-					<Camera class="shrink-0" />
-				</Button>
-			{/snippet}
-		</TooltipTrigger>
-		<TooltipContent side="bottom" sideOffset={6}>
-			{scanLabel}
-		</TooltipContent>
-	</Tooltip>
-</TooltipProvider>
+<Button
+	variant="ghost"
+	size="icon"
+	type="button"
+	class="scan-trigger"
+	data-testid="scan-trigger"
+	onclick={() => scan.open()}
+	aria-label={scanLabel}
+	title={scanLabel}
+>
+	<Camera class="shrink-0" />
+</Button>
 
 <Dialog
 	open={scan.status !== 'idle'}

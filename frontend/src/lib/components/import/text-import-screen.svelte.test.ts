@@ -137,7 +137,7 @@ function rowOf(name: string): HTMLElement {
 function rows(): [string, boolean][] {
 	return [...document.querySelectorAll<HTMLLabelElement>('[data-import-row]')].map((label) => [
 		label.querySelector('[id^="import-name-"]')!.textContent.trim(),
-		label.querySelector('[role="checkbox"]')!.getAttribute('aria-checked') === 'true'
+		label.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked
 	]);
 }
 
@@ -363,8 +363,8 @@ describe('TextImportScreen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
 
 		expect(
-			(await screen.findByRole('checkbox', { name: 'Paprika, rot' })).getAttribute('aria-checked')
-		).toBe('false');
+			(await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Paprika, rot' })).checked
+		).toBe(false);
 		expect(screen.getByLabelText<HTMLInputElement>('Name der neuen Liste').value).toBe(
 			'Wochenende'
 		);
@@ -376,8 +376,8 @@ describe('TextImportScreen', () => {
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
 		expect(
-			(await screen.findByRole('checkbox', { name: 'Paprika, rot' })).getAttribute('aria-checked')
-		).toBe('true');
+			(await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Paprika, rot' })).checked
+		).toBe(true);
 		expect(screen.getByLabelText<HTMLInputElement>('Name der neuen Liste').value).toBe('Hamburg');
 	});
 
@@ -423,9 +423,7 @@ describe('TextImportScreen', () => {
 		await fireEvent.click(within(sheet).getByRole('button', { name: /Mango.*entfernen/ }));
 
 		await waitFor(() =>
-			expect(screen.getByRole('checkbox', { name: 'Mango' }).getAttribute('aria-checked')).toBe(
-				'false'
-			)
+			expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Mango' }).checked).toBe(false)
 		);
 	});
 
