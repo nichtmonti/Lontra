@@ -9,6 +9,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 ## Unreleased
 
 - **Swiping a prompt no longer scrolls the page behind it.** Long prompts can still scroll inside their own card ([D-365]).
+- **Landscape controls clear the iPhone’s camera cutout.** The app and bottom sheets inset their content from both screen edges.
 
 - **Prompt dialogs stay above the on-screen keyboard.** Changing your nickname, renaming or creating a list, joining a list, or naming a passkey on an iPhone could leave the centred dialog partly hidden behind the keyboard once the text field took focus. Centred dialogs now follow the visible viewport above the keyboard ([D-365]).
 - **No blur across the top edge on iPhone.** On iOS 26+, Safari and Home Screen web apps painted a soft system scroll-edge blur across the top of the app bar. An unpainted fixed strip at the top edge keeps WebKit from blurring the header ([D-366]).

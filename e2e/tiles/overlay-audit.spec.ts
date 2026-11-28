@@ -429,6 +429,23 @@ test('portrait prompts and confirmations contain vertical swipes', async ({ page
 	);
 });
 
+test('landscape shell and bottom sheet clear both horizontal safe areas', async ({ page }) => {
+	await page.setViewportSize(DEVICE.iphone17Landscape.browser);
+	await openGallery(page, { page: 'overlays' });
+	// Headless browsers have zero hardware insets. Give the two sides different
+	// values to check that each physical edge uses its own inset.
+	await page.addStyleTag({
+		content: 'html { --safe-area-left: 62px; --safe-area-right: 48px; }'
+	});
+	const shell = page.getByTestId('app-shell');
+	await expect(shell).toHaveCSS('padding-left', '62px');
+	await expect(shell).toHaveCSS('padding-right', '48px');
+	await page.locator('[data-overlay="sheet-actions"]').click();
+	const sheet = page.getByRole('dialog');
+	await expect(sheet).toHaveCSS('padding-left', '78px');
+	await expect(sheet).toHaveCSS('padding-right', '64px');
+});
+
 for (const locale of ['de', 'en'] as const) {
 	test(`overlays hold geometry across every target device (${locale})`, async ({
 		page,
