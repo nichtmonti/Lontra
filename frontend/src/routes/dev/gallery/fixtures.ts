@@ -26,6 +26,12 @@ function packagePhoto(width: number, height: number, background: string): string
 	return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${background}"/><rect x="10%" y="10%" width="80%" height="80%" rx="8" fill="#30744d"/><text x="50%" y="52%" text-anchor="middle" fill="white" font-family="sans-serif" font-size="22">BIO</text></svg>`)}`;
 }
 
+/* One flat colour, the whole picture: the worst packaging under the scrim
+   when white, with no darker shape to flatter the text above it. */
+function flatPhoto(width: number, height: number, background: string): string {
+	return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${background}"/></svg>`)}`;
+}
+
 const BROKEN_IMAGE = 'data:image/png;base64,broken';
 const BARCODE = '4000000000001';
 
@@ -238,14 +244,21 @@ export const TEXT_CASES: readonly Case[] = [
 
 /* Photo shapes and failures: one item text, the picture varies. Their kind is
    the point of the case, so a kind override does not apply to them. */
-function photoCase(id: string, label: string, kind: Kind, image?: string): Case {
+function photoCase(
+	id: string,
+	label: string,
+	kind: Kind,
+	image?: string,
+	more: Partial<Pick<Case, 'item'>> = {}
+): Case {
 	return {
 		id,
 		label,
 		cat: 'dairy',
 		item: { name: label, quantity: '1 Pkg.', note: 'Bitte die ungesüßte Variante' },
 		kind,
-		image
+		image,
+		...more
 	};
 }
 export const PHOTO_CASES: readonly Case[] = [
@@ -258,6 +271,16 @@ export const PHOTO_CASES: readonly Case[] = [
 		'Transparenter Hintergrund',
 		'photo',
 		packagePhoto(200, 240, 'none')
+	),
+	// A white picture under a name that wraps, at every density (a note
+	// would cut a compact name to one line): the top line is where the scrim
+	// is thinnest (tile-audit.spec.ts measures it).
+	photoCase(
+		'photo-white-wrap',
+		'Weiße Verpackung, zweizeiliger Name',
+		'photo',
+		flatPhoto(240, 240, '#ffffff'),
+		{ item: { name: 'Weiße Verpackung, zweizeiliger Name', quantity: '1 Pkg.' } }
 	),
 	photoCase('photo-failed', 'Bildfehler', 'failed'),
 	photoCase('photo-none', 'Kein Produktfoto', 'scan')

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { openGallery } from './gallery';
 
 // The tile audit (§9.1, [D-166]). The design gallery's "Alle Textfälle"
@@ -183,3 +184,102 @@ for (const kind of KINDS)
 				}
 			expect(findings, findings.join('\n')).toEqual([]);
 		});
+
+// ---- the photo scrim, as drawn ([D-83], [D-213]) ---------------------------
+//
+// design-tokens.test.ts checks the scrim's colours give white text 4.5:1 over
+// a white photo; these check the gradient lands where the text is, on the
+// rendered tile, whatever CSS draws it.
+
+const SCRIM_DENSITIES = ['comfortable', 'compact'] as const;
+
+async function photoTile(density: (typeof SCRIM_DENSITIES)[number], id: string) {
+	const current = await openGallery(sharedPage, {
+		content: 'photos',
+		view: 'shop',
+		theme: 'light',
+		density,
+		width: 390
+	});
+	const tile = current.locator(`.frame[data-view="shop"] [data-item="${id}"] .tile`);
+	await tile.scrollIntoViewIfNeeded();
+	await settle(sharedPage);
+	// The photo itself, not the dark placeholder a failed one leaves.
+	expect(
+		await tile
+			.locator('img.tile-photo')
+			.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+		`${density}: the photo loaded`
+	).toBe(true);
+	return tile;
+}
+
+/** WCAG's relative luminance of one 8-bit sRGB pixel. */
+function luminance(r: number, g: number, b: number): number {
+	const lin = (c: number) => {
+		const v = c / 255;
+		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+for (const density of SCRIM_DENSITIES)
+	test(`photo tile, ${density}: the scrim shades a wrapped name's top line on a white photo`, async () => {
+		const tile = await photoTile(density, 'photo-white-wrap');
+		// The top line of the name, where it crosses the picture (the photo is
+		// contained, so the tile's sides may be the placeholder's dark bed).
+		const clip = await tile.evaluate((el) => {
+			const name = el.querySelector('.tile-name')!;
+			const range = document.createRange();
+			range.selectNodeContents(name);
+			const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+			const tops = [...new Set(rects.map((r) => Math.round(r.top)))];
+			const top = Math.min(...rects.map((r) => r.top));
+			const first = rects.filter((r) => Math.abs(r.top - top) < 2);
+			const img = el.querySelector<HTMLImageElement>('img.tile-photo')!;
+			const box = img.getBoundingClientRect();
+			const fit = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+			const w = img.naturalWidth * fit;
+			const h = img.naturalHeight * fit;
+			const pic = {
+				left: box.left + (box.width - w) / 2,
+				right: box.left + (box.width + w) / 2,
+				top: box.top + (box.height - h) / 2,
+				bottom: box.top + (box.height + h) / 2
+			};
+			const left = Math.max(Math.min(...first.map((r) => r.left)), pic.left) + 1;
+			const right = Math.min(Math.max(...first.map((r) => r.right)), pic.right) - 1;
+			const y0 = Math.max(top, pic.top) + 1;
+			const y1 = Math.min(Math.max(...first.map((r) => r.bottom)), pic.bottom) - 1;
+			return {
+				lines: tops.length,
+				x: Math.ceil(left),
+				y: Math.ceil(y0),
+				width: Math.floor(right - left),
+				height: Math.floor(y1 - y0)
+			};
+		});
+		const { lines, ...area } = clip;
+		expect(lines, `${density}: the premise, a name that wraps`).toBeGreaterThanOrEqual(2);
+		expect(area.width, `${density}: the top line crosses the photo`).toBeGreaterThanOrEqual(20);
+		expect(area.height).toBeGreaterThanOrEqual(6);
+
+		// The ground alone: the text and its shadow hidden, nothing moved.
+		const parts = '.tile-text, .qty, .tile-info';
+		await tile.evaluate((el, sel) => {
+			for (const part of el.querySelectorAll<HTMLElement>(sel)) part.style.visibility = 'hidden';
+		}, parts);
+		const shot = await sharedPage.screenshot({ clip: area, animations: 'disabled' });
+		await tile.evaluate((el, sel) => {
+			for (const part of el.querySelectorAll<HTMLElement>(sel)) part.style.visibility = '';
+		}, parts);
+		const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
+		let lightest = 0;
+		for (let i = 0; i < data.length; i += info.channels)
+			lightest = Math.max(lightest, luminance(data[i], data[i + 1], data[i + 2]));
+		// White text over the lightest pixel behind the line ([D-213]).
+		const ratio = 1.05 / (lightest + 0.05);
+		expect(ratio, `${density}: white on the top line's lightest ground`).toBeGreaterThanOrEqual(
+			4.5
+		);
+	});

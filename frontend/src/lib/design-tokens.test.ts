@@ -286,10 +286,11 @@ describe('--faint stays a glyph colour ([D-213])', () => {
 // name, its note and its quantity chip were never checked. The scrim is
 // anchored to the text: darkest at the foot (--tile-scrim-foot), then
 // --tile-scrim-chip at the chip line's top (2.25rem, every density), then
-// --tile-scrim-text at the measured top of the text block, fading out above
-// it (shop-tile.css). Each band is checked where its scrim is thinnest, over
-// a white photo, the worst packaging there is. The text shadow helps further
-// but is not counted.
+// --tile-scrim-text 4px above the text row, fading out above it
+// (shop-tile.css). Each band is checked where its scrim is thinnest, over a
+// white photo, the worst packaging there is. The text shadow helps further
+// but is not counted. Where the gradient lands is checked on the rendered
+// tile (e2e/tiles/tile-audit.spec.ts), not here.
 describe('photo-tile text stays legible on a white photo ([D-213], [D-83])', () => {
 	const alphaOf = (name: string, rgb: string): number =>
 		Number(css.match(new RegExp(`${name}:\\s*rgba\\(${rgb}, ([\\d.]+)\\)`))?.[1]);
@@ -326,17 +327,6 @@ describe('photo-tile text stays legible on a white photo ([D-213], [D-83])', () 
 	it('the quantity chip (white on --tile-photo-chip-bg) at the chip line’s top ≥ 4.5', () => {
 		const chip = mix(white, shaded(chipAlpha), alphaOf('--tile-photo-chip-bg', '255, 255, 255'));
 		expect(contrast(white, chip)).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it('anchors the gradient in shop-tile.css to the text grid row', () => {
-		const tileCss = readFileSync(
-			new URL('./components/shop/shop-tile.css', import.meta.url),
-			'utf8'
-		);
-		expect(tileCss).toMatch(/grid-row:\s*2 \/ -1/);
-		expect(tileCss).toMatch(/var\(--tile-scrim-chip\) 2\.25rem/);
-		expect(tileCss).toMatch(/var\(--tile-scrim-text\) calc\(100% - var\(--tile-py\) \+ 4px\)/);
-		expect(tileCss).toMatch(/min-block-size: calc\(2\.5rem \+ var\(--tile-py\)\)/);
 	});
 });
 
