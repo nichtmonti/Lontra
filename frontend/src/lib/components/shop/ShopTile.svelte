@@ -55,21 +55,15 @@
 	// quantity's ellipsis cuts text, which decides the door ([D-83]); the
 	// name's also decides its alignment. Row names are cut in width, grid
 	// names in height.
-	let tileEl = $state<HTMLElement | null>(null);
 	let nameEl = $state<HTMLElement | null>(null);
 	let noteEl = $state<HTMLElement | null>(null);
 	let qtyEl = $state<HTMLElement | null>(null);
-	let textEl = $state<HTMLElement | null>(null);
-	// How far above the tile's foot the text starts, for the photo scrim
-	// ([D-83]); null without a scrim. The lead covers the glyphs' shadow.
-	let textTop = $state<string | null>(null);
-	// Primitives, because `model` is a new object on every store emission and
-	// only a change the tile can show should re-measure.
-	let scrimmed = $derived(model.kind === 'product' && !row);
 	let nameCut = $state(false);
 	let noteCut = $state(false);
 	let qtyCut = $state(false);
 
+	// Primitives, because `model` is a new object on every store emission and
+	// only a change the tile can show should re-measure.
 	let measuredContent = $derived(
 		[model.kind, model.media, model.name, model.note, model.quantity, model.hidesDetails].join(
 			'\u0000'
@@ -85,13 +79,6 @@
 		void measuredContent;
 		noteCut = note ? note.scrollWidth > note.clientWidth + 1 : false;
 		qtyCut = qty ? qty.scrollWidth > qty.clientWidth + 1 : false;
-		const tile = tileEl;
-		const text = textEl;
-		const top =
-			scrimmed && tile && text
-				? tile.getBoundingClientRect().bottom - text.getBoundingClientRect().top
-				: 0;
-		textTop = top > 0 ? `${Math.ceil(top) + 4}px` : null;
 		nameCut = name
 			? row
 				? name.scrollWidth > name.clientWidth + 1
@@ -127,8 +114,6 @@
 	data-door={door ? '' : undefined}
 	data-marked={mark ? '' : undefined}
 	style={mark ? categoryStyle(mark.color) : undefined}
-	bind:this={tileEl}
-	style:--tile-text-top={textTop}
 >
 	{#if model.media === 'photo'}
 		<img
@@ -156,7 +141,7 @@
 			name: spokenName([model.name, model.quantity, model.note, mark?.name])
 		})}
 	></button>
-	<span class="tile-text" aria-hidden="true" bind:this={textEl}>
+	<span class="tile-text" aria-hidden="true">
 		<span class="tile-name" class:clamped={nameCut} bind:this={nameEl} dir="auto">
 			{model.name}
 		</span>

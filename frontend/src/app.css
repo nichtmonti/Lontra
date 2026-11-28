@@ -516,15 +516,12 @@
 	   alphas, each the darkness at the top of a text band, dark enough there
 	   for its text on a WHITE photo (design-tokens.test.ts recomputes all
 	   three): the foot, the chip line's top (2.25rem up at every density),
-	   and the top of the text block, which the tile measures and hands over
-	   as --tile-text-top. Above it the scrim fades out over --tile-scrim-fade,
-	   so the photo keeps its brightness wherever there is no text: a one-line
-	   name darkens a short band, a two-line name and note a taller one. The
-	   gradient itself is shop-tile.css's, where --tile-text-top is set. */
+	   and 4px above the text row (spanning grid-row 2 / -1 in shop-tile.css),
+	   fading to transparent over the rest of the tile's top padding so the
+	   photo keeps its brightness wherever there is no text. */
 	--tile-scrim-foot: rgba(0, 0, 0, 0.8);
 	--tile-scrim-chip: rgba(0, 0, 0, 0.72);
 	--tile-scrim-text: rgba(0, 0, 0, 0.56);
-	--tile-scrim-fade: 0.75rem;
 	--tile-photo-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 8px rgba(0, 0, 0, 0.6);
 	--tile-photo-ink: #ffffff;
 	--tile-photo-note: rgba(255, 255, 255, 0.85);

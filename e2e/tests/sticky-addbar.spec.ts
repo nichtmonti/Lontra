@@ -5,8 +5,8 @@ import { addItemByTyping, createList, openListView, registerAccount } from './he
 // category-sorted list of ≥20 items across ≥3 aisles. `sticky top-0` sits on
 // .addwrap, not .addbar (a sticky element cannot out-travel its containing
 // block, and a wrapper exactly the bar's height would give it no room), and
-// both views' aisle headers are offset to `top-[var(--addbar-h)]` — 60px
-// under the list view's pinned bar, the 0px :root default everywhere else.
+// both views' aisle headers are offset to `top: var(--addbar-h)` — `--band-h`
+// (56px) under the list view's pinned bar, the 0px :root default everywhere else.
 // Nothing else covers it: the unit/component suites are happy-dom (no layout at
 // all) and the other E2E specs never scroll a grouped list, so the pin could
 // regress — or the headers slide under the bar — with every other test green.
@@ -194,7 +194,7 @@ test('category-sorted list: the bar pins, the headers stick below it, and the op
 				barFoot,
 				vh,
 				// Stuck at the pin: within ±1px of the measured bar foot
-				// (--addbar-h tracks it via ResizeObserver), below the bar's
+				// (--addbar-h follows --band-h), below the bar's
 				// foot, fully painted inside the viewport.
 				stuckTop: stuck[0]?.top ?? Number.NaN,
 				stuckHeads: stuck.length,
@@ -211,9 +211,9 @@ test('category-sorted list: the bar pins, the headers stick below it, and the op
 		'the add bar must pin at the viewport top while scrolled'
 	).toBeLessThanOrEqual(1);
 	// The bar must have real height, and the stuck headers must sit exactly at
-	// its measured foot — the coupling the sticky offset relies on (--addbar-h tracks the
-	// bar via ResizeObserver), asserted against the measurement rather than a
-	// hardcoded 60px token the real bar legitimately exceeds.
+	// its measured foot — the coupling the sticky offset relies on (--addbar-h follows
+	// --band-h), asserted against the measurement rather than a
+	// hardcoded 60px token.
 	expect(snap!.barFoot, 'the pinned bar must have real height').toBeGreaterThanOrEqual(50);
 	expect(
 		Math.abs(snap!.stuckTop - snap!.barFoot),

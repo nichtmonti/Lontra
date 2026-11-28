@@ -96,19 +96,13 @@
 		el.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
 	}
 
-	// The add bar's height feeds --addbar-h (where aisle headers stick and the
-	// dropdown starts). Measured, because zoom and the touch-target floor change
-	// it, and a stale value hides part of every stuck aisle header.
+	// The add bar's fixed height (--band-h) feeds --addbar-h, where aisle
+	// headers stick in the list view (other views inherit 0px from app.css).
 	let listRoot: HTMLDivElement | null = $state(null);
-	let addbarHeight = $state(0);
 </script>
 
-<div
-	class="block"
-	bind:this={listRoot}
-	style:--addbar-h={addbarHeight ? `${addbarHeight}px` : undefined}
->
-	<AddBar {listId} onjump={handleJump} bind:height={addbarHeight} />
+<div class="block" bind:this={listRoot} style="--addbar-h: var(--band-h)">
+	<AddBar {listId} onjump={handleJump} />
 
 	<ListItems
 		loaded={itemsLoaded}

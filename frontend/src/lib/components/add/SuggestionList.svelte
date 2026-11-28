@@ -34,13 +34,12 @@
 		'relative flex w-full min-w-0 items-start gap-3 px-(--row-gutter) py-2.5 press-row data-highlighted:bg-primary-soft option-bar';
 </script>
 
+<!-- `top-full` anchors directly below `.addbar` because AddBar's `.addwrap`
+     stays `sticky` (a positioned containing block). -->
 <Combobox.ContentStatic
 	{id}
 	aria-label={t('add_label')}
-	class={[
-		floatSurface,
-		'ta-drop ruled-rows absolute inset-x-3.5 top-(--addbar-h) z-3 overflow-hidden'
-	]}
+	class={[floatSurface, 'ta-drop ruled-rows absolute inset-x-3.5 top-full z-3 overflow-hidden']}
 	style="--rule-inset: var(--plate-rule-inset)"
 >
 	{#each candidates as c (c.key)}

@@ -96,6 +96,11 @@
 	/* object-fit: contain keeps a portrait shot legible; the letterbox falls
 	   on the placeholder's dark surface. */
 	.tile[data-shape='grid'][data-kind='product'] {
+		grid-template-rows: 1fr auto auto;
+		grid-template-areas:
+			'. . .'
+			'text text text'
+			'door qty .';
 		background-image: var(--tile-photo-fallback);
 	}
 	.tile[data-shape='grid'] > .tile-photo {
@@ -105,23 +110,26 @@
 		background-image: var(--tile-photo-fallback);
 	}
 	.tile > .scrim {
-		position: absolute;
-		inset-inline: 0;
-		inset-block-end: 0;
+		grid-column: 1 / -1;
+		grid-row: 2 / -1;
 		z-index: 0;
-		block-size: 100%;
+		align-self: stretch;
+		min-block-size: calc(2.5rem + var(--tile-py));
+		margin-inline: calc(-1 * var(--tile-px));
+		margin-block-end: calc(-1 * var(--tile-py));
+		margin-block-start: calc(-1 * var(--tile-py));
 		/* All four corners: the scrim can reach the top of a short tile. */
 		border-radius: calc(var(--radius-card) - 1px);
-		/* Anchored to the text ([D-83]) via ShopTile's --tile-text-top; the
-		   fallback, before it is measured, is a two-line name with a note.
-		   max() keeps the stops in order. */
-		--scrim-text-at: max(2.5rem, var(--tile-text-top, 5.25rem));
+		/* Anchored to the text row ([D-83]) by spanning grid-row 2 / -1: the
+		   block-start margin equals the tile's top padding so the fade stays
+		   inside the tile's border even on the tightest compact tile while
+		   placing --tile-scrim-text 4px above .tile-text. */
 		background-image: linear-gradient(
 			to top,
 			var(--tile-scrim-foot) 0,
 			var(--tile-scrim-chip) 2.25rem,
-			var(--tile-scrim-text) var(--scrim-text-at),
-			transparent calc(var(--scrim-text-at) + var(--tile-scrim-fade))
+			var(--tile-scrim-text) calc(100% - var(--tile-py) + 4px),
+			transparent 100%
 		);
 	}
 

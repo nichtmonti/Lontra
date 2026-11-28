@@ -58,7 +58,9 @@
 [data-density='comfortable'] {
 	--tile-h: 6.5rem; /* 104px at the default root size, and follows it ([D-83]) */
 	--grid-gap: clamp(10px, 1.7cqw, 14px);
-	--tile-p: 0.6875rem 0.75rem; /* rem, so the tile scales with its text ([D-83]) */
+	--tile-py: 0.6875rem;
+	--tile-px: 0.75rem;
+	--tile-p: var(--tile-py) var(--tile-px); /* rem, so the tile scales with its text ([D-83]) */
 	--aisle-py: 8px; /* the 2px grid ([D-318]) */
 	--tile-name-size: var(--text-tile);
 }
@@ -66,7 +68,9 @@
 [data-density='compact'] {
 	--tile-h: 4.75rem; /* 76px, the floor: below it a product photo is a smudge */
 	--grid-gap: 8px;
-	--tile-p: 0.5rem 0.625rem;
+	--tile-py: 0.5rem;
+	--tile-px: 0.625rem;
+	--tile-p: var(--tile-py) var(--tile-px);
 	--aisle-py: 6px;
 	--tile-name-size: var(--text-name);
 }
@@ -78,7 +82,9 @@
 	--tile-h: 3.25rem; /* 52px */
 	--grid-gap: 6px; /* inert, but every block restates every token: the rows
 	                    touch, the gap is the marked grid's own, 0 */
-	--tile-p: 0.6875rem 0.75rem; /* inert */
+	--tile-py: 0.6875rem; /* inert */
+	--tile-px: 0.75rem; /* inert */
+	--tile-p: var(--tile-py) var(--tile-px); /* inert */
 	--aisle-py: 6px; /* inert: no aisle headers */
 	--tile-name-size: var(--text-name);
 }

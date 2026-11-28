@@ -328,14 +328,15 @@ describe('photo-tile text stays legible on a white photo ([D-213], [D-83])', () 
 		expect(contrast(white, chip)).toBeGreaterThanOrEqual(4.5);
 	});
 
-	it('anchors the gradient in shop-tile.css to the measured text top', () => {
+	it('anchors the gradient in shop-tile.css to the text grid row', () => {
 		const tileCss = readFileSync(
 			new URL('./components/shop/shop-tile.css', import.meta.url),
 			'utf8'
 		);
+		expect(tileCss).toMatch(/grid-row:\s*2 \/ -1/);
 		expect(tileCss).toMatch(/var\(--tile-scrim-chip\) 2\.25rem/);
-		expect(tileCss).toMatch(/var\(--tile-scrim-text\) var\(--scrim-text-at\)/);
-		expect(tileCss).toMatch(/--scrim-text-at: max\(2\.5rem, var\(--tile-text-top/);
+		expect(tileCss).toMatch(/var\(--tile-scrim-text\) calc\(100% - var\(--tile-py\) \+ 4px\)/);
+		expect(tileCss).toMatch(/min-block-size: calc\(2\.5rem \+ var\(--tile-py\)\)/);
 	});
 });
 

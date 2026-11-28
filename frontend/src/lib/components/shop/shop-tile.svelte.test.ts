@@ -52,22 +52,8 @@ describe('ShopTile measurement', () => {
 });
 
 describe('ShopTile photo scrim ([D-83])', () => {
-	// happy-dom has no layout: stand in a tile 104px tall whose text block starts
-	// 60px above its foot.
-	function fakeLayout() {
-		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-			this: Element
-		) {
-			const r = (top: number, bottom: number) =>
-				({ top, bottom, left: 0, right: 160, width: 160, height: bottom - top }) as DOMRect;
-			if (this.classList.contains('tile')) return r(0, 104);
-			if (this.classList.contains('tile-text')) return r(44, 80);
-			return r(0, 0);
-		});
-	}
-
-	it('anchors the scrim to where the text block starts on a photo tile', () => {
-		fakeLayout();
+	it('renders the CSS Grid scrim on a photo tile without measuring layout rects', () => {
+		const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect');
 		const item = makeItem({
 			list: 'list-1',
 			name: 'Bio Vollmilch',
@@ -78,21 +64,20 @@ describe('ShopTile photo scrim ([D-83])', () => {
 		try {
 			flushSync();
 			const el = document.querySelector<HTMLElement>('[data-testid="tile"]')!;
-			// 104 - 44 = 60px above the foot, plus 4px of lead for the shadow.
-			expect(el.style.getPropertyValue('--tile-text-top')).toBe('64px');
+			expect(el.querySelector('.scrim')).not.toBeNull();
+			expect(rectSpy).not.toHaveBeenCalled();
 		} finally {
 			void unmount(tile);
 		}
 	});
 
-	it('sets nothing on a typed tile, which has no scrim', () => {
-		fakeLayout();
+	it('renders no scrim on a typed tile', () => {
 		const item = makeItem({ list: 'list-1', name: 'Butter' });
 		const tile = mount(ShopTile, { target: document.body, props: { item } });
 		try {
 			flushSync();
 			const el = document.querySelector<HTMLElement>('[data-testid="tile"]')!;
-			expect(el.style.getPropertyValue('--tile-text-top')).toBe('');
+			expect(el.querySelector('.scrim')).toBeNull();
 		} finally {
 			void unmount(tile);
 		}
