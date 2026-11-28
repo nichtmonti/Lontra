@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { TARGET_DEVICES, type TargetDevice } from '../devices';
+import { DEVICE, TARGET_DEVICES, type TargetDevice } from '../devices';
 import { openGallery } from './gallery';
 
 // Overlay geometry audit over the canonical target device matrix ([D-367]).
@@ -336,6 +336,26 @@ function checkMeasurement(
 		);
 	}
 }
+
+test('portrait prompts and confirmations contain vertical swipes', async ({ page }) => {
+	await page.setViewportSize(DEVICE.iphone17.browser);
+	await openGallery(page, { page: 'overlays' });
+	await page.locator('[data-overlay="prompt-nickname"]').click();
+	await expect(page.getByRole('dialog')).toHaveCSS('overscroll-behavior-y', 'contain');
+	await expect(page.locator('[data-slot="dialog-overlay"]')).toHaveCSS(
+		'touch-action',
+		'pinch-zoom'
+	);
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+
+	await page.locator('[data-overlay="confirm-danger"]').click();
+	await expect(page.getByRole('alertdialog')).toHaveCSS('overscroll-behavior-y', 'contain');
+	await expect(page.locator('[data-slot="alert-dialog-overlay"]')).toHaveCSS(
+		'touch-action',
+		'pinch-zoom'
+	);
+});
 
 for (const locale of ['de', 'en'] as const) {
 	test(`overlays hold geometry across every target device (${locale})`, async ({ page }) => {
