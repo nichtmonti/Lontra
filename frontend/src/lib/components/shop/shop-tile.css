@@ -114,7 +114,6 @@
 		grid-row: 2 / -1;
 		z-index: 0;
 		align-self: stretch;
-		min-block-size: calc(2.5rem + var(--tile-py));
 		margin-inline: calc(-1 * var(--tile-px));
 		margin-block-end: calc(-1 * var(--tile-py));
 		margin-block-start: calc(-1 * var(--tile-py));
@@ -123,11 +122,14 @@
 		/* Anchored to the text row ([D-83]) by spanning grid-row 2 / -1: the
 		   block-start margin equals the tile's top padding so the fade stays
 		   inside the tile's border even on the tightest compact tile while
-		   placing --tile-scrim-text 4px above .tile-text. */
+		   placing --tile-scrim-text 4px above .tile-text. No minimum height:
+		   it would size the auto rows it spans and lift a lone name off the
+		   foot. The chip stop stops at the text's top instead, which keeps the
+		   stops in order on a one-line name with nothing below it. */
 		background-image: linear-gradient(
 			to top,
 			var(--tile-scrim-foot) 0,
-			var(--tile-scrim-chip) 2.25rem,
+			var(--tile-scrim-chip) min(2.25rem, calc(100% - var(--tile-py))),
 			var(--tile-scrim-text) calc(100% - var(--tile-py) + 4px),
 			transparent 100%
 		);

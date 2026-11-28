@@ -283,3 +283,20 @@ for (const density of SCRIM_DENSITIES)
 			4.5
 		);
 	});
+
+// A name with nothing under it (no chip, no ⓘ) sits on the foot like any
+// other: the scrim is a layer under the text and never sizes its rows.
+for (const density of SCRIM_DENSITIES)
+	test(`photo tile, ${density}: a lone name sits on the foot`, async () => {
+		const tile = await photoTile(density, 'photo-only');
+		await expect(tile.locator('.qty, .tile-info'), 'the premise: nothing below').toHaveCount(0);
+		const gap = await tile.evaluate((el) => {
+			const s = getComputedStyle(el);
+			const foot =
+				el.getBoundingClientRect().bottom -
+				parseFloat(s.borderBottomWidth) -
+				parseFloat(s.paddingBottom);
+			return foot - el.querySelector('.tile-text')!.getBoundingClientRect().bottom;
+		});
+		expect(Math.abs(gap), `${density}: the name's foot to the tile's`).toBeLessThanOrEqual(1);
+	});

@@ -96,6 +96,9 @@ export interface Case {
 	kind?: Kind;
 	/** The photo for the photo kind; the aisle's stand-in when absent. */
 	image?: string;
+	/** A photo with no barcode (an item whose code was dropped): the grid
+	 *  tile then has no ⓘ unless its text is cut. */
+	barcode?: false;
 }
 
 /* Every text case the views have to survive. The first twelve are the
@@ -249,7 +252,7 @@ function photoCase(
 	label: string,
 	kind: Kind,
 	image?: string,
-	more: Partial<Pick<Case, 'item'>> = {}
+	more: Partial<Pick<Case, 'item' | 'barcode'>> = {}
 ): Case {
 	return {
 		id,
@@ -282,6 +285,11 @@ export const PHOTO_CASES: readonly Case[] = [
 		flatPhoto(240, 240, '#ffffff'),
 		{ item: { name: 'Weiße Verpackung, zweizeiliger Name', quantity: '1 Pkg.' } }
 	),
+	// Nothing below the name, no ⓘ: the name alone sits on the foot.
+	photoCase('photo-only', 'Nur Foto', 'photo', packagePhoto(240, 240, '#ffffff'), {
+		item: { name: 'Nur Foto' },
+		barcode: false
+	}),
 	photoCase('photo-failed', 'Bildfehler', 'failed'),
 	photoCase('photo-none', 'Kein Produktfoto', 'scan')
 ];
@@ -307,7 +315,10 @@ function withKind(c: Case, kind: Kind): Pick<Item, 'barcode' | 'image_url'> {
 		case 'scan':
 			return { barcode: BARCODE, image_url: null };
 		case 'photo':
-			return { barcode: BARCODE, image_url: c.image ?? PHOTOS[c.cat] };
+			return {
+				barcode: c.barcode === false ? null : BARCODE,
+				image_url: c.image ?? PHOTOS[c.cat]
+			};
 		case 'failed':
 			return { barcode: BARCODE, image_url: BROKEN_IMAGE };
 	}
