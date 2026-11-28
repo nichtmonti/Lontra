@@ -22,13 +22,21 @@ Running an instance day to day. To set one up, start with
 Everything lives in the data directory (`/pb_data` in the container): the
 SQLite database `data.db` and the stored product photos in `storage/`.
 
-**The server backs it up every night** at 03:00 UTC, into
-`pb_data/backups/`, and keeps the newest seven. Those zips sit on the same
-disk as the data, so copy `pb_data/backups/` to another machine too, or send
-the backups to an S3-compatible bucket: `/_/` → Settings → Backups, where the
-schedule and the number kept change as well (an empty schedule turns them
-off). That needs the dashboard (`SHOPPINGLIST_ADMIN_UI=on`, the default). A
-backup that fails says so in the log
+**The server backs it up on a schedule**, into `pb_data/backups/`:
+
+<!-- backup schedule (rendered from backend/migrations/1778000024_scheduled_backups.go by its test) -->
+| Scheduled backups | By default |
+|---|---|
+| When | daily, 03:00 UTC |
+| How many are kept | the newest 7 |
+<!-- backup schedule end -->
+
+Those zips sit on the same disk as the data, so copy `pb_data/backups/` to
+another machine too, or send the backups to an S3-compatible bucket: `/_/` →
+Settings → Backups, where the schedule and the number kept change as well (an
+empty schedule turns them off). That needs the dashboard
+(`SHOPPINGLIST_ADMIN_UI=on`, the default). A backup that fails says so in the
+log
 (`docker compose logs shoppinglist | grep 'backup failed'`).
 
 **Or copy the directory**, with the server stopped, since a live copy of

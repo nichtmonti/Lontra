@@ -21,7 +21,6 @@ import (
 // file as it stands, a wrapped line included.
 func TestDocsQuoteTheCode(t *testing.T) {
 	app := newServeApp(t)
-	backups := app.Settings().Backups
 	accounts, err := app.FindCollectionByNameOrId("accounts")
 	if err != nil {
 		t.Fatal(err)
@@ -35,9 +34,6 @@ func TestDocsQuoteTheCode(t *testing.T) {
 	days := func(d time.Duration) int { return int(d.Hours() / 24) }
 
 	for _, c := range []struct{ file, phrase string }{
-		// The schedule migration 1778000024 sets.
-		{"docs/operating.md", fmt.Sprintf("every night** at %s UTC, into `pb_data/backups/`, and keeps the newest %s.",
-			dailyAt(t, backups.Cron), word(t, backups.CronMaxKeep))},
 		{"docs/deploy-reference.md", fmt.Sprintf("The newest %s are kept.", word(t, upgradebackup.Keep))},
 		{"docs/deploy-reference.md", fmt.Sprintf("Sessions are %d-day tokens", days(accounts.AuthToken.DurationTime()))},
 		{"docs/deploy-reference.md", fmt.Sprintf("link lasts %d days", days(invites.Lifetime))},
@@ -51,6 +47,17 @@ func TestDocsQuoteTheCode(t *testing.T) {
 			t.Errorf("%s does not say %q", c.file, c.phrase)
 		}
 	}
+}
+
+// The scheduled backups' defaults, as migration 1778000024 sets them, are a
+// block in the operator's backup section; its words around them are free.
+func TestDocsBackupSchedule(t *testing.T) {
+	backups := newServeApp(t).Settings().Backups
+	docblock.Render(t, "docs/operating.md", "backup schedule", func([]string) string {
+		return fmt.Sprintf("| Scheduled backups | By default |\n|---|---|\n"+
+			"| When | daily, %s UTC |\n| How many are kept | the newest %d |\n",
+			dailyAt(t, backups.Cron), backups.CronMaxKeep)
+	})
 }
 
 // dailyAt is a daily cron expression's time, "03:00".
