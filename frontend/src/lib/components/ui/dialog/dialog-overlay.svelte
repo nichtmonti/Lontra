@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { cn } from '#lib/utils.js';
+	import { dialogOverlay } from './dialog-surface.js';
 
 	let {
 		ref = $bindable(null),
@@ -19,9 +20,6 @@
 <DialogPrimitive.Overlay
 	bind:ref
 	data-slot="dialog-overlay"
-	class={cn(
-		'bg-overlay duration-(--motion-pop) supports-backdrop-filter:backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 touch-pinch-zoom isolate z-(--layer-modal)',
-		className
-	)}
+	class={cn(dialogOverlay, className)}
 	{...restProps}
 />

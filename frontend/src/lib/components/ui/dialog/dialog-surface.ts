@@ -1,9 +1,60 @@
+import { on } from 'svelte/events';
+
 // The card a dialog or a confirmation is ([D-311], [D-327], [D-365]): centred
 // in the visible viewport above any on-screen keyboard, --dialog-max wide or
 // 16px in from the screen's edges, padded 16px like a sheet, its blocks 16px
-// apart, never taller than the visible viewport (a long one scrolls inside).
+// apart, never taller than the visible viewport (a long one scrolls inside,
+// bounded by `overscroll-y-contain`).
 export const dialogSurface =
 	'fixed top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh)/2)] left-1/2 z-(--layer-modal) grid max-h-[calc(var(--vv-height,100dvh)-2rem)] w-full max-w-[min(calc(100%-2rem),var(--dialog-max))] -translate-1/2 gap-4 overflow-y-auto overscroll-y-contain p-4 text-sm text-foreground outline-none transition-none duration-(--motion-pop) data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95';
+
+// The one scrim behind every dialog, confirmation and sheet ([D-314], [D-365]):
+// `touch-pinch-zoom` stops single-finger panning over the backdrop while
+// keeping two-finger pinch-zoom accessible (WCAG 1.4.4).
+export const dialogOverlay =
+	'bg-overlay duration-(--motion-pop) supports-backdrop-filter:backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 touch-pinch-zoom isolate z-(--layer-modal)';
+
+function allowsNativeTouch(target: EventTarget | null, boundary: HTMLElement): boolean {
+	let node: Element | null =
+		target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+	while (node) {
+		if (
+			node instanceof HTMLInputElement ||
+			node instanceof HTMLTextAreaElement ||
+			node instanceof HTMLSelectElement
+		) {
+			return true;
+		}
+		if (node === boundary) return node.scrollHeight > node.clientHeight + 1;
+		if (node.scrollHeight > node.clientHeight + 1) {
+			const overflowY = getComputedStyle(node).overflowY;
+			if (overflowY === 'auto' || overflowY === 'scroll') return true;
+		}
+		node = node.parentElement;
+	}
+	return boundary.scrollHeight > boundary.clientHeight + 1;
+}
+
+/**
+ * Stops a single-finger swipe on a non-overflowing modal card or sheet body
+ * from scrolling the page behind it on iOS Safari ([D-365]): WebKit ignores
+ * `overscroll-behavior-y: contain` when a scroll container has no overflow
+ * (WebKit Bug #243452), and bits-ui's BodyScrollLock only blocks `touchmove`
+ * targeting `document.documentElement`. Pinch-zoom, form controls (caret and
+ * selection-handle drags) and overflowing content stay untouched.
+ */
+export function containTouchScroll(el: HTMLElement): () => void {
+	return on(
+		el,
+		'touchmove',
+		(event) => {
+			if (event.touches.length > 1 || !event.cancelable) return;
+			if (allowsNativeTouch(event.target, el)) return;
+			event.preventDefault();
+		},
+		{ passive: false }
+	);
+}
 
 /**
  * Keeps a centred fixed dialog inside the visual viewport while an on-screen

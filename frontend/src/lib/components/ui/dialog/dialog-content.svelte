@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { dialogSurface, fitVisualViewport } from '#lib/components/ui/dialog/dialog-surface.js';
+	import {
+		containTouchScroll,
+		dialogSurface,
+		fitVisualViewport
+	} from '#lib/components/ui/dialog/dialog-surface.js';
 	import { floatSurface } from '#lib/components/ui/card/card-surface.js';
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { cn, type WithoutChildrenOrChild } from '#lib/utils.js';
@@ -20,7 +24,13 @@
 	} = $props();
 
 	$effect(() => {
-		if (ref) return fitVisualViewport(ref);
+		if (!ref) return;
+		const stopViewport = fitVisualViewport(ref);
+		const stopTouch = containTouchScroll(ref);
+		return () => {
+			stopViewport();
+			stopTouch();
+		};
 	});
 </script>
 

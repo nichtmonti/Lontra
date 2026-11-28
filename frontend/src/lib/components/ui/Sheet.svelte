@@ -9,6 +9,7 @@
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { containTouchScroll } from '#lib/components/ui/dialog/dialog-surface.js';
 	import CloseButton from './CloseButton.svelte';
 	import OverlayHead from './OverlayHead.svelte';
 
@@ -67,7 +68,7 @@
 			onOpenAutoFocus={(e) => e.preventDefault()}
 			{onCloseAutoFocus}
 		>
-			<OverlayHead class="sheet-head mb-2.5" actions={headerActions}>
+			<OverlayHead class="sheet-head mb-2.5 touch-pinch-zoom" actions={headerActions}>
 				<!-- A title, like a screen's ([D-278]). -->
 				{#snippet title()}
 					<Dialog.Title>{titleText}</Dialog.Title>
@@ -86,7 +87,10 @@
 			     padding slack, taken back as margin, keeps them clear of the clip
 			     edge without moving anything. -->
 			<!-- Its blocks 16px apart ([D-327]). -->
-			<div class="sheet-body -mx-1.5 -mt-1.5 flex flex-col gap-4 overflow-y-auto p-1.5">
+			<div
+				class="sheet-body -mx-1.5 -mt-1.5 flex flex-col gap-4 overflow-y-auto overscroll-y-contain p-1.5"
+				{@attach containTouchScroll}
+			>
 				{@render children()}
 				{#if footer}
 					<!-- Pinned where the scroll ends, so the action shows while long

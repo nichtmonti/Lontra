@@ -409,24 +409,59 @@ function checkMeasurement(
 	}
 }
 
-test('portrait prompts and confirmations contain vertical swipes', async ({ page }) => {
+test('prompts, confirmations and sheets contain scrolling over a scrolled page', async ({
+	page
+}) => {
 	await page.setViewportSize(DEVICE.iphone17.browser);
 	await openGallery(page, { page: 'overlays' });
+	await expect(page.locator('[data-overlays-ready]')).toBeVisible();
+	// Give the gallery page real vertical scroll slack behind the overlays.
+	await page.addStyleTag({ content: '.overlays-page { min-height: 2000px; }' });
+	await page.evaluate(() => window.scrollTo(0, 240));
+	const beforeScroll = await page.evaluate(() => window.scrollY);
+	expect(beforeScroll).toBeGreaterThan(0);
+
+	async function wheelOver(locator: Locator): Promise<void> {
+		const box = await locator.boundingBox();
+		expect(box).not.toBeNull();
+		await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+		await page.mouse.wheel(0, 300);
+		await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+	}
+
 	await page.locator('[data-overlay="prompt-nickname"]').click();
-	await expect(page.getByRole('dialog')).toHaveCSS('overscroll-behavior-y', 'contain');
-	await expect(page.locator('[data-slot="dialog-overlay"]')).toHaveCSS(
-		'touch-action',
-		'pinch-zoom'
-	);
+	const prompt = page.getByRole('dialog');
+	const promptScrim = page.locator('[data-slot="dialog-overlay"]');
+	await expect(prompt).toHaveCSS('overscroll-behavior-y', 'contain');
+	await expect(promptScrim).toHaveCSS('touch-action', 'pinch-zoom');
+	await wheelOver(prompt);
+	await wheelOver(promptScrim);
+	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
 	await page.keyboard.press('Escape');
-	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(prompt).toHaveCount(0);
+	await expect(promptScrim).toHaveCount(0);
 
 	await page.locator('[data-overlay="confirm-danger"]').click();
-	await expect(page.getByRole('alertdialog')).toHaveCSS('overscroll-behavior-y', 'contain');
-	await expect(page.locator('[data-slot="alert-dialog-overlay"]')).toHaveCSS(
-		'touch-action',
-		'pinch-zoom'
-	);
+	const confirm = page.getByRole('alertdialog');
+	const confirmScrim = page.locator('[data-slot="alert-dialog-overlay"]');
+	await expect(confirm).toHaveCSS('overscroll-behavior-y', 'contain');
+	await expect(confirmScrim).toHaveCSS('touch-action', 'pinch-zoom');
+	await wheelOver(confirm);
+	await wheelOver(confirmScrim);
+	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
+	await page.keyboard.press('Escape');
+	await expect(confirm).toHaveCount(0);
+	await expect(confirmScrim).toHaveCount(0);
+
+	await page.locator('[data-overlay="sheet-actions"]').click();
+	const sheet = page.locator('[data-slot="sheet-content"]');
+	const sheetScrim = page.locator('[data-slot="dialog-overlay"]');
+	await expect(sheet.locator('.sheet-body')).toHaveCSS('overscroll-behavior-y', 'contain');
+	await expect(sheet.locator('.sheet-head')).toHaveCSS('touch-action', 'pinch-zoom');
+	await expect(sheetScrim).toHaveCSS('touch-action', 'pinch-zoom');
+	await wheelOver(sheet.locator('.sheet-body'));
+	await wheelOver(sheetScrim);
+	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
 });
 
 test('landscape shell and bottom sheet clear both horizontal safe areas', async ({ page }) => {

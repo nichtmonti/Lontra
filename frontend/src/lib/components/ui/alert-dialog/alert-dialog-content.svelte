@@ -1,6 +1,10 @@
 <script lang="ts">
-	import { dialogSurface, fitVisualViewport } from '#lib/components/ui/dialog/dialog-surface.js';
-	import DialogOverlay from '#lib/components/ui/dialog/dialog-overlay.svelte';
+	import {
+		containTouchScroll,
+		dialogOverlay,
+		dialogSurface,
+		fitVisualViewport
+	} from '#lib/components/ui/dialog/dialog-surface.js';
 	import { floatSurface } from '#lib/components/ui/card/card-surface.js';
 	import { AlertDialog as AlertDialogPrimitive } from 'bits-ui';
 	import { cn, type WithoutChild, type WithoutChildrenOrChild } from '#lib/utils.js';
@@ -17,12 +21,18 @@
 	} = $props();
 
 	$effect(() => {
-		if (ref) return fitVisualViewport(ref);
+		if (!ref) return;
+		const stopViewport = fitVisualViewport(ref);
+		const stopTouch = containTouchScroll(ref);
+		return () => {
+			stopViewport();
+			stopTouch();
+		};
 	});
 </script>
 
 <AlertDialogPortal {...portalProps}>
-	<DialogOverlay data-slot="alert-dialog-overlay" />
+	<AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" class={dialogOverlay} />
 	<AlertDialogPrimitive.Content
 		bind:ref
 		data-slot="alert-dialog-content"

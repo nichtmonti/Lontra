@@ -110,3 +110,101 @@ describe('dialogSurface visual-viewport fit ([D-365])', () => {
 		});
 	});
 });
+
+function touchMove(target: EventTarget, count = 1): Event {
+	const event = new Event('touchmove', { bubbles: true, cancelable: true });
+	Object.defineProperty(event, 'touches', { value: { length: count } });
+	target.dispatchEvent(event);
+	return event;
+}
+
+describe('dialogSurface scroll containment ([D-365])', () => {
+	it('applies containment and pinch-zoom classes on both Dialog and AlertDialog', () => {
+		const prompt = render(PromptDialog, {
+			props: {
+				open: true,
+				title: 'Spitzname',
+				label: 'Spitzname',
+				value: 'Anna',
+				onsubmit: vi.fn(),
+				oncancel: vi.fn()
+			}
+		});
+		expect(document.querySelector('[data-slot="dialog-content"]')?.className).toContain(
+			'overscroll-y-contain'
+		);
+		const dialogOverlay = document.querySelector('[data-slot="dialog-overlay"]')!;
+		expect(dialogOverlay.className).toContain('touch-pinch-zoom');
+		expect(dialogOverlay.className).toContain('isolate');
+		prompt.unmount();
+
+		const confirm = render(ConfirmDialog, {
+			props: {
+				open: true,
+				title: 'Bestätigen',
+				body: 'Sicher?',
+				confirmLabel: 'Ja',
+				onconfirm: vi.fn(),
+				oncancel: vi.fn()
+			}
+		});
+		expect(document.querySelector('[data-slot="alert-dialog-content"]')?.className).toContain(
+			'overscroll-y-contain'
+		);
+		const alertOverlay = document.querySelector('[data-slot="alert-dialog-overlay"]')!;
+		expect(alertOverlay.className).toContain('touch-pinch-zoom');
+		expect(alertOverlay.className).toContain('isolate');
+		confirm.unmount();
+	});
+
+	it('blocks single-finger touchmove on a non-overflowing card, allows pinch-zoom and overflowing scroll', () => {
+		const { unmount } = render(ConfirmDialog, {
+			props: {
+				open: true,
+				title: 'Bestätigen',
+				body: 'Sicher?',
+				confirmLabel: 'Ja',
+				onconfirm: vi.fn(),
+				oncancel: vi.fn()
+			}
+		});
+		const dialog = document.querySelector<HTMLElement>('[data-slot="alert-dialog-content"]')!;
+		Object.defineProperty(dialog, 'clientHeight', { configurable: true, value: 240 });
+		Object.defineProperty(dialog, 'scrollHeight', { configurable: true, value: 240 });
+
+		// Single-finger drag on a non-overflowing card is prevented (WebKit Bug #243452).
+		expect(touchMove(dialog, 1).defaultPrevented).toBe(true);
+		// Multi-touch pinch-zoom stays untouched.
+		expect(touchMove(dialog, 2).defaultPrevented).toBe(false);
+
+		// Once the card actually overflows, native scrolling runs inside it.
+		Object.defineProperty(dialog, 'scrollHeight', { configurable: true, value: 400 });
+		expect(touchMove(dialog, 1).defaultPrevented).toBe(false);
+		unmount();
+	});
+
+	it('leaves touchmove alone on form inputs inside a non-overflowing prompt', () => {
+		const { unmount } = render(PromptDialog, {
+			props: {
+				open: true,
+				title: 'Spitzname',
+				label: 'Spitzname',
+				value: 'Anna',
+				onsubmit: vi.fn(),
+				oncancel: vi.fn()
+			}
+		});
+		const dialog = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
+		const input = dialog.querySelector<HTMLInputElement>('input')!;
+		Object.defineProperty(dialog, 'clientHeight', { configurable: true, value: 240 });
+		Object.defineProperty(dialog, 'scrollHeight', { configurable: true, value: 240 });
+		Object.defineProperty(input, 'clientWidth', { configurable: true, value: 240 });
+		Object.defineProperty(input, 'scrollWidth', { configurable: true, value: 240 });
+
+		// Caret and selection-handle drags inside short inputs are never blocked.
+		expect(touchMove(input, 1).defaultPrevented).toBe(false);
+		// Dragging on the non-input card chrome still blocks background scroll.
+		expect(touchMove(dialog, 1).defaultPrevented).toBe(true);
+		unmount();
+	});
+});
