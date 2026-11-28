@@ -42,6 +42,14 @@
 		done,
 		onCloseAutoFocus
 	}: Props = $props();
+
+	// The whole card, as a dialog's ([D-365]): a swipe on its gutters or the
+	// strip above the home indicator would otherwise reach the page. The body
+	// still scrolls, being an overflowing `overflow-y: auto` box.
+	let content = $state<HTMLElement | null>(null);
+	$effect(() => {
+		if (content) return containTouchScroll(content);
+	});
 </script>
 
 <Dialog.Root
@@ -63,6 +71,7 @@
 		     the scrim, its top fixed so it grows downward, floating with a
 		     dialog's shadow and sliding in from the screen's foot. -->
 		<DialogPrimitive.Content
+			bind:ref={content}
 			data-slot="sheet-content"
 			class="fixed inset-x-0 bottom-0 z-(--layer-modal) mx-auto mt-24 flex h-auto max-h-[80dvh] max-w-(--app-max) flex-col rounded-t-card border-t border-line-strong bg-surface pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))] pt-4 pb-[calc(18px+env(safe-area-inset-bottom))] text-sm text-foreground shadow-sheet outline-none duration-(--motion-sheet-in) data-[state=closed]:duration-(--motion-sheet-out) ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom tablet:top-(--sheet-top) tablet:bottom-auto tablet:mt-0 tablet:max-w-(--sheet-max) tablet:rounded-card tablet:border tablet:px-4 tablet:pb-4 tablet:shadow-pop tablet:data-[state=closed]:slide-out-to-bottom-[100dvh] tablet:data-[state=open]:slide-in-from-bottom-[100dvh]"
 			onOpenAutoFocus={(e) => e.preventDefault()}
@@ -89,7 +98,6 @@
 			<!-- Its blocks 16px apart ([D-327]). -->
 			<div
 				class="sheet-body -mx-1.5 -mt-1.5 flex flex-col gap-4 overflow-y-auto overscroll-y-contain p-1.5"
-				{@attach containTouchScroll}
 			>
 				{@render children()}
 				{#if footer}

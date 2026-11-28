@@ -82,4 +82,19 @@ describe('Sheet — wrapper contract', () => {
 		await fireEvent.keyDown(document, { key: 'Escape' });
 		await waitFor(() => expect(onclose).toHaveBeenCalled());
 	});
+
+	// [D-365] The whole card holds a swipe, not only its body: the gutters
+	// and the strip above the home indicator are the card's own padding.
+	it('keeps a one-finger swipe on its padding from reaching the page', () => {
+		render(Sheet, { props: { open: true, title: 'Mein Sheet', onclose: vi.fn(), children } });
+		const sheet = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
+		const swipe = (touches: number) => {
+			const event = new Event('touchmove', { bubbles: true, cancelable: true });
+			Object.defineProperty(event, 'touches', { value: { length: touches } });
+			sheet.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		expect(swipe(1)).toBe(true);
+		expect(swipe(2), 'pinch-zoom stays the browser’s').toBe(false);
+	});
 });
