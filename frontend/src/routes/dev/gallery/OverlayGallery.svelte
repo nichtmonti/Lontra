@@ -10,12 +10,11 @@
 	import PromptDialog from '#lib/components/ui/PromptDialog.svelte';
 	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
 	import Sheet from '#lib/components/ui/Sheet.svelte';
-	import { Field, FieldLabel } from '#lib/components/ui/field/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import RuledRows from '#lib/components/common/RuledRows.svelte';
 	import SettingsRow from '#lib/components/settings/SettingsRow.svelte';
 	import ItemDetailSheet from '#lib/components/list/ItemDetailSheet.svelte';
 	import CategoryFormSheet from '#lib/components/categories/CategoryFormSheet.svelte';
+	import RenameListPrompt from '#lib/components/list/RenameListPrompt.svelte';
 	import { TEMPLATES } from './fixtures';
 
 	type OverlayId =
@@ -76,7 +75,6 @@
 	};
 
 	let open = $state<OverlayId | null>(null);
-	let localDraft = $state('');
 	const close = () => (open = null);
 </script>
 
@@ -125,27 +123,17 @@
 	oncancel={close}
 />
 
-<PromptDialog
+<!-- The app's own rename prompt, as a shared list opens it. -->
+<RenameListPrompt
 	open={open === 'prompt-rename-shared'}
-	title={t('home_action_rename')}
-	label={t('home_rename_shared_label')}
-	value="Wocheneinkauf"
+	globalName="Wocheneinkauf"
+	localName=""
+	offerLocal
+	busy={false}
+	error={undefined}
 	onsubmit={close}
 	oncancel={close}
->
-	<Field class="mb-4" hint={t('home_rename_local_hint')}>
-		<FieldLabel for="gallery-rename-local">{t('home_rename_local_label')}</FieldLabel>
-		<Input
-			id="gallery-rename-local"
-			type="text"
-			dir="auto"
-			autocomplete="off"
-			enterkeyhint="done"
-			bind:value={localDraft}
-			placeholder="Wocheneinkauf"
-		/>
-	</Field>
-</PromptDialog>
+/>
 
 <ConfirmDialog
 	open={open === 'confirm-danger'}

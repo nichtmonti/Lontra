@@ -106,4 +106,29 @@ describe('RenameListDialog', () => {
 		expect(base.onsubmit).not.toHaveBeenCalled();
 		expect(within(dialog).getByText('Bitte zuerst ausfüllen.')).toBeDefined();
 	});
+
+	// The private draft is seeded on each open, as the shared one is: what
+	// was typed before a cancel does not come back with the next rename.
+	it('reopened after a cancel, both fields start from the names again', async () => {
+		await member('anna');
+		const { rerender } = render(RenameListDialog, { props: { ...base, localName: 'Bei Anna' } });
+		let dialog = await screen.findByRole('dialog', { name: 'Umbenennen' });
+		await fireEvent.input(within(dialog).getByLabelText('Name nur für dich'), {
+			target: { value: 'Verworfen' }
+		});
+		await fireEvent.input(within(dialog).getByLabelText('Name für alle'), {
+			target: { value: 'Auch verworfen' }
+		});
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+		expect(base.oncancel).toHaveBeenCalled();
+
+		await rerender({ ...base, localName: 'Bei Anna', open: false });
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		await rerender({ ...base, localName: 'Bei Anna', open: true });
+		dialog = await screen.findByRole('dialog', { name: 'Umbenennen' });
+		expect(within(dialog).getByLabelText<HTMLInputElement>('Name nur für dich').value).toBe(
+			'Bei Anna'
+		);
+		expect(within(dialog).getByLabelText<HTMLInputElement>('Name für alle').value).toBe('Zuhause');
+	});
 });
