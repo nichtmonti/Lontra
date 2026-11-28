@@ -1,12 +1,14 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DEVICE, TARGET_DEVICES, type TargetDevice } from '../devices';
+import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test';
+import { DEVICE, safeAreaAt, TARGET_DEVICES, type Insets, type TargetDevice } from '../devices';
 import { openGallery } from './gallery';
 
 // Overlay geometry audit over the canonical target device matrix ([D-367]).
 // Opens /dev/gallery?page=overlays once per locale (no backend) and sweeps
 // every target device, at its Home Screen size and its browser size, × overlay
-// shape with and without a simulated on-screen keyboard (`window.visualViewport`),
-// checking:
+// shape with and without a simulated on-screen keyboard (`window.visualViewport`).
+// In Chromium each size also gets its device's `env(safe-area-inset-*)`
+// (`Emulation.setSafeAreaInsetsOverride`); Firefox has no override and runs at 0.
+// It checks:
 //
 //   - centred dialogs stay inside the visible visual viewport (above the
 //     keyboard and below the top edge), at --dialog-max or 16px in per side;
@@ -16,7 +18,9 @@ import { openGallery } from './gallery';
 //   - every visible text button and input stays >= 42px tall (44px target
 //     floor, [D-56]) and, when the overlay does not scroll, the primary action
 //     and first input sit inside the visible viewport and win hit-testing;
-//   - no unexpected internal vertical scrolling on dialogs or compact sheets.
+//   - no unexpected internal vertical scrolling on dialogs or compact sheets;
+//   - a phone sheet that does not scroll ends its controls above the bottom
+//     safe area (the home indicator).
 
 /** One device at one of its two sizes: `<id>` for the Home Screen size,
  *  `<id>@browser` for the browser's. The allow lists below use this key. */
@@ -24,11 +28,17 @@ interface SizedDevice {
 	readonly key: string;
 	readonly device: TargetDevice;
 	readonly size: { readonly width: number; readonly height: number };
+	readonly safeArea: Insets;
 }
 
 const SIZED_DEVICES: readonly SizedDevice[] = TARGET_DEVICES.flatMap((device) => [
-	{ key: device.id, device, size: device.viewport },
-	{ key: `${device.id}@browser`, device, size: device.browser }
+	{ key: device.id, device, size: device.viewport, safeArea: safeAreaAt(device, 'viewport') },
+	{
+		key: `${device.id}@browser`,
+		device,
+		size: device.browser,
+		safeArea: safeAreaAt(device, 'browser')
+	}
 ]);
 
 interface KeyboardControl {
@@ -146,6 +156,42 @@ async function setKeyboard(page: Page, keyboardHeight: number, offsetTop = 0): P
 	);
 }
 
+const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** Sets the page's `env(safe-area-inset-*)` through CDP (Chromium only), then
+ *  reads them back from a probe: an override Chromium ignored fails here, not
+ *  as a sweep that quietly measured at 0. The session stays attached for the
+ *  whole test: after a detach the override was lost under load. */
+async function setSafeArea(page: Page, cdp: CDPSession, insets: Insets): Promise<void> {
+	// An inset left out is undefined, not 0, so every one is sent.
+	await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+		insets: {
+			...insets,
+			topMax: insets.top,
+			rightMax: insets.right,
+			bottomMax: insets.bottom,
+			leftMax: insets.left
+		}
+	});
+	const read = await page.evaluate(() => {
+		const probe = document.createElement('div');
+		probe.style.cssText =
+			'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+		document.body.append(probe);
+		const cs = getComputedStyle(probe);
+		const px = (v: string) => Math.round(parseFloat(v));
+		const insets = {
+			top: px(cs.paddingTop),
+			right: px(cs.paddingRight),
+			bottom: px(cs.paddingBottom),
+			left: px(cs.paddingLeft)
+		};
+		probe.remove();
+		return insets;
+	});
+	expect(read, 'env(safe-area-inset-*) after the override').toEqual({ ...insets });
+}
+
 async function settle(el: Locator): Promise<void> {
 	await el.evaluate(async (node) => {
 		const finite = node
@@ -168,6 +214,10 @@ interface Measurement {
 	smallControls: string[];
 	unhittablePrimary: string | null;
 	unhittableInput: string | null;
+	/** The lowest bottom edge of a visible button or input. */
+	controlsBottom: number;
+	/** `env(safe-area-inset-bottom)` as the page resolves it now. */
+	envBottom: number;
 }
 
 async function measureOverlay(el: Locator, kind: OverlaySpec['kind']): Promise<Measurement> {
@@ -195,9 +245,11 @@ async function measureOverlay(el: Locator, kind: OverlaySpec['kind']): Promise<M
 		);
 
 		const smallControls: string[] = [];
+		let controlsBottom = 0;
 		for (const ctrl of elNode.querySelectorAll<HTMLElement>('button, input')) {
 			const r = ctrl.getBoundingClientRect();
 			if (r.width === 0 && r.height === 0) continue;
+			controlsBottom = Math.max(controlsBottom, r.bottom);
 			// Skip icon buttons whose hit area expands to >= 44px via ::after
 			// (`hit-target` or `size-10` icon buttons with `after:-inset-1`, [D-312]).
 			const isIconExpanded =
@@ -254,13 +306,24 @@ async function measureOverlay(el: Locator, kind: OverlaySpec['kind']): Promise<M
 			vh,
 			smallControls,
 			unhittablePrimary,
-			unhittableInput
+			unhittableInput,
+			controlsBottom,
+			envBottom: (() => {
+				const probe = document.createElement('div');
+				probe.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom)';
+				document.body.append(probe);
+				const px = parseFloat(getComputedStyle(probe).paddingBottom);
+				probe.remove();
+				return Math.round(px);
+			})()
 		};
 	}, kind);
 }
 
 function checkMeasurement(
 	{ key, device, size }: SizedDevice,
+	/** The insets the page should have: the device's in Chromium, none in Firefox. */
+	safeArea: Insets,
 	overlay: OverlaySpec,
 	locale: string,
 	keyboardLabel: string,
@@ -273,12 +336,21 @@ function checkMeasurement(
 	if (m.docOverflowX > 1)
 		findings.push(`${tag}: document horizontal overflow +${m.docOverflowX}px`);
 	for (const c of m.smallControls) findings.push(`${tag}: small control ${c}`);
+	if (m.envBottom !== safeArea.bottom) {
+		findings.push(`${tag}: env(safe-area-inset-bottom) ${m.envBottom}px, set ${safeArea.bottom}px`);
+	}
 
 	if (overlay.kind === 'sheet') {
 		if (device.shape === 'phone') {
 			if (Math.abs(m.rect.bottom - m.vh) > 2) {
 				findings.push(
 					`${tag}: phone sheet bottom ${Math.round(m.rect.bottom)} != vh ${Math.round(m.vh)}`
+				);
+			}
+			const floor = m.vh - safeArea.bottom;
+			if (m.scrollOverflowY <= 1 && m.controlsBottom > floor + 1) {
+				findings.push(
+					`${tag}: sheet controls end at ${Math.round(m.controlsBottom)}, in the bottom safe area (> ${floor})`
 				);
 			}
 		} else {
@@ -358,16 +430,22 @@ test('portrait prompts and confirmations contain vertical swipes', async ({ page
 });
 
 for (const locale of ['de', 'en'] as const) {
-	test(`overlays hold geometry across every target device (${locale})`, async ({ page }) => {
+	test(`overlays hold geometry across every target device (${locale})`, async ({
+		page,
+		browserName
+	}) => {
 		await installKeyboardShim(page);
 		await openGallery(page, { page: 'overlays', locale });
 		await expect(page.locator('[data-overlays-ready]')).toBeVisible();
 
 		const findings: string[] = [];
+		const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
 
 		for (const sized of SIZED_DEVICES) {
 			const { device } = sized;
 			await page.setViewportSize(sized.size);
+			const safeArea = cdp ? sized.safeArea : NO_INSETS;
+			if (cdp) await setSafeArea(page, cdp, safeArea);
 			await setKeyboard(page, 0);
 
 			for (const overlay of OVERLAYS) {
@@ -384,19 +462,28 @@ for (const locale of ['de', 'en'] as const) {
 
 				// 1. Keyboard closed.
 				const closed = await measureOverlay(surface, overlay.kind);
-				checkMeasurement(sized, overlay, locale, 'kb=0', closed, findings);
+				checkMeasurement(sized, safeArea, overlay, locale, 'kb=0', closed, findings);
 
 				// 2. Keyboard open (for text-input dialogs, plus one panned Safari offset).
 				if (overlay.kind !== 'sheet' && overlay.hasInput) {
 					await setKeyboard(page, device.keyboardHeight, 0);
 					const kbOpen = await measureOverlay(surface, overlay.kind);
-					checkMeasurement(sized, overlay, locale, `kb=${device.keyboardHeight}`, kbOpen, findings);
+					checkMeasurement(
+						sized,
+						safeArea,
+						overlay,
+						locale,
+						`kb=${device.keyboardHeight}`,
+						kbOpen,
+						findings
+					);
 
 					if (sized.key === 'iphone-17' && overlay.id === 'prompt-nickname') {
 						await setKeyboard(page, device.keyboardHeight, 48);
 						const panned = await measureOverlay(surface, overlay.kind);
 						checkMeasurement(
 							sized,
+							safeArea,
 							overlay,
 							locale,
 							`kb=${device.keyboardHeight}+pan48`,
