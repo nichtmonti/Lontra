@@ -29,7 +29,7 @@
 		bind:checked
 		data-slot="checkbox"
 		onchange={(event) => onCheckedChange?.(event.currentTarget.checked)}
-		class="peer col-start-1 row-start-1 size-full cursor-pointer appearance-none rounded-chip border border-faint bg-surface-2 checked:border-primary-line checked:bg-primary-soft disabled:cursor-not-allowed disabled:border-transparent disabled:bg-tint-strong"
+		class="peer col-start-1 row-start-1 size-full cursor-pointer appearance-none rounded-chip border border-faint bg-surface-2 checked:border-primary-line checked:bg-primary-soft disabled:cursor-not-allowed disabled:not-checked:border-transparent disabled:not-checked:bg-tint-strong"
 		{...restProps}
 	/>
 	<Check

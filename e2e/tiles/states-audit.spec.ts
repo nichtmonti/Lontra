@@ -154,3 +154,24 @@ for (const { name, query } of PAGES)
 			}
 		expect(findings, findings.join('\n')).toEqual([]);
 	});
+
+// A disabled box keeps its state's colours ([D-314]): a checked one stays
+// the soft green (the import screen disables its ticked rows while it
+// saves), and only an unchecked one turns grey. The design page shows all
+// three; Tailwind orders `disabled:` after `checked:`, so a plain
+// `disabled:bg-…` would paint over the green.
+test('a disabled checked box keeps the checked colours', async () => {
+	await openGallery(sharedPage, { page: 'design', theme: 'light' });
+	const paint = (label: string) =>
+		sharedPage
+			.getByRole('checkbox', { name: label, exact: true })
+			.first()
+			.evaluate((el) => {
+				const s = getComputedStyle(el);
+				return { bg: s.backgroundColor, border: s.borderColor };
+			});
+	const checked = await paint('Milch');
+	const unchecked = await paint('Brot');
+	expect(checked.bg, 'the premise: checked and unchecked differ').not.toBe(unchecked.bg);
+	expect(await paint('Butter')).toEqual(checked);
+});
