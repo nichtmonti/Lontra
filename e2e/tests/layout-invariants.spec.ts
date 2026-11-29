@@ -741,12 +741,8 @@ test('a home card presses for its link, not for its ⋮', async ({ page }) => {
 	expect((await look()).scale, 'the link pressed').toBe('0.97');
 });
 
-// The invite's QR is --qr-size: on a 412px phone (a Pixel 9a) the share
-// sheet holds it with four members without scrolling.
-test('the invite QR fits a small phone’s share sheet with four members', async ({
-	page,
-	browser
-}) => {
+// The QR takes the room left by the four members and the invite controls.
+test('the invite QR grows with the space in the share sheet', async ({ page, browser }) => {
 	await page.setViewportSize(DEVICE.pixel9a.browser);
 	await registerAccount(page, 'Layoutqr');
 	await createList(page, 'Probe');
@@ -765,7 +761,34 @@ test('the invite QR fits a small phone’s share sheet with four members', async
 	const qr = sheet.getByTestId('qr');
 	await expect(qr.locator('svg')).toBeVisible();
 	await settled(sheet);
-	expect((await qr.boundingBox())!.width).toBe(200);
 	const body = sheet.locator('.sheet-body');
-	expect(await body.evaluate((el) => el.scrollHeight - el.clientHeight), 'no scrolling').toBe(0);
+	const overflow = () => body.evaluate((el) => el.scrollHeight - el.clientHeight);
+	const pixelSize = (await qr.boundingBox())!;
+	expect(pixelSize.width).toBeGreaterThan(144);
+	expect(pixelSize.width).toBeLessThan(200);
+	expect(pixelSize.height).toBeCloseTo(pixelSize.width, 0);
+	expect(await overflow(), 'the Pixel 9a fits all four members and the QR').toBeLessThanOrEqual(1);
+	expect((await sheet.boundingBox())!.height).toBeCloseTo(0.8 * DEVICE.pixel9a.browser.height, 0);
+	if (DIAG) await page.screenshot({ path: test.info().outputPath('qr-pixel-9a.png') });
+
+	await page.setViewportSize({ width: DEVICE.pixel9a.browser.width, height: 1100 });
+	await settled(sheet);
+	const tallSize = (await qr.boundingBox())!;
+	expect(tallSize.width).toBe(300);
+	expect(tallSize.height).toBe(300);
+	expect(await overflow()).toBeLessThanOrEqual(1);
+
+	await page.setViewportSize({ width: 320, height: 1100 });
+	await settled(sheet);
+	const narrowSize = (await qr.boundingBox())!;
+	expect(narrowSize.width).toBeLessThan(300);
+	expect(narrowSize.height).toBeCloseTo(narrowSize.width, 0);
+	expect(await overflow()).toBeLessThanOrEqual(1);
+
+	await page.setViewportSize({ width: DEVICE.pixel9a.browser.width, height: 480 });
+	await settled(sheet);
+	const shortSize = (await qr.boundingBox())!;
+	expect(shortSize.width).toBe(144);
+	expect(shortSize.height).toBe(144);
+	expect(await overflow(), 'a very short screen can still scroll to the QR').toBeGreaterThan(0);
 });

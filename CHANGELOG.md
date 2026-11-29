@@ -8,13 +8,20 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 
 ## Unreleased
 
-- **Press Enter to save a category, and tap the invite link to select it.** The category form submits with Enter from its name field, the share sheet’s invite link is a selectable, scrollable read-only field, and the barcode scan button now uses the browser’s native tooltip on desktop ([D-95]).
+- **Press Enter to save a category, and tap the invite link to select it.** The category form submits with Enter from its name field, the share sheet’s invite link is a selectable, scrollable read-only field, and the barcode scan button now uses the browser’s native tooltip on desktop. Tapping the invite link keeps the page at its current zoom on iPhone ([D-95]).
 - **More room in “Rename”.** A shorter hint under “Name just for you” leaves more room for the buttons above the iPhone keyboard ([D-360]).
+- **The field you’re editing stays visible when the keyboard opens.** On short screens, the dialog scrolls the focused field into view ([D-365]).
 - **Swiping a dialog or sheet no longer scrolls the page behind it.** Long prompts and sheets still scroll inside their own card ([D-365]).
 - **Landscape controls clear the iPhone’s camera cutout.** The app and bottom sheets inset their content from both screen edges.
+- **Selected import checkboxes stay soft green while the import saves** ([D-314]).
+- **When a photo tile shows only a name, the name sits at the bottom** ([D-83]).
+- **The invite QR code uses the room available in “Share & members”, up to 300 pixels.** On short screens it shrinks to leave room for the member list and invite controls ([D-280]).
+- **The backup schedule in the operating guide is a small table.** [Operating](docs/operating.md#backups) lists when scheduled backups run and how many are kept by default, read from the server's own settings ([D-334]).
+
+## v0.19.5: iPhone prompts stay above the keyboard and the header stays clear (2026-11)
+
 - **Prompt dialogs stay above the on-screen keyboard.** Changing your nickname, renaming or creating a list, joining a list, or naming a passkey on an iPhone could leave the centred dialog partly hidden behind the keyboard once the text field took focus. Centred dialogs now follow the visible viewport above the keyboard ([D-365]).
 - **No blur across the top edge on iPhone.** On iOS 26+, Safari and Home Screen web apps painted a soft system scroll-edge blur across the top of the app bar. An unpainted fixed strip at the top edge keeps WebKit from blurring the header ([D-366]).
-- **The backup schedule in the operating guide is a small table.** [Operating](docs/operating.md#backups) lists when scheduled backups run and how many are kept by default, read from the server's own settings ([D-334]).
 
 ## v0.19.4: times no longer run ahead, and the demo gets its own image and a red notice (2026-11)
 

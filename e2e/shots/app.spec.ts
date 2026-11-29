@@ -332,11 +332,8 @@ for (const locale of LOCALES) {
 		// A second member, so the list reads as shared: Ben joins by the link.
 		await page.getByTestId('list-menu').click();
 		await page.getByRole('button', { name: msg(locale, 'share_title') }).click();
-		const invite = await (
-			await showInviteLink(page, msg(locale, 'share_create_link'))
-		)
-			.locator('span')
-			.innerText();
+		const inviteLink = await showInviteLink(page, msg(locale, 'share_create_link'));
+		const invite = await inviteLink.inputValue();
 		await page.keyboard.press('Escape');
 		const ben = await device(browser, locale, 'light');
 		await signUp(ben.page, locale, h.partner);

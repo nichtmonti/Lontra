@@ -259,7 +259,7 @@
 			<!-- On the sheet itself under the roster's rule, not in a box of its
 			     own: a box in the sheet, with the QR's frame inside it, nested
 			     three deep ([D-280]). -->
-			<div class="flex flex-col gap-3">
+			<div class="flex flex-col gap-3" class:qr-invite={tab === 'qr' && !!url}>
 				{#if url}
 					<!-- The band: its chosen side stands out against the track. -->
 					<Segmented
@@ -299,23 +299,23 @@
 									</div>
 								</div>
 							{:else}
-								<div class="flex flex-col items-center gap-1.5">
-									<div
-										class="qr aspect-square w-(--qr-size) max-w-full bg-(--qr-ground) border border-border rounded-card p-2 [&_svg]:block [&_svg]:size-full"
-										data-testid="qr"
-									>
-										<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own qrcode-generator SVG over a URL we minted (crypto-random token, §7.1); never user-supplied HTML. -->
-										{#await qrMarkup then svg}{@html svg}{/await}
-									</div>
-									<Hint>{t('share_qr_caption')}</Hint>
+								<div
+									class="min-w-0 min-h-0 bg-(--qr-ground) border border-border rounded-card p-2 [&_svg]:block [&_svg]:size-full"
+									data-testid="qr"
+								>
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own qrcode-generator SVG over a URL we minted (crypto-random token, §7.1); never user-supplied HTML. -->
+									{#await qrMarkup then svg}{@html svg}{/await}
 								</div>
 							{/if}
 						{/snippet}
 					</Segmented>
+					{#if tab === 'qr'}
+						<Hint class="-mt-2.5 shrink-0 text-center">{t('share_qr_caption')}</Hint>
+					{/if}
 				{:else}
 					<Hint>{t('share_link_unavailable')}</Hint>
 				{/if}
-				<div class="text-center">
+				<div class="shrink-0 text-center">
 					<Hint class="expiry">
 						{t('share_expiry', { date: formatDate(shown.expires_at) })}
 					</Hint>
@@ -362,3 +362,26 @@
 	onconfirm={() => void (askedReset ? handleReset() : handleRevoke())}
 	oncancel={() => (confirming = null)}
 />
+
+<style>
+	:global(.sheet-body):has(.qr-invite) {
+		container-type: inline-size;
+	}
+	.qr-invite {
+		/* Let the sheet allocate height directly to the QR tab panel after
+		   sizing the roster, tab bar, caption and invite actions. */
+		display: contents;
+	}
+	.qr-invite :global([data-tabs-list]) {
+		flex-shrink: 0;
+	}
+	.qr-invite :global([data-tabs-content][data-value='qr']:not([hidden])) {
+		display: grid;
+		align-self: center;
+		aspect-ratio: 1;
+		flex: 0 1 min(var(--qr-max), 100cqi);
+		min-block-size: min(var(--qr-min), 100cqi);
+		/* The SVG's intrinsic dimensions do not set the panel's size. */
+		contain: size;
+	}
+</style>

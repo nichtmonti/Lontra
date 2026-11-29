@@ -19,6 +19,8 @@ import { openGallery } from './gallery';
 //     floor, [D-56]) and, when the overlay does not scroll, the primary action
 //     and first input sit inside the visible viewport and win hit-testing;
 //   - no unexpected internal vertical scrolling on dialogs or compact sheets;
+//     where scrolling is expected, focus stays in view and controls can
+//     all be scrolled into reach;
 //   - a phone sheet that does not scroll ends its controls above the bottom
 //     safe area (the home indicator).
 
@@ -73,13 +75,18 @@ const OVERLAYS: readonly OverlaySpec[] = [
 ];
 
 // Known tight cases where a dialog or compact sheet currently overflows and
-// falls back to internal scrolling ([D-365]). Kept explicit so no new device
-// or overlay quietly starts scrolling without a decision.
+// falls back to internal scrolling ([D-365]). The audit checks focus and
+// control reachability in these cases.
 const ALLOW_CLOSED_SCROLL = new Set<string>([
 	// Phone held landscape (402px tall): 2-field rename (378px) and 5-row menu
 	// (350px in 80dvh=321px) exceed the resting landscape height.
 	'iphone-17-landscape/prompt-rename-shared',
-	'iphone-17-landscape/sheet-actions'
+	'iphone-17-landscape/sheet-actions',
+	// With browser bars showing, the same landscape viewport is 292px tall.
+	'iphone-17-landscape@browser/prompt-nickname',
+	'iphone-17-landscape@browser/prompt-error',
+	'iphone-17-landscape@browser/prompt-rename-shared',
+	'iphone-17-landscape@browser/sheet-actions'
 ]);
 const ALLOW_KEYBOARD_SCROLL = new Set<string>([
 	// Phone held landscape (~182px left above keyboard): every prompt overflows.
@@ -87,16 +94,42 @@ const ALLOW_KEYBOARD_SCROLL = new Set<string>([
 	'iphone-17-landscape/prompt-nickname',
 	'iphone-17-landscape/prompt-error',
 	'iphone-17-landscape/prompt-rename-shared',
+	'iphone-17-landscape@browser/prompt-simple',
+	'iphone-17-landscape@browser/prompt-nickname',
+	'iphone-17-landscape@browser/prompt-error',
+	'iphone-17-landscape@browser/prompt-rename-shared',
+	// Browser bars and the keyboard leave less room for the taller prompts.
+	'galaxy-s26@browser/prompt-rename-shared',
+	'iphone-16e@browser/prompt-nickname',
+	'iphone-16e@browser/prompt-error',
+	'iphone-16e@browser/prompt-rename-shared',
+	'iphone-17@browser/prompt-nickname',
+	'iphone-17@browser/prompt-error',
+	'iphone-17@browser/prompt-rename-shared',
 	// Short folded/unfolded/landscape/Safari-bar viewports with taller prompts.
+	'iphone-duo-folded/prompt-simple',
+	'iphone-duo-folded/prompt-nickname',
+	'iphone-duo-folded/prompt-error',
 	'iphone-duo-folded/prompt-rename-shared',
+	'iphone-duo-folded@browser/prompt-simple',
+	'iphone-duo-folded@browser/prompt-nickname',
+	'iphone-duo-folded@browser/prompt-error',
+	'iphone-duo-folded@browser/prompt-rename-shared',
 	'iphone-duo-open/prompt-error',
 	'iphone-duo-open/prompt-rename-shared',
+	'iphone-duo-open@browser/prompt-nickname',
+	'iphone-duo-open@browser/prompt-error',
+	'iphone-duo-open@browser/prompt-rename-shared',
 	'ipad-mini-landscape/prompt-rename-shared',
 	'ipad-mini-landscape@browser/prompt-simple',
 	'ipad-mini-landscape@browser/prompt-nickname',
 	'ipad-mini-landscape@browser/prompt-error',
 	'ipad-mini-landscape@browser/prompt-rename-shared'
 ]);
+
+function allowsOverlayScroll(key: string, id: string, keyboardOpen: boolean): boolean {
+	return (keyboardOpen ? ALLOW_KEYBOARD_SCROLL : ALLOW_CLOSED_SCROLL).has(`${key}/${id}`);
+}
 
 /** Installs a controllable `window.visualViewport` before app scripts run so
  *  `fitVisualViewport()` reacts to simulated keyboard heights and Safari pans. */
@@ -200,6 +233,55 @@ async function settle(el: Locator): Promise<void> {
 		await Promise.all(finite.map((a) => a.finished.catch(() => null)));
 		await new Promise((done) => requestAnimationFrame(() => done(null)));
 	});
+}
+
+function controlIsExposed(control: Locator): Promise<boolean> {
+	return control.evaluate((el) => {
+		const rect = el.getBoundingClientRect();
+		const card = el.closest('.sheet-body, [role="dialog"], [role="alertdialog"]')!;
+		const clip = card.getBoundingClientRect();
+		const viewport = window.visualViewport;
+		const viewportTop = viewport?.offsetTop ?? 0;
+		const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+		const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+		return (
+			rect.top >= Math.max(clip.top, viewportTop) - 1 &&
+			rect.bottom <= Math.min(clip.bottom, viewportBottom) + 1 &&
+			el.contains(hit)
+		);
+	});
+}
+
+async function unreachableScrollControls(
+	surface: Locator,
+	kind: OverlaySpec['kind'],
+	keyboardOpen: boolean
+): Promise<string[]> {
+	const scroller = kind === 'sheet' ? surface.locator('.sheet-body') : surface;
+	const findings: string[] = [];
+	if (keyboardOpen) {
+		const field = scroller.locator(':is(input, textarea):focus');
+		if ((await field.count()) === 0 || !(await controlIsExposed(field))) {
+			findings.push('the focused field is clipped');
+		}
+	}
+
+	const previous = await scroller.evaluate((el) => el.scrollTop);
+	for (const control of await scroller
+		.locator(':is(button, input, textarea, select):visible')
+		.all()) {
+		await control.scrollIntoViewIfNeeded();
+		if (!(await controlIsExposed(control))) {
+			const label = await control.evaluate(
+				(el) => el.textContent?.trim() || el.getAttribute('aria-label') || el.id
+			);
+			findings.push(`cannot scroll to ${label}`);
+		}
+	}
+	await scroller.evaluate((el, top) => {
+		el.scrollTop = top;
+	}, previous);
+	return findings;
 }
 
 interface Measurement {
@@ -397,7 +479,7 @@ function checkMeasurement(
 			overlay.fitsClosed &&
 			keyboardLabel === 'kb=0' &&
 			m.scrollOverflowY > 1 &&
-			!ALLOW_CLOSED_SCROLL.has(`${key}/${overlay.id}`)
+			!allowsOverlayScroll(key, overlay.id, false)
 		) {
 			findings.push(`${tag}: unexpected sheet scroll +${m.scrollOverflowY}px`);
 		}
@@ -427,10 +509,7 @@ function checkMeasurement(
 	if (m.unhittablePrimary) findings.push(`${tag}: ${m.unhittablePrimary}`);
 	if (m.unhittableInput) findings.push(`${tag}: ${m.unhittableInput}`);
 
-	const allowedScroll =
-		keyboardLabel === 'kb=0'
-			? ALLOW_CLOSED_SCROLL.has(`${key}/${overlay.id}`)
-			: ALLOW_KEYBOARD_SCROLL.has(`${key}/${overlay.id}`);
+	const allowedScroll = allowsOverlayScroll(key, overlay.id, keyboardLabel !== 'kb=0');
 	if (m.scrollOverflowY > 1 && !allowedScroll) {
 		findings.push(
 			`${tag}: unexpected dialog scroll +${m.scrollOverflowY}px (height=${Math.round(m.rect.height)}, vvHeight=${Math.round(m.vvHeight)})`
@@ -443,19 +522,49 @@ test('prompts, confirmations and sheets contain scrolling over a scrolled page',
 }) => {
 	await page.setViewportSize(DEVICE.iphone17.browser);
 	await openGallery(page, { page: 'overlays' });
-	await expect(page.locator('[data-overlays-ready]')).toBeVisible();
-	// Give the gallery page real vertical scroll slack behind the overlays.
-	await page.addStyleTag({ content: '.overlays-page { min-height: 2000px; }' });
+	const gallery = page.locator('[data-overlays-ready]');
+	await expect(gallery).toBeVisible();
+	// Leave scroll room below the triggers without stretching their grid.
+	await gallery.evaluate((el: HTMLElement) => {
+		el.style.paddingBottom = '2000px';
+	});
 	await page.evaluate(() => window.scrollTo(0, 240));
-	const beforeScroll = await page.evaluate(() => window.scrollY);
-	expect(beforeScroll).toBeGreaterThan(0);
 
-	async function wheelOver(locator: Locator): Promise<void> {
+	const wheelDelta = 300;
+	const scrollY = () => page.evaluate(() => window.scrollY);
+
+	async function wheelOver(locator: Locator, position: 'center' | 'corner'): Promise<void> {
 		const box = await locator.boundingBox();
 		expect(box).not.toBeNull();
-		await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-		await page.mouse.wheel(0, 300);
-		await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+		const point = {
+			x: box!.x + (position === 'center' ? box!.width / 2 : 8),
+			y: box!.y + (position === 'center' ? box!.height / 2 : 8)
+		};
+		expect(
+			await locator.evaluate((el, { x, y }) => el.contains(document.elementFromPoint(x, y)), point),
+			`wheel point hits the target at its ${position}`
+		).toBe(true);
+		await page.mouse.move(point.x, point.y);
+		await page.mouse.wheel(0, wheelDelta);
+		await page.evaluate(
+			() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+		);
+	}
+
+	async function expectScrollContained(surface: Locator, scroller: Locator, scrim: Locator) {
+		await settle(surface);
+		// Opening can scroll the trigger or focused input into view.
+		const beforeScroll = await scrollY();
+		expect(beforeScroll, 'the page is already scrolled').toBeGreaterThan(0);
+		const bottom = await page.evaluate(
+			() => document.documentElement.scrollHeight - window.innerHeight
+		);
+		expect(bottom - beforeScroll, 'the page can still scroll down').toBeGreaterThan(wheelDelta);
+
+		await wheelOver(scroller, 'center');
+		expect(await scrollY(), 'after wheeling over the surface').toBe(beforeScroll);
+		await wheelOver(scrim, 'corner');
+		expect(await scrollY(), 'after wheeling over the scrim').toBe(beforeScroll);
 	}
 
 	await page.locator('[data-overlay="prompt-nickname"]').click();
@@ -463,9 +572,7 @@ test('prompts, confirmations and sheets contain scrolling over a scrolled page',
 	const promptScrim = page.locator('[data-slot="dialog-overlay"]');
 	await expect(prompt).toHaveCSS('overscroll-behavior-y', 'contain');
 	await expect(promptScrim).toHaveCSS('touch-action', 'pinch-zoom');
-	await wheelOver(prompt);
-	await wheelOver(promptScrim);
-	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
+	await expectScrollContained(prompt, prompt, promptScrim);
 	await page.keyboard.press('Escape');
 	await expect(prompt).toHaveCount(0);
 	await expect(promptScrim).toHaveCount(0);
@@ -475,9 +582,7 @@ test('prompts, confirmations and sheets contain scrolling over a scrolled page',
 	const confirmScrim = page.locator('[data-slot="alert-dialog-overlay"]');
 	await expect(confirm).toHaveCSS('overscroll-behavior-y', 'contain');
 	await expect(confirmScrim).toHaveCSS('touch-action', 'pinch-zoom');
-	await wheelOver(confirm);
-	await wheelOver(confirmScrim);
-	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
+	await expectScrollContained(confirm, confirm, confirmScrim);
 	await page.keyboard.press('Escape');
 	await expect(confirm).toHaveCount(0);
 	await expect(confirmScrim).toHaveCount(0);
@@ -488,9 +593,7 @@ test('prompts, confirmations and sheets contain scrolling over a scrolled page',
 	await expect(sheet.locator('.sheet-body')).toHaveCSS('overscroll-behavior-y', 'contain');
 	await expect(sheet.locator('.sheet-head')).toHaveCSS('touch-action', 'pinch-zoom');
 	await expect(sheetScrim).toHaveCSS('touch-action', 'pinch-zoom');
-	await wheelOver(sheet.locator('.sheet-body'));
-	await wheelOver(sheetScrim);
-	expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
+	await expectScrollContained(sheet, sheet.locator('.sheet-body'), sheetScrim);
 });
 
 test('landscape shell and bottom sheet clear both horizontal safe areas', async ({ page }) => {
@@ -510,11 +613,54 @@ test('landscape shell and bottom sheet clear both horizontal safe areas', async 
 	await expect(sheet).toHaveCSS('padding-right', '64px');
 });
 
+for (const action of ['Save', 'Cancel'] as const) {
+	test(`landscape rename keeps its focused input visible and allows ${action}`, async ({
+		page,
+		browserName
+	}) => {
+		const device = DEVICE.iphone17Landscape;
+		await page.setViewportSize(device.browser);
+		await installKeyboardShim(page);
+		await openGallery(page, { page: 'overlays', locale: 'en' });
+		if (browserName === 'chromium') {
+			const cdp = await page.context().newCDPSession(page);
+			await setSafeArea(page, cdp, safeAreaAt(device, 'browser'));
+		}
+		await page.locator('[data-overlay="prompt-rename-shared"]').click();
+		const dialog = page.getByRole('dialog');
+		const sharedName = dialog.getByRole('textbox', { name: 'Name for everyone' });
+		await expect(sharedName).toBeFocused();
+		await settle(dialog);
+		const before = await page.evaluate(() => window.scrollY);
+		await setKeyboard(page, device.keyboardHeight);
+
+		expect(
+			await controlIsExposed(sharedName),
+			'the focused name is visible after the keyboard opens'
+		).toBe(true);
+		expect(await page.evaluate(() => window.scrollY), 'only the dialog scrolled').toBe(before);
+		if (process.env.E2E_DIAG && action === 'Save') {
+			await page.screenshot({ path: test.info().outputPath('rename-landscape.png') });
+		}
+		await page.keyboard.press('Tab');
+		const privateName = dialog.getByRole('textbox', { name: 'Name just for you' });
+		await expect(privateName).toBeFocused();
+		expect(await controlIsExposed(privateName)).toBe(true);
+		const button = dialog.getByRole('button', { name: action, exact: true });
+		await button.scrollIntoViewIfNeeded();
+		expect(await controlIsExposed(button)).toBe(true);
+		await button.click();
+		await expect(dialog).toHaveCount(0);
+	});
+}
+
 for (const locale of ['de', 'en'] as const) {
 	test(`overlays hold geometry across every target device (${locale})`, async ({
 		page,
 		browserName
 	}) => {
+		// The sweep measures resting geometry. The targeted cases exercise motion.
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await installKeyboardShim(page);
 		await openGallery(page, { page: 'overlays', locale });
 		await expect(page.locator('[data-overlays-ready]')).toBeVisible();
@@ -541,9 +687,26 @@ for (const locale of ['de', 'en'] as const) {
 				await expect(surface).toBeVisible();
 				await settle(surface);
 
+				const checkScroll = async (measurement: Measurement, keyboardOpen: boolean) => {
+					if (
+						measurement.scrollOverflowY <= 1 ||
+						!allowsOverlayScroll(sized.key, overlay.id, keyboardOpen)
+					)
+						return;
+					const state = keyboardOpen ? 'keyboard open' : 'keyboard closed';
+					for (const finding of await unreachableScrollControls(
+						surface,
+						overlay.kind,
+						keyboardOpen
+					)) {
+						findings.push(`${locale} · ${sized.key} · ${overlay.id} · ${state}: ${finding}`);
+					}
+				};
+
 				// 1. Keyboard closed.
 				const closed = await measureOverlay(surface, overlay.kind);
 				checkMeasurement(sized, safeArea, overlay, locale, 'kb=0', closed, findings);
+				await checkScroll(closed, false);
 
 				// 2. Keyboard open (for text-input dialogs, plus one panned Safari offset).
 				if (overlay.kind !== 'sheet' && overlay.hasInput) {
@@ -558,6 +721,7 @@ for (const locale of ['de', 'en'] as const) {
 						kbOpen,
 						findings
 					);
+					await checkScroll(kbOpen, true);
 
 					if (sized.key === 'iphone-17' && overlay.id === 'prompt-nickname') {
 						await setKeyboard(page, device.keyboardHeight, 48);

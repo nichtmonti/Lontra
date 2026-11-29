@@ -68,21 +68,38 @@ export function containTouchScroll(el: HTMLElement): () => void {
  * [D-348] removed from vaul's `bottom` shim). When the visual viewport matches
  * the layout viewport — or the user is pinch-zoomed — both properties are
  * cleared and CSS falls back to `100dvh`.
+ * When the keyboard reduces the card's height, bring its focused field
+ * back into view by scrolling the card itself.
  */
 function fitVisualViewport(el: HTMLElement): () => void {
 	const vv = window.visualViewport;
 	if (!vv) return () => {};
 
+	let height = window.innerHeight;
 	const sync = () => {
 		const shifted =
 			(vv.scale ?? 1) <= 1.05 && (vv.offsetTop > 0.5 || vv.height < window.innerHeight - 1);
+		const nextHeight = shifted ? Math.round(vv.height) : window.innerHeight;
+		const shrank = nextHeight < height;
+		height = nextHeight;
 		if (shifted) {
 			el.style.setProperty('--vv-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
-			el.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+			el.style.setProperty('--vv-height', `${height}px`);
 		} else {
 			el.style.removeProperty('--vv-top');
 			el.style.removeProperty('--vv-height');
 		}
+
+		const field = document.activeElement;
+		if (!shifted || !shrank || !field?.matches('input, textarea') || !el.contains(field)) return;
+		// scrollIntoView can also move the page. Adjust only the dialog's scrollport.
+		const card = el.getBoundingClientRect();
+		const scale = card.height / el.offsetHeight || 1;
+		const top = card.top + el.clientTop * scale;
+		const bottom = top + el.clientHeight * scale;
+		const rect = field.getBoundingClientRect();
+		if (rect.top < top) el.scrollTop += (rect.top - top) / scale;
+		else if (rect.bottom > bottom) el.scrollTop += (rect.bottom - bottom) / scale;
 	};
 
 	sync();
