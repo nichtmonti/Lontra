@@ -69,7 +69,7 @@ export function containTouchScroll(el: HTMLElement): () => void {
  * the layout viewport — or the user is pinch-zoomed — both properties are
  * cleared and CSS falls back to `100dvh`.
  */
-export function fitVisualViewport(el: HTMLElement): () => void {
+function fitVisualViewport(el: HTMLElement): () => void {
 	const vv = window.visualViewport;
 	if (!vv) return () => {};
 
@@ -93,5 +93,19 @@ export function fitVisualViewport(el: HTMLElement): () => void {
 		vv.removeEventListener('scroll', sync);
 		el.style.removeProperty('--vv-top');
 		el.style.removeProperty('--vv-height');
+	};
+}
+
+/**
+ * Attaches both mobile behaviours to a centred dialog card ([D-365]):
+ * visual-viewport tracking above the on-screen keyboard and single-finger
+ * touch-scroll containment on non-overflowing cards.
+ */
+export function dialogBehavior(el: HTMLElement): () => void {
+	const stopViewport = fitVisualViewport(el);
+	const stopTouch = containTouchScroll(el);
+	return () => {
+		stopViewport();
+		stopTouch();
 	};
 }

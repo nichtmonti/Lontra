@@ -1,14 +1,16 @@
 // Both Dialog and AlertDialog follow window.visualViewport so an on-screen
 // keyboard does not cover a centred dialog ([D-365]).
-import { render } from '@testing-library/svelte';
+import { render, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import ConfirmDialog from '../ConfirmDialog.svelte';
 import PromptDialog from '../PromptDialog.svelte';
 
-function withVisualViewport(
+async function withVisualViewport(
 	initial: { height: number; offsetTop?: number; scale?: number },
-	run: (vv: EventTarget & { height: number; offsetTop: number; scale: number }) => void
-): void {
+	run: (
+		vv: EventTarget & { height: number; offsetTop: number; scale: number }
+	) => void | Promise<void>
+): Promise<void> {
 	const prevInnerHeight = window.innerHeight;
 	Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
 	const vv = Object.assign(new EventTarget(), {
@@ -18,7 +20,7 @@ function withVisualViewport(
 	});
 	Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
 	try {
-		run(vv);
+		await run(vv);
 	} finally {
 		Reflect.deleteProperty(window, 'visualViewport');
 		Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevInnerHeight });
@@ -36,8 +38,8 @@ function expectReadsViewport(dialog: HTMLElement): void {
 }
 
 describe('dialogSurface visual-viewport fit ([D-365])', () => {
-	it('tracks resize and pan on DialogContent, ignores pinch-zoom, and resets on close', () => {
-		withVisualViewport({ height: 844, offsetTop: 0 }, (vv) => {
+	it('tracks resize and pan on DialogContent, ignores pinch-zoom, and resets on close', async () => {
+		await withVisualViewport({ height: 844, offsetTop: 0 }, (vv) => {
 			const { unmount } = render(PromptDialog, {
 				props: {
 					open: true,
@@ -86,8 +88,8 @@ describe('dialogSurface visual-viewport fit ([D-365])', () => {
 		});
 	});
 
-	it('tracks the visual viewport on AlertDialogContent too', () => {
-		withVisualViewport({ height: 500, offsetTop: 20 }, (vv) => {
+	it('tracks the visual viewport on AlertDialogContent too', async () => {
+		await withVisualViewport({ height: 500, offsetTop: 20 }, (vv) => {
 			render(ConfirmDialog, {
 				props: {
 					open: true,
@@ -107,6 +109,73 @@ describe('dialogSurface visual-viewport fit ([D-365])', () => {
 			vv.offsetTop = 0;
 			vv.dispatchEvent(new Event('resize'));
 			expect(dialog.style.getPropertyValue('--vv-height')).toBe('');
+		});
+	});
+
+	it('re-arms viewport tracking and touch containment after close and reopen on both dialog kinds', async () => {
+		await withVisualViewport({ height: 844, offsetTop: 0 }, async (vv) => {
+			const promptProps = {
+				open: true,
+				title: 'Spitzname',
+				label: 'Spitzname',
+				value: 'Anna',
+				onsubmit: vi.fn(),
+				oncancel: vi.fn()
+			};
+			const prompt = render(PromptDialog, { props: promptProps });
+			expect(document.querySelector('[data-slot="dialog-content"]')).not.toBeNull();
+
+			await prompt.rerender({ ...promptProps, open: false });
+			await waitFor(() =>
+				expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull()
+			);
+
+			vv.height = 520;
+			vv.offsetTop = 24;
+			vv.dispatchEvent(new Event('resize'));
+
+			await prompt.rerender({ ...promptProps, open: true });
+			const reopenedPrompt = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
+			expect(reopenedPrompt.style.getPropertyValue('--vv-top')).toBe('24px');
+			expect(reopenedPrompt.style.getPropertyValue('--vv-height')).toBe('520px');
+			Object.defineProperty(reopenedPrompt, 'clientHeight', { configurable: true, value: 240 });
+			Object.defineProperty(reopenedPrompt, 'scrollHeight', { configurable: true, value: 240 });
+			expect(touchMove(reopenedPrompt, 1).defaultPrevented).toBe(true);
+			prompt.unmount();
+
+			vv.height = 844;
+			vv.offsetTop = 0;
+
+			const confirmProps = {
+				open: true,
+				title: 'Bestätigen',
+				body: 'Sicher?',
+				confirmLabel: 'Ja',
+				onconfirm: vi.fn(),
+				oncancel: vi.fn()
+			};
+			const confirm = render(ConfirmDialog, { props: confirmProps });
+			expect(document.querySelector('[data-slot="alert-dialog-content"]')).not.toBeNull();
+
+			await confirm.rerender({ ...confirmProps, open: false });
+			await waitFor(() =>
+				expect(document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull()
+			);
+
+			vv.height = 500;
+			vv.offsetTop = 16;
+			vv.dispatchEvent(new Event('resize'));
+
+			await confirm.rerender({ ...confirmProps, open: true });
+			const reopenedConfirm = document.querySelector<HTMLElement>(
+				'[data-slot="alert-dialog-content"]'
+			)!;
+			expect(reopenedConfirm.style.getPropertyValue('--vv-top')).toBe('16px');
+			expect(reopenedConfirm.style.getPropertyValue('--vv-height')).toBe('500px');
+			Object.defineProperty(reopenedConfirm, 'clientHeight', { configurable: true, value: 240 });
+			Object.defineProperty(reopenedConfirm, 'scrollHeight', { configurable: true, value: 240 });
+			expect(touchMove(reopenedConfirm, 1).defaultPrevented).toBe(true);
+			confirm.unmount();
 		});
 	});
 });

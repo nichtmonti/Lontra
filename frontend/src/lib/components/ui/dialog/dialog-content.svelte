@@ -1,9 +1,5 @@
 <script lang="ts">
-	import {
-		containTouchScroll,
-		dialogSurface,
-		fitVisualViewport
-	} from '#lib/components/ui/dialog/dialog-surface.js';
+	import { dialogBehavior, dialogSurface } from '#lib/components/ui/dialog/dialog-surface.js';
 	import { floatSurface } from '#lib/components/ui/card/card-surface.js';
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { cn, type WithoutChildrenOrChild } from '#lib/utils.js';
@@ -22,16 +18,6 @@
 		portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DialogPortal>>;
 		children: Snippet;
 	} = $props();
-
-	$effect(() => {
-		if (!ref) return;
-		const stopViewport = fitVisualViewport(ref);
-		const stopTouch = containTouchScroll(ref);
-		return () => {
-			stopViewport();
-			stopTouch();
-		};
-	});
 </script>
 
 <DialogPortal {...portalProps}>
@@ -40,6 +26,7 @@
 		bind:ref
 		data-slot="dialog-content"
 		class={cn(floatSurface, dialogSurface, className)}
+		{@attach dialogBehavior}
 		{...restProps}
 	>
 		{@render children?.()}
