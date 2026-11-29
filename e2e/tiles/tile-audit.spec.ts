@@ -224,18 +224,20 @@ function luminance(r: number, g: number, b: number): number {
 }
 
 for (const density of SCRIM_DENSITIES)
-	test(`photo tile, ${density}: the scrim shades a wrapped name's top line on a white photo`, async () => {
+	test(`photo tile, ${density}: the scrim shades the wrapped name and quantity on a white photo`, async () => {
 		const tile = await photoTile(density, 'photo-white-wrap');
-		// The top line of the name, where it crosses the picture (the photo is
-		// contained, so the tile's sides may be the placeholder's dark bed).
-		const clip = await tile.evaluate((el) => {
-			const name = el.querySelector('.tile-name')!;
-			const range = document.createRange();
-			range.selectNodeContents(name);
-			const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+		await expect(tile.locator('.qty')).toHaveCSS('color', 'rgb(255, 255, 255)');
+		const { lines, nameArea, quantityArea } = await tile.evaluate((el) => {
+			const textRects = (selector: string) => {
+				const range = document.createRange();
+				range.selectNodeContents(el.querySelector(selector)!);
+				return [...range.getClientRects()].filter((r) => r.width > 0);
+			};
+			const rects = textRects('.tile-name');
 			const tops = [...new Set(rects.map((r) => Math.round(r.top)))];
 			const top = Math.min(...rects.map((r) => r.top));
 			const first = rects.filter((r) => Math.abs(r.top - top) < 2);
+			// The contained photo can leave the placeholder showing at the sides.
 			const img = el.querySelector<HTMLImageElement>('img.tile-photo')!;
 			const box = img.getBoundingClientRect();
 			const fit = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
@@ -247,41 +249,47 @@ for (const density of SCRIM_DENSITIES)
 				top: box.top + (box.height - h) / 2,
 				bottom: box.top + (box.height + h) / 2
 			};
-			const left = Math.max(Math.min(...first.map((r) => r.left)), pic.left) + 1;
-			const right = Math.min(Math.max(...first.map((r) => r.right)), pic.right) - 1;
-			const y0 = Math.max(top, pic.top) + 1;
-			const y1 = Math.min(Math.max(...first.map((r) => r.bottom)), pic.bottom) - 1;
+			const overPhoto = (text: DOMRect[]) => {
+				const x = Math.ceil(Math.max(Math.min(...text.map((r) => r.left)), pic.left) + 1);
+				const y = Math.ceil(Math.max(Math.min(...text.map((r) => r.top)), pic.top) + 1);
+				const right = Math.floor(Math.min(Math.max(...text.map((r) => r.right)), pic.right) - 1);
+				const bottom = Math.floor(Math.min(Math.max(...text.map((r) => r.bottom)), pic.bottom) - 1);
+				return { x, y, width: right - x, height: bottom - y };
+			};
 			return {
 				lines: tops.length,
-				x: Math.ceil(left),
-				y: Math.ceil(y0),
-				width: Math.floor(right - left),
-				height: Math.floor(y1 - y0)
+				nameArea: overPhoto(first),
+				quantityArea: overPhoto(textRects('.qty'))
 			};
 		});
-		const { lines, ...area } = clip;
 		expect(lines, `${density}: the premise, a name that wraps`).toBeGreaterThanOrEqual(2);
-		expect(area.width, `${density}: the top line crosses the photo`).toBeGreaterThanOrEqual(20);
-		expect(area.height).toBeGreaterThanOrEqual(6);
-
-		// The ground alone: the text and its shadow hidden, nothing moved.
-		const parts = '.tile-text, .qty, .tile-info';
-		await tile.evaluate((el, sel) => {
-			for (const part of el.querySelectorAll<HTMLElement>(sel)) part.style.visibility = 'hidden';
-		}, parts);
-		const shot = await sharedPage.screenshot({ clip: area, animations: 'disabled' });
-		await tile.evaluate((el, sel) => {
-			for (const part of el.querySelectorAll<HTMLElement>(sel)) part.style.visibility = '';
-		}, parts);
-		const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
-		let lightest = 0;
-		for (let i = 0; i < data.length; i += info.channels)
-			lightest = Math.max(lightest, luminance(data[i], data[i + 1], data[i + 2]));
-		// White text over the lightest pixel behind the line ([D-213]).
-		const ratio = 1.05 / (lightest + 0.05);
-		expect(ratio, `${density}: white on the top line's lightest ground`).toBeGreaterThanOrEqual(
-			4.5
-		);
+		for (const [text, clip] of [
+			['name’s top line', nameArea],
+			['quantity', quantityArea]
+		] as const) {
+			expect(clip.width, `${density}: the ${text} crosses the photo`).toBeGreaterThanOrEqual(20);
+			expect(
+				clip.height,
+				`${density}: height of the ${text} over the photo`
+			).toBeGreaterThanOrEqual(6);
+			// Hide the ink and the name’s shadow, keeping the translucent chip fill.
+			const shot = await sharedPage.screenshot({
+				clip,
+				animations: 'disabled',
+				style: `
+					.tile > :is(.tile-text, .tile-info) { visibility: hidden !important; }
+					.tile > .qty { color: transparent !important; text-shadow: none !important; }
+				`
+			});
+			const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
+			let lightest = 0;
+			for (let i = 0; i < data.length; i += info.channels)
+				lightest = Math.max(lightest, luminance(data[i], data[i + 1], data[i + 2]));
+			const ratio = 1.05 / (lightest + 0.05);
+			expect(ratio, `${density}: white on the ${text}’s lightest ground`).toBeGreaterThanOrEqual(
+				4.5
+			);
+		}
 	});
 
 // A name with nothing under it (no chip, no ⓘ) sits on the foot like any

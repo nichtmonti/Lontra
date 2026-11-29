@@ -282,6 +282,7 @@
 					<Checkbox checked aria-label="Milch" />
 					<Checkbox aria-label="Brot" />
 					<Checkbox checked disabled aria-label="Butter" />
+					<Checkbox disabled aria-label="Eier" />
 					<Badge class="text-amber border-amber-line bg-amber-soft">2 offen</Badge>
 					<CloseButton />
 				</div>

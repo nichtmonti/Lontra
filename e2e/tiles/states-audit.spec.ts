@@ -155,23 +155,35 @@ for (const { name, query } of PAGES)
 		expect(findings, findings.join('\n')).toEqual([]);
 	});
 
-// A disabled box keeps its state's colours ([D-314]): a checked one stays
-// the soft green (the import screen disables its ticked rows while it
-// saves), and only an unchecked one turns grey. The design page shows all
-// three; Tailwind orders `disabled:` after `checked:`, so a plain
-// `disabled:bg-…` would paint over the green.
-test('a disabled checked box keeps the checked colours', async () => {
+// A checked box stays green while disabled and an unchecked one takes the
+// disabled tint ([D-314]). The import screen shows both states while saving.
+test('disabled checkboxes keep the checked colours or take the unchecked tint', async () => {
 	await openGallery(sharedPage, { page: 'design', theme: 'light' });
-	const paint = (label: string) =>
+	const checkbox = (label: string) =>
+		sharedPage.getByRole('checkbox', { name: label, exact: true });
+	const swatch = (name: string) =>
 		sharedPage
-			.getByRole('checkbox', { name: label, exact: true })
-			.first()
+			.locator('figure')
+			.filter({ has: sharedPage.getByText(name, { exact: true }) })
+			.locator('.box')
 			.evaluate((el) => {
-				const s = getComputedStyle(el);
-				return { bg: s.backgroundColor, border: s.borderColor };
+				const probe = document.createElement('span');
+				probe.style.backgroundColor = 'var(--swatch)';
+				el.append(probe);
+				const color = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return color;
 			});
-	const checked = await paint('Milch');
-	const unchecked = await paint('Brot');
-	expect(checked.bg, 'the premise: checked and unchecked differ').not.toBe(unchecked.bg);
-	expect(await paint('Butter')).toEqual(checked);
+
+	const green = await swatch('primary-soft');
+	await expect(checkbox('Milch')).toHaveCSS('background-color', green);
+	const checkedBorder = await checkbox('Milch').evaluate((el) => getComputedStyle(el).borderColor);
+	await expect(checkbox('Butter')).toBeDisabled();
+	await expect(checkbox('Butter')).toHaveCSS('background-color', green);
+	await expect(checkbox('Butter')).toHaveCSS('border-color', checkedBorder);
+
+	await expect(checkbox('Brot')).toHaveCSS('background-color', await swatch('surface-2'));
+	await expect(checkbox('Eier')).toBeDisabled();
+	await expect(checkbox('Eier')).toHaveCSS('background-color', await swatch('tint-strong'));
+	await expect(checkbox('Eier')).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
 });
