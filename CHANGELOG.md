@@ -6,7 +6,9 @@ Every release tag sits on the commit that adds its entry here (`docs(release): v
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
-## Unreleased
+## v0.19.6: dialogs keep the field you're typing in visible, and swiping a sheet stays inside it (2026-11)
+
+**For operators.** Nothing to do before upgrading.
 
 - **Press Enter to save a category, and tap the invite link to select it.** The category form submits with Enter from its name field, the share sheet’s invite link is a selectable, scrollable read-only field, and the barcode scan button now uses the browser’s native tooltip on desktop. Tapping the invite link keeps the page at its current zoom on iPhone ([D-95]).
 - **More room in “Rename”.** A shorter hint under “Name just for you” leaves more room for the buttons above the iPhone keyboard ([D-360]).
