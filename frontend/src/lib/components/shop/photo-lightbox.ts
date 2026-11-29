@@ -4,19 +4,17 @@
 import type PhotoSwipe from 'photoswipe';
 import { reducedMotion } from '#lib/state/motion.js';
 
-function photoSize(src: string): Promise<{ width: number; height: number } | null> {
-	return new Promise((resolve) => {
-		const img = new Image();
-		img.onload = () => {
-			resolve(
-				img.naturalWidth > 0 && img.naturalHeight > 0
-					? { width: img.naturalWidth, height: img.naturalHeight }
-					: null
-			);
-		};
-		img.onerror = () => resolve(null);
-		img.src = src;
-	});
+async function photoSize(src: string): Promise<{ width: number; height: number } | null> {
+	const img = new Image();
+	img.src = src;
+	try {
+		await img.decode();
+	} catch {
+		return null;
+	}
+	return img.naturalWidth > 0 && img.naturalHeight > 0
+		? { width: img.naturalWidth, height: img.naturalHeight }
+		: null;
 }
 
 /** Lifecycle hooks for the layer underneath, which must unmount while the

@@ -40,18 +40,11 @@ function stubImage(size: { w: number; h: number } | 'error'): void {
 	vi.stubGlobal(
 		'Image',
 		class {
-			onload: (() => void) | null = null;
-			onerror: (() => void) | null = null;
-			naturalWidth = 0;
-			naturalHeight = 0;
-			set src(_: string) {
-				if (size === 'error') {
-					queueMicrotask(() => this.onerror?.());
-				} else {
-					this.naturalWidth = size.w;
-					this.naturalHeight = size.h;
-					queueMicrotask(() => this.onload?.());
-				}
+			src = '';
+			naturalWidth = size === 'error' ? 0 : size.w;
+			naturalHeight = size === 'error' ? 0 : size.h;
+			decode(): Promise<void> {
+				return size === 'error' ? Promise.reject(new Error('decode failed')) : Promise.resolve();
 			}
 		}
 	);
