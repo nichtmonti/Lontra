@@ -6,8 +6,6 @@
 package oidclogin
 
 import (
-	"slices"
-
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 
@@ -28,14 +26,14 @@ func Live(app core.App) (name string, ok bool) {
 	if err != nil || !col.OAuth2.Enabled {
 		return "", false
 	}
-	i := slices.IndexFunc(col.OAuth2.Providers, func(p core.OAuth2ProviderConfig) bool { return p.Name == ProviderName })
-	if i < 0 {
+	p, ok := col.OAuth2.GetProviderConfig(ProviderName)
+	if !ok {
 		return "", false
 	}
-	if name = col.OAuth2.Providers[i].DisplayName; name == "" {
-		name = ProviderName
+	if p.DisplayName == "" {
+		return ProviderName, true
 	}
-	return name, true
+	return p.DisplayName, true
 }
 
 // HasLogin reports whether acct has an OIDC login: an ExternalAuth row, which
