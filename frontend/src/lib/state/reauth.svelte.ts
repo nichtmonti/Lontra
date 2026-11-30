@@ -54,7 +54,7 @@ export class Reauth {
 		const method = reauthMethod();
 		if (!method) {
 			// [D-234] A demo account has no login to renew: the server deleted
-			// it, so the tap starts over, as the demo banner's button does.
+			// it, so the tap starts over, as the demo banner does (demo/expiry.svelte.ts).
 			if (demo.enabled) await logout();
 			return;
 		}

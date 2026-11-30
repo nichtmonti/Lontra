@@ -11,7 +11,9 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import FocusTitle from '#lib/components/common/FocusTitle.svelte';
 	import ErrorText from '#lib/components/common/ErrorText.svelte';
+	import { Alert, AlertDescription } from '#lib/components/ui/alert/index.js';
 	import { createExampleLists, startDemo } from './start';
+	import { expiry } from './expiry.svelte';
 	import { reportUncaught } from '#lib/client-errors.js';
 
 	const action = new AsyncAction();
@@ -19,6 +21,7 @@
 	async function begin(): Promise<void> {
 		const joining = page.url.pathname.startsWith('/join');
 		await startDemo();
+		expiry.notice = false;
 		if (joining) return;
 		// Best-effort: the visitor is in either way. The import is online-only,
 		// and the start just proved online.
@@ -27,6 +30,11 @@
 </script>
 
 <FocusTitle title={t('demo_title')} tagline={t('common_app_tagline')} locale />
+{#if expiry.notice}
+	<Alert role="status" class="mb-4" data-testid="demo-expired">
+		<AlertDescription>{t('demo_expired')}</AlertDescription>
+	</Alert>
+{/if}
 <Hint size="sm">{t('demo_intro')}</Hint>
 <Button
 	class="mt-4"

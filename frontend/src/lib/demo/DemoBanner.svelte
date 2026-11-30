@@ -1,14 +1,14 @@
 <!--
-  The demo's notice ([D-234]): when this account is deleted. Once it is, the
-  session is rejected (§5.8) and the notice offers a fresh demo, as the sync
-  chip's re-auth does (state/reauth.svelte.ts).
+  The demo's notice ([D-234]): when this account is deleted. Once it is due,
+  or the session is rejected (§5.8) because the sweep already took it, the
+  device's copy is wiped and the start screen says the demo expired.
 -->
 <script lang="ts">
-	import { authState, logout } from '#lib/auth/index.js';
+	import { authState } from '#lib/auth/index.js';
 	import { t } from '#lib/i18n/index.js';
 	import { Now } from '#lib/state/clock.svelte.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { demoEndsAt } from './start';
+	import { endExpiredDemo } from './expiry.svelte';
 
 	const MINUTE = 60_000;
 	const HOUR = 60 * MINUTE;
@@ -18,6 +18,11 @@
 	let endsAt = $derived($authState.nickname === null ? null : demoEndsAt());
 	let left = $derived(endsAt === null ? null : endsAt - now.value);
 	let expired = $derived(!$authState.isValid || (left !== null && left <= 0));
+
+	// The banner would say the data is deleted above lists still showing it.
+	$effect(() => {
+		if (expired) void endExpiredDemo();
+	});
 
 	let text = $derived.by(() => {
 		if (left === null) return t('demo_banner');
@@ -29,16 +34,9 @@
 <!-- Soft red, the soft danger button's tones: everything here is deleted,
      and no visitor should take it for a real list. -->
 <div
-	class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-danger-line bg-danger-soft px-4 py-1.5 text-center text-meta text-danger"
+	class="border-b border-danger-line bg-danger-soft px-4 py-1.5 text-center text-meta text-danger"
 	role="status"
 	data-testid="demo-banner"
 >
-	{#if expired}
-		<span>{t('demo_expired')}</span>
-		<Button variant="outline" size="sm" type="button" onclick={() => void logout()}>
-			{t('demo_restart')}
-		</Button>
-	{:else}
-		<span>{text}</span>
-	{/if}
+	{expired ? t('demo_expired') : text}
 </div>

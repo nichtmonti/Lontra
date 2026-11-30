@@ -87,7 +87,6 @@
 		}
 	],
 	"demo_expired": "This demo has expired and its data is deleted.",
-	"demo_restart": "Start a new demo",
 	"demo_signout": "Sign out and delete",
 	"demo_signout_hint": "A demo account has no sign-in, so signing out deletes it, with every list nobody else is on.",
 	"demo_signout_confirm": "Your demo account is deleted now, with every list nobody else is on. This cannot be undone.",

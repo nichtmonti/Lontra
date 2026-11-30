@@ -6,6 +6,10 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
+## Unreleased
+
+- **An expired demo no longer shows its deleted lists.** Reopening a demo after its 24 hours used to say "This demo has expired and its data is deleted." above every list it had. The device's copy is now deleted too, and the demo's start screen says it expired ([D-234]).
+
 ## v0.19.6: dialogs keep the field you're typing in visible, and swiping a sheet stays inside it (2026-11)
 
 **For operators.** Nothing to do before upgrading.

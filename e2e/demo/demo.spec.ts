@@ -86,14 +86,23 @@ test('signing out deletes the demo account', async ({ page }) => {
 	await expect(page.getByTestId('demo-start')).toBeVisible({ timeout: 15_000 });
 });
 
-test('an expired demo offers a new one', async ({ page }) => {
+test('an expired demo leaves nothing behind and offers a new one', async ({ page }) => {
 	await startDemo(page);
 	// The state a deleted account leaves: a session the server rejects, with
 	// the record kept (§5.8).
 	await expireStoredToken(page);
 	await page.reload();
-	const banner = page.getByTestId('demo-banner');
-	await expect(banner).toContainText('Diese Demo ist abgelaufen');
-	await banner.getByRole('button', { name: 'Neue Demo starten' }).click();
-	await expect(page.getByTestId('demo-start')).toBeVisible({ timeout: 15_000 });
+	await expect(page.getByTestId('demo-expired')).toContainText('Diese Demo ist abgelaufen', {
+		timeout: 15_000
+	});
+	await expect(page.getByTestId('demo-banner')).toHaveCount(0);
+	// Off the old list, which the next demo will not have.
+	await expect(page).toHaveURL(/\/$/);
+	// The device's copy went with the account: a new demo starts on its own
+	// example lists, not beside the old ones.
+	await page.getByTestId('demo-start').click();
+	await expect(page.getByRole('link', { name: 'Basics öffnen' })).toHaveCount(1, {
+		timeout: 15_000
+	});
+	await expect(page.getByTestId('demo-expired')).toHaveCount(0);
 });

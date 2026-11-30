@@ -89,7 +89,6 @@
 		}
 	],
 	"demo_expired": "Diese Demo ist abgelaufen, ihre Daten sind gelöscht.",
-	"demo_restart": "Neue Demo starten",
 	"demo_signout": "Abmelden und löschen",
 	"demo_signout_hint": "Ein Demo-Konto hat keine Anmeldung. Abmelden löscht es deshalb, mit allen Listen, auf denen sonst niemand ist.",
 	"demo_signout_confirm": "Dein Demo-Konto wird jetzt gelöscht, mit allen Listen, auf denen sonst niemand ist. Das lässt sich nicht rückgängig machen.",
