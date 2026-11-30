@@ -50,8 +50,10 @@ variables:
   - &go_mod_cache export GOMODCACHE="$PWD/.gomod" GOBIN="$PWD/.gomod/bin" PATH="$PWD/.gomod/bin:$PATH"
   - &ci_image localhost/shoppinglist-ci:go1.27.4-node26.13.1-pw1.64.1-5ea59ee7
 
+# Events ([D-369]): a push to main, a pull request, a tag, by hand.
 when:
   - event: push
+    branch: main
     evaluate: 'not (CI_COMMIT_MESSAGE matches "^docs[(]release[)]: v[0-9]+[.][0-9]+[.][0-9]+ change history")'
   - event: [pull_request, manual]
   - event: tag

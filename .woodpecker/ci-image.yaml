@@ -20,12 +20,14 @@
 # `localhost/` in the name means a missing image is never pulled from a
 # registry where someone else could publish that name.
 #
-# It runs on every event, release commits included, so a workflow that
-# depends on it (security.yaml on a dependency change) is never dropped with a
-# skipped one.
+# It runs on every event a workflow that depends on it runs on ([D-369]),
+# release commits included, so none (security.yaml on a dependency change) is
+# dropped with a skipped dependency.
 
 when:
-  - event: [push, pull_request, manual, cron]
+  - event: push
+    branch: main
+  - event: [pull_request, manual, cron]
   - event: tag
     ref: refs/tags/v*
 

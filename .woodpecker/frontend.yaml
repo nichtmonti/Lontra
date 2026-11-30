@@ -23,8 +23,10 @@ variables:
   # module cache stays per pipeline ([D-60], go.yaml).
   - &task_env export GOMODCACHE="$PWD/.gomod" GOBIN="$PWD/.gomod/bin" GOCACHE=/root/.cache/go-build PATH="$PWD/.gomod/bin:$PATH"
 
+# Events ([D-369]): a push to main, a pull request, a tag, by hand.
 when:
   - event: push
+    branch: main
     evaluate: 'not (CI_COMMIT_MESSAGE matches "^docs[(]release[)]: v[0-9]+[.][0-9]+[.][0-9]+ change history")'
   - event: [pull_request, manual]
   - event: tag

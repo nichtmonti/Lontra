@@ -36,8 +36,10 @@ variables:
   # what it reached there on exit, for the coverage step ([D-203]).
   - &task_env export GOMODCACHE="$PWD/.gomod" GOBIN="$PWD/.gomod/bin" GOCOVERDIR="$PWD/.cover" GOCACHE=/root/.cache/go-build GOPROXY=https://proxy.golang.org,direct GOSUMDB=sum.golang.org GOFLAGS= PATH="$PWD/.gomod/bin:$PATH" && mkdir -p "$GOCOVERDIR"
 
+# Events ([D-369]): a push to main, a pull request, a tag, by hand.
 when:
   - event: push
+    branch: main
     evaluate: 'not (CI_COMMIT_MESSAGE matches "^docs[(]release[)]: v[0-9]+[.][0-9]+[.][0-9]+ change history")'
   - event: [pull_request, manual]
   - event: tag

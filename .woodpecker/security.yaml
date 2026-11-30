@@ -36,12 +36,15 @@ variables:
   - &install_task go -C tools/task install tool
   - &ci_image localhost/shoppinglist-ci:go1.27.4-node26.13.1-pw1.64.1-5ea59ee7
 
+# Events ([D-369]): weekly, by hand, and a dependency change pushed to main
+# or in a pull request.
 when:
   - event: cron
     cron: weekly
   - event: manual
-  - event: [push, pull_request]
-    path:
+  - event: push
+    branch: main
+    path: &dependency_files
       include:
         - 'backend/go.mod'
         - 'backend/go.sum'
@@ -52,6 +55,8 @@ when:
         - '**/pnpm-lock.yaml'
         - '**/pnpm-workspace.yaml'
         - 'osv-scanner.toml'
+  - event: pull_request
+    path: *dependency_files
 
 depends_on: [ci-image]
 
