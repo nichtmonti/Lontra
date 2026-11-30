@@ -43,8 +43,9 @@ to the human-facing docs. Not refactors, tests, CI or harnesses. Plain language,
 the UI's own English strings (`en.json`, in "…"), the `[D-nn]`, and anything
 an operator must do before upgrading at the top. Before committing, compare
 `git log $(git describe --tags --abbrev=0)..HEAD` with the section. A release
-tag sits on the commit that renames the heading (`docs(release): vX.Y.Z change
-history`), and `scripts/release-notes.sh` fails a tag without an entry.
+tag sits on main, on the commit that renames the heading (`docs(release):
+vX.Y.Z change history`), pushed after main ([D-368]), and
+`scripts/release-notes.sh` fails a tag without an entry.
 
 **After adding or retitling a `[D-nn]` entry, or citing one or a `§n` in
 Markdown, run `node scripts/decisions-index.mjs`**: it rewrites the index and
@@ -390,3 +391,4 @@ hand-drawn copy where it can be named.
 [D-342]: docs/internals/decisions.md#D-342
 [D-343]: docs/internals/decisions.md#D-343
 [D-347]: docs/internals/decisions.md#D-347
+[D-368]: docs/internals/decisions.md#D-368

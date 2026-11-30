@@ -2,7 +2,7 @@
 
 What each tagged release of Lontra changed, newest first. `[D-nn]` points into the [decision log](docs/internals/decisions.md#decision-log), `§n` into [`design.md`](docs/internals/design.md).
 
-Every release tag sits on the commit that adds its entry here (`docs(release): vX.Y.Z change history`). A release's entry is also the top of its Codeberg release page, above the commit list (`scripts/release-notes.sh`, run by the release pipeline), and a tag without one fails the release before anything is published.
+Every release tag sits on main, on the commit that adds its entry here (`docs(release): vX.Y.Z change history`), and is pushed after main. A release's entry is also the top of its Codeberg release page, above the commit list (`scripts/release-notes.sh`, run by the release pipeline), and a tag without one fails the release before anything is published.
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 

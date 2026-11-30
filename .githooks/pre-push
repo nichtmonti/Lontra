@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# gitleaks before every push ([D-274]). A secret in a pushed commit is public
-# for good, so the whole history is scanned with CI's own command
-# (.woodpecker/go.yaml), about 4 seconds, and a finding refuses the push.
+# Before every push: a release tag must sit on main ([D-368]), then gitleaks
+# ([D-274]). A secret in a pushed commit is public for good, so the whole
+# history is scanned with CI's own command (.woodpecker/go.yaml), about 4
+# seconds, and a finding refuses the push.
 #
 # Where Go is (the devcontainer), gitleaks is installed from its tools/ pin
 # first, as the gate's layer does ([D-75]); a no-op once built. On the host,
@@ -15,6 +16,36 @@
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
+
+# A release tag sits on main ([D-368]). A pushed v* tag must point at a commit
+# on <remote>/main or on the main this same push sends; .woodpecker/release.yaml
+# checks it again, for tags pushed past this hook. Read before the scan, which
+# takes no input.
+mapfile -t updates
+mains=()
+if m=$(git rev-parse -q --verify "refs/remotes/$1/main"); then mains+=("$m"); fi
+for u in "${updates[@]}"; do
+	read -r _ sha ref _ <<<"$u"
+	if [ "$ref" = refs/heads/main ] && [[ $sha == *[!0]* ]]; then mains+=("$sha"); fi
+done
+for u in "${updates[@]}"; do
+	read -r _ sha ref _ <<<"$u"
+	case $ref in refs/tags/v*) ;; *) continue ;; esac
+	case $sha in *[!0]*) ;; *) continue ;; esac # a deleted tag
+	commit=$(git rev-parse "$sha^{commit}")
+	on_main=
+	for m in "${mains[@]}"; do
+		if git merge-base --is-ancestor "$commit" "$m"; then on_main=1; fi
+	done
+	if [ -z "$on_main" ]; then
+		cat >&2 <<MSG
+pre-push: ${ref#refs/tags/} points at ${commit:0:7}, which is not on $1/main,
+          so this push is refused. Push main first (git push $1 main), or
+          git fetch if main was pushed from elsewhere.
+MSG
+		exit 1
+	fi
+done
 scan="go -C '$root/tools/gitleaks' install tool &&
 	gitleaks git '$root' --no-banner --redact"
 

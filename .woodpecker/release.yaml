@@ -117,6 +117,16 @@ steps:
   # such flag flips the workflow into DAG mode and the frontend build would
   # race the goreleaser step's reads of backend/pb_public.
 
+  # A release tag sits on main ([D-368]): main is pushed first, then the tag.
+  # First, so a stray tag fails before anything is built or a token is used.
+  # A tag's clone holds the whole history (go.yaml), so a false result means
+  # the commit really is off main.
+  tag-on-main:
+    image: localhost/shoppinglist-ci:go1.27.4-node26.13.1-pw1.64.1-5ea59ee7
+    commands:
+      - git fetch -q --no-tags origin main
+      - git merge-base --is-ancestor "$CI_COMMIT_SHA" FETCH_HEAD || { echo "$CI_COMMIT_TAG points at $CI_COMMIT_SHA, which is not on main. Push main first, then re-tag a commit on it." >&2; exit 1; }
+
   # Produces backend/pb_public and the demo's backend/pb_public_demo
   # (`task build-spa`, the same builds the e2e workflow and the local
   # harnesses embed) — never a binary. Split
