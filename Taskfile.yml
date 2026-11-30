@@ -57,6 +57,9 @@ tasks:
   # --- dependencies ------------------------------------------------------------
   deps:
     desc: Install node_modules from the lockfiles (a fresh worktree has none)
+    # Once per run: e2e:functional asks for it beside build-app, whose
+    # build-spa asks too, and two installs at once write the same trees.
+    run: once
     sources:
       - pnpm-lock.yaml
       - frontend/pnpm-lock.yaml
@@ -391,19 +394,23 @@ tasks:
     desc: The changed lines the unit and component tests miss, after `task vitest:all -- --coverage`
     deps: [diff-cover]
     vars: &diff_base
-      # CI's clone holds the one commit it tests: the base is fetched, a pull
-      # request's target branch or the commit the previous pipeline ran, and
-      # compared with `..` because no merge base is there. A base that cannot
-      # be fetched falls back to the parent commit.
+      # A CI clone may hold only the commit it tests, so the history comes
+      # first. The base is a pull request's merge base with its target branch
+      # (the branch's tip would count what it changed since as the pull
+      # request's), a tag's previous release, or the commit the previous
+      # pipeline ran; the parent commit when none of them is there.
       DIFF_BASE:
         sh: |
           if [ -z "$CI" ]; then git rev-parse {{.BASE}}; exit; fi
-          want=$CI_PREV_COMMIT_SHA
-          [ -n "$CI_COMMIT_PULL_REQUEST" ] && want=$CI_COMMIT_TARGET_BRANCH
-          if [ -n "$want" ] && git fetch -q --no-tags --depth=1 origin "$want"; then
-            git rev-parse FETCH_HEAD
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch -q --unshallow origin; fi
+          if [ -n "$CI_COMMIT_PULL_REQUEST" ] && git fetch -q --no-tags origin "$CI_COMMIT_TARGET_BRANCH"; then
+            git merge-base HEAD FETCH_HEAD
+          elif [ -n "$CI_COMMIT_TAG" ] && git fetch -q --tags origin && prev=$(git describe --tags --abbrev=0 HEAD^); then
+            git rev-parse "$prev^{commit}"
+          elif [ -n "$CI_PREV_COMMIT_SHA" ] && git cat-file -e "$CI_PREV_COMMIT_SHA^{commit}" 2>/dev/null; then
+            git merge-base HEAD "$CI_PREV_COMMIT_SHA"
           else
-            git fetch -q --no-tags --depth=2 origin "$(git rev-parse HEAD)" && git rev-parse HEAD~1
+            git rev-parse HEAD~1
           fi
     cmds:
       # The total is vitest's own text-summary, printed by the run.
@@ -433,6 +440,8 @@ tasks:
   # Each takes Playwright's own arguments after `--`: spec files, -g, --last-failed.
   build-spa:
     desc: The SPA into backend/pb_public, which the binary embeds ([D-64]); DEMO=1 the demo's into backend/pb_public_demo ([D-234])
+    # node_modules first: CI's e2e build starts from an empty workspace.
+    deps: [deps]
     vars:
       OUT: '{{if .DEMO}}frontend/build-demo{{else}}frontend/build{{end}}'
       DEST: '{{if .DEMO}}backend/pb_public_demo{{else}}backend/pb_public{{end}}'

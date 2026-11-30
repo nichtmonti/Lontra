@@ -1,8 +1,9 @@
 # Woodpecker CI — advisory scanners: known vulnerabilities in dependencies.
 # They can go red without a repo change (a new advisory lands upstream), so
-# they do not block every push: they run weekly, and on a push that changes a
-# dependency file, the moment a vulnerable dependency could come in ([D-203]).
-# gosec scans our own code, so it runs on every push, in go.yaml.
+# they do not block every change: they run weekly, and on a push to main or a
+# pull request that changes a dependency file, the moment a vulnerable
+# dependency could come in ([D-203]). gosec scans our own code, so it runs
+# with every change, in go.yaml.
 # Operator setup (one-time): create a cron job named `weekly` in the
 # Woodpecker repo settings, schedule @weekly — the pipelines below filter on
 # the cron NAME, which is server-configured, not checked in here. Manual runs

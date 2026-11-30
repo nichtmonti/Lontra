@@ -31,6 +31,11 @@ when:
   - event: tag
     ref: refs/tags/v*
 
+# One build at a time: a second pipeline on the same new tag waits and finds
+# the image instead of building it again, and the cleanup below never runs
+# beside a build.
+concurrency: 1
+
 steps:
   image:
     # By digest ([D-339]): the step holds the agent's Docker socket, root on the host.
@@ -46,23 +51,38 @@ steps:
         else
           echo "CI image $IMAGE is not on this agent yet: building it"
           docker build --target toolchain -t "$IMAGE" .devcontainer
-          # What the older toolchain left behind, 5-8 GB per bump: its tag
-          # (3.1 GB), the base image's other digests, and the build cache,
-          # which keeps an old image's layers after its tag is gone. The prune
-          # clears every build's cache on the agent; it is only cache. An
-          # image a running pipeline still uses stays, and a pipeline that
-          # needs one again rebuilds it. No braces on a shell variable here
-          # (AGENTS.md): Woodpecker would empty it, and `docker image ls ""`
-          # lists every image on the agent.
-          docker image ls localhost/shoppinglist-ci --format '{{.Repository}}:{{.Tag}}' |
-            grep -vxF "$IMAGE" | xargs -r docker rmi 2>/dev/null || true
-          # The base is pinned by digest (repo:tag@sha256:...): every other
-          # digest of its repository goes.
-          BASE=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' .devcontainer/Dockerfile)
-          BASE_REPO=$(echo "$BASE" | sed 's/[:@].*//')
-          BASE_DIGEST=$(echo "$BASE" | sed -n 's/^[^@]*@//p')
-          [ -n "$BASE_REPO" ] && [ -n "$BASE_DIGEST" ] &&
-            docker image ls "$BASE_REPO" --digests --format '{{.Repository}}@{{.Digest}}' |
-            grep -v '@<none>$' | grep -vxF "$BASE_REPO@$BASE_DIGEST" | xargs -r docker rmi 2>/dev/null || true
+          # The build cache keeps the layers of an image whose tag is gone;
+          # it is only cache, and an image in use stays.
           docker builder prune -af
         fi
+
+  # What an older toolchain left behind, 5-8 GB per bump: its tag (3.1 GB)
+  # and the base image's other digests. Only on main's push and the weekly
+  # cron, where the tag is main's own ([D-203]). A pull request's image may be
+  # newer than main's (a Renovate toolchain bump), and a pipeline whose image
+  # went between two steps fails, since a localhost/ image is never pulled:
+  # so only the tags created BEFORE main's go. A newer one that main never
+  # takes (a closed pull request) goes with the next toolchain bump on main.
+  # Its own step, since main's push usually finds the image a pull request
+  # built and builds nothing. No braces on a shell variable here (AGENTS.md):
+  # Woodpecker would empty it, and `docker image ls ""` lists every image.
+  cleanup:
+    image: docker:29-cli@sha256:34507eb5069d8be82c95dd3b6987d4250fd5fee49b82e2509b7d7a7030740d6d
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    when:
+      - event: push
+        branch: main
+      - event: cron
+    commands:
+      - IMAGE=$(scripts/ci-image-tag.sh --image)
+      - docker image ls localhost/shoppinglist-ci --filter "before=$IMAGE" --format '{{.Repository}}:{{.Tag}}' | xargs -r docker rmi 2>/dev/null || true
+      # The base is pinned by digest (repo:tag@sha256:...): every other
+      # digest of its repository goes.
+      - |
+        BASE=$(sed -n 's/^FROM \([^ ]*\) AS toolchain$/\1/p' .devcontainer/Dockerfile)
+        BASE_REPO=$(echo "$BASE" | sed 's/[:@].*//')
+        BASE_DIGEST=$(echo "$BASE" | sed -n 's/^[^@]*@//p')
+        [ -n "$BASE_REPO" ] && [ -n "$BASE_DIGEST" ] &&
+          docker image ls "$BASE_REPO" --digests --format '{{.Repository}}@{{.Digest}}' |
+          grep -v '@<none>$' | grep -vxF "$BASE_REPO@$BASE_DIGEST" | xargs -r docker rmi 2>/dev/null || true

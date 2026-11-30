@@ -34,7 +34,7 @@ variables:
   # .gomod/bin and every later step runs it from PATH.
   # GOCOVERDIR: every binary the steps build is built with -cover and writes
   # what it reached there on exit, for the coverage step ([D-203]).
-  - &task_env export GOMODCACHE="$PWD/.gomod" GOBIN="$PWD/.gomod/bin" GOCOVERDIR="$PWD/.cover" GOCACHE=/root/.cache/go-build GOPROXY=https://proxy.golang.org,direct GOSUMDB=sum.golang.org GOFLAGS= PATH="$PWD/.gomod/bin:$PATH" && mkdir -p "$GOCOVERDIR"
+  - &task_env export GOMODCACHE="$PWD/.gomod" GOBIN="$PWD/.gomod/bin" GOCOVERDIR="$PWD/.cover" GOCACHE=/root/.cache/go-build GOPROXY=https://proxy.golang.org,direct GOSUMDB=sum.golang.org GONOSUMDB= GONOPROXY= GOFLAGS= PATH="$PWD/.gomod/bin:$PATH" && mkdir -p "$GOCOVERDIR"
 
 # Events ([D-369]): a push to main, a pull request, a tag, by hand.
 when:
@@ -81,18 +81,6 @@ steps:
     commands:
       - *task_env
       - task integration
-
-  # docs/THIRD_PARTY_LICENSES.md must list exactly what ships, under licences
-  # the AGPL-3.0 release can carry: one script over the Go modules and the npm
-  # packages, in the one image that has both. Its rebuild rewrites frontend/build; the binary the suites
-  # below run already embeds its SPA.
-  third-party-licenses:
-    image: *ci_image
-    volumes:
-      - *go_build_cache
-    commands:
-      - *task_env
-      - task licenses -- --check
 
   # Every browser harness, one after the other as separate steps so each
   # harness's own duration and failure are visible in Woodpecker's UI. No step

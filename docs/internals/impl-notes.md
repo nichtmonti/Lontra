@@ -44,18 +44,19 @@ the changed lines no test reaches, [D-203]) is a prompt to look, not a target: a
 the property it names is broken, and the ones above were each checked by
 breaking the code.
 
-CI is six Woodpecker workflows ([D-66]), every check in one image, the
-devcontainer's `toolchain` stage ([D-203]), calling the gate's tasks:
-`ci-image.yaml` builds that image on the agent when the agent lacks it
-([D-203]); `frontend.yaml` runs `task repo-rules`, then `task format check
-check:e2e lint:all`, then the server + client vitest projects with coverage;
-`go.yaml` runs `task gofmt go-lint` and `task gitleaks`, then the Go suite;
-`e2e.yaml` builds the binary and holds the boot path to its budget
-(`scripts/bundle-budget.mjs`), checks `docs/THIRD_PARTY_LICENSES.md`, runs the
-integration project and every browser harness, then `task coverage:go` over
-the Go suite and what the servers reached; `security.yaml` runs govulncheck
-and `task osv` on a weekly cron and a dependency change; `release.yaml`
-publishes a tag after that tag's own `e2e` run passed.
+CI is six Woodpecker workflows ([D-66]), run once per change ([D-369]), every
+check in one image, the devcontainer's `toolchain` stage ([D-203]), calling
+the gate's tasks: `ci-image.yaml` builds that image on the agent when the
+agent lacks it, and on main removes the older ones ([D-203]); `frontend.yaml`
+runs `task repo-rules`, then `task format check check:e2e lint:all`, then
+checks `docs/THIRD_PARTY_LICENSES.md`, then the server + client vitest
+projects with coverage; `go.yaml` runs `task gofmt go-lint` and `task
+gitleaks`, then the Go suite; `e2e.yaml` builds the binary and holds the boot
+path to its budget (`scripts/bundle-budget.mjs`), runs the integration project
+and every browser harness, then `task coverage:go` over the Go suite and what
+the servers reached; `security.yaml` runs govulncheck and `task osv` on a
+weekly cron and a dependency change; `release.yaml` publishes a tag after that
+tag's own `e2e` run passed.
 
 ## Sync behaviour suite
 
@@ -189,3 +190,4 @@ behaviour is unverified**.
 [D-341]: decisions.md#D-341
 [D-343]: decisions.md#D-343
 [D-347]: decisions.md#D-347
+[D-369]: decisions.md#D-369
