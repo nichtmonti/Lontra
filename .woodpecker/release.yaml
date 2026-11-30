@@ -66,7 +66,7 @@ services:
   - name: dind
     # By digest, as every step image here is ([D-339]): the publish token is
     # handed to this daemon.
-    image: docker:29-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c
+    image: docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
     privileged: true
     failure: ignore
     # vfs storage = the Woodpecker-documented safe default for DinD on the
