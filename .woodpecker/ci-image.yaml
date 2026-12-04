@@ -39,7 +39,7 @@ concurrency: 1
 steps:
   image:
     # By digest ([D-339]): the step holds the agent's Docker socket, root on the host.
-    image: docker:29-cli@sha256:34507eb5069d8be82c95dd3b6987d4250fd5fee49b82e2509b7d7a7030740d6d
+    image: docker:29-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     commands:
@@ -67,7 +67,7 @@ steps:
   # built and builds nothing. No braces on a shell variable here (AGENTS.md):
   # Woodpecker would empty it, and `docker image ls ""` lists every image.
   cleanup:
-    image: docker:29-cli@sha256:34507eb5069d8be82c95dd3b6987d4250fd5fee49b82e2509b7d7a7030740d6d
+    image: docker:29-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     when:
