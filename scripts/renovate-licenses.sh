@@ -16,5 +16,7 @@ pnpm=$(sed -n 's/^RUN npm install -g pnpm@\([^ ]*\).*/\1/p' .devcontainer/Docker
 # An empty pin would make npx fetch the latest pnpm, and set -u lets "" pass.
 : "${GOTOOLCHAIN:?no toolchain line in backend/go.mod}" "${pnpm:?no pnpm pin in .devcontainer/Dockerfile}"
 echo "renovate-licenses: toolchain $GOTOOLCHAIN, pnpm $pnpm"
+# The root's packages too: third-party-licenses.mjs imports spdx-satisfies.
+npx --yes "pnpm@$pnpm" install --frozen-lockfile
 npx --yes "pnpm@$pnpm" -C frontend install --frozen-lockfile
 node scripts/third-party-licenses.mjs
