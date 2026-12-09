@@ -151,7 +151,7 @@ steps:
   release:
     # By digest: this step holds both publish tokens, and a tag can be
     # re-pushed. Renovate moves the digest with the version.
-    image: goreleaser/goreleaser:v2.20.3@sha256:3019e0e61c99808e42ce60c9cf77f7882685ffd2bd09d18ef6da8f9c9810e71c
+    image: goreleaser/goreleaser:v2.20.5@sha256:f7b88afd5a1bcb05c66068df2dd64b08a217587798d5d213d0bbc19029024b80
     # Serial definition order puts the pb_public-producing step ahead of this
     # one; there is deliberately NO step-level depends_on anywhere in this
     # file (see the publish comment above). And NOT dind: services are not
