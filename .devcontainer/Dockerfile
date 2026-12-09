@@ -36,7 +36,7 @@ RUN curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-l
 # --- pnpm 12.22.0, installed by npm (pinned) — Node 25+ ships no Corepack -----
 ENV PNPM_HOME=/usr/local/share/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN npm install -g pnpm@12.22.0 && pnpm --version
+RUN npm install -g pnpm@12.27.0 && pnpm --version
 
 # Ensure Go + pnpm are on PATH for *login* shells too (e.g. VS Code integrated
 # terminal); the golang base image only sets ENV PATH, which login profiles reset.
