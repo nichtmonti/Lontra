@@ -114,7 +114,7 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | svelte-sonner | 1.2.3 | MIT | Copyright (c) 2024 Robert Soriano |
 | svelte-toolbelt | 0.7.1 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | svelte-toolbelt | 0.10.7 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
-| tabbable | 6.5.2 | MIT | Copyright (c) 2015 David Clark |
+| tabbable | 6.5.3 | MIT | Copyright (c) 2015 David Clark |
 | tailwind-merge | 3.7.1 | MIT | Copyright (c) 2021 Dany Castillo |
 | tailwind-variants | 4.0.2 | MIT | Copyright (c) 2020 Tailwind Variants |
 | tailwindcss | 4.3.5 | MIT | Copyright (c) Tailwind Labs, Inc. |
@@ -3381,7 +3381,7 @@ Applies to:
 - photoswipe 5.4.4 (LICENSE): Copyright (c) 2014-2022 Dmitry Semenov, https://dimsemenov.com
 - pocketbase 0.29.0 (LICENSE.md): Copyright (c) 2022 - present, Gani Georgiev
 - style-to-object 1.0.14 (LICENSE): Copyright (c) 2017 Menglin "Mark" Xu <mark@remarkablemark.org>
-- tabbable 6.5.2 (LICENSE): Copyright (c) 2015 David Clark
+- tabbable 6.5.3 (LICENSE): Copyright (c) 2015 David Clark
 
 ```text
 The MIT License (MIT)
