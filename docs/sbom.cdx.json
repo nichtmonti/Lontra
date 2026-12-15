@@ -857,10 +857,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/tabbable@6.5.2",
+			"bom-ref": "pkg:npm/tabbable@6.5.3",
 			"name": "tabbable",
-			"version": "6.5.2",
-			"purl": "pkg:npm/tabbable@6.5.2",
+			"version": "6.5.3",
+			"purl": "pkg:npm/tabbable@6.5.3",
 			"licenses": [
 				{
 					"expression": "MIT"
