@@ -129,9 +129,12 @@ function audit(page: Page) {
 				issues.push('quantity cut without an ellipsis');
 			// The door shows while the tile hides something ([D-83]): any cut
 			// text opens it, the quantity's as much as the name's or note's.
+			// A row's name is one line, so only its width cuts it: an emoji's
+			// line box may stand taller than the line with every glyph drawn.
 			const note = tile.querySelector('.tile-note');
+			const row = tile.dataset.shape === 'row';
 			const cut =
-				name.scrollHeight > name.clientHeight + 1 ||
+				(!row && name.scrollHeight > name.clientHeight + 1) ||
 				name.scrollWidth > name.clientWidth + 1 ||
 				(note !== null && note.scrollWidth > note.clientWidth + 1) ||
 				(qty !== null && qty.scrollWidth > qty.clientWidth + 1);
