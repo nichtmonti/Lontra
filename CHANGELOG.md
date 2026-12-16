@@ -6,7 +6,9 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
-## Unreleased
+## v0.19.7: Go 1.27.5 for six standard-library advisories, and an expired demo clears its lists (2026-12)
+
+**For operators.** Nothing to do before upgrading.
 
 - **An expired demo no longer shows its deleted lists.** Reopening a demo after its 24 hours used to say "This demo has expired and its data is deleted." above every list it had. The device's copy is now deleted too, and the demo's start screen says it expired ([D-234]).
 - **Built with Go 1.27.5**, which fixes six standard-library advisories in HTTP, multipart and JSON parsing (GO-2026-7037 to -7039, -7049, -7051, -7052), and with `golang.org/x/net` 0.64.0, which fixes the two of them it shares. Developers: rebuild the devcontainer for Go 1.27.5, Node 26.15, pnpm 12.29 and Playwright 1.66.
