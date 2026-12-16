@@ -3,7 +3,7 @@
 # work headlessly as well as under VS Code / Codespaces. Every toolchain version
 # is pinned exactly (docs/internals/design.md §14, "Every dependency is pinned to an exact version").
 #
-# Pins:  Go 1.27.4 · Node 26.13.1 · pnpm 12.22.0 (npm) · Playwright Chromium + Firefox (1.64.1)
+# Pins:  Go 1.27.5 · Node 26.15.0 · pnpm 12.29.0 (npm) · Playwright Chromium + Firefox (1.66.0)
 # Go dev tools (staticcheck, gosec, osv-scanner, govulncheck, air, dex): tools/<name>/go.mod [D-75]
 # diff-cover: tools/diff-cover/requirements.txt, hash-pinned [D-203]
 # Binary/module name: `shoppinglist` (matches docs/internals/design.md [D-34] `./shoppinglist` CLI).
@@ -16,7 +16,7 @@
 # the same toolchain. The base is pinned by digest: the release builds its SPA
 # in this image, and a tag can be re-pushed.
 
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS toolchain
+FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS toolchain
 
 # --- Base apt deps (xz-utils needed to unpack the Node tarball) ---------------
 # python3-venv: diff-cover runs from a venv of its own, installed from
@@ -27,7 +27,7 @@ RUN apt-get update \
 
 # --- Node (exact patch) -------------------------------------------------------
 # The golang base ships no Node; install the official linux-x64 tarball.
-ARG NODE_VERSION=26.13.1
+ARG NODE_VERSION=26.15.0
 RUN curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
     && rm /tmp/node.tar.xz \
@@ -36,7 +36,7 @@ RUN curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-l
 # --- pnpm 12.22.0, installed by npm (pinned) — Node 25+ ships no Corepack -----
 ENV PNPM_HOME=/usr/local/share/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN npm install -g pnpm@12.27.0 && pnpm --version
+RUN npm install -g pnpm@12.29.0 && pnpm --version
 
 # Ensure Go + pnpm are on PATH for *login* shells too (e.g. VS Code integrated
 # terminal); the golang base image only sets ENV PATH, which login profiles reset.
@@ -61,7 +61,7 @@ RUN git config --system --add safe.directory '*'
 #               tools/<name>/go.mod
 
 # --- Playwright Chromium + Firefox (system deps + browsers for §14 E2E) -------
-# The same version e2e/package.json pins (@playwright/test 1.64.1), so the dev
+# The same version e2e/package.json pins (@playwright/test 1.66.0), so the dev
 # container is ready to run E2E on first start. Firefox is for the tiles
 # harness only [D-301]; every other harness runs Chromium.
 # Installed to a SHARED path, not root's ~/.cache: the install needs root (apt
@@ -69,7 +69,7 @@ RUN git config --system --add safe.directory '*'
 # A global install removed afterwards, not npx: Playwright warns about a missing
 # project install whenever it runs from npx's cache.
 ENV PLAYWRIGHT_BROWSERS_PATH=/usr/local/share/ms-playwright
-ARG PLAYWRIGHT_VERSION=1.64.1
+ARG PLAYWRIGHT_VERSION=1.66.0
 RUN npm install -g --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}" \
     && playwright install --with-deps chromium firefox \
     && npm uninstall -g playwright \

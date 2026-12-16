@@ -2,15 +2,16 @@ module shoppinglist
 
 go 1.27
 
-// Minimum toolchain: go1.27.4. PocketBase v0.40 requires Go 1.27 (it moved to
+// Minimum toolchain: go1.27.5. PocketBase v0.40 requires Go 1.27 (it moved to
 // encoding/json/v2) and asks for 1.27.1 for its database/sql and json fixes;
 // 1.27.2 fixes 12 stdlib advisories govulncheck flags as reachable
 // (GO-2026-6599 to -6617, among them html/template, net/http and its bundled
 // http2), 1.27.3 one more (GO-2026-6809), 1.27.4 one more (GO-2026-6859,
-// net/http's MaxBytesReader header race). The 1.26 floor before it,
-// go1.26.6, fixed 7 more (GO-2026-6218
-// net/url, -6091 html/template, -6090 crypto/tls, -6089 net/http, -6088
-// encoding/xml, -5972 encoding/asn1, -5026 idna), all in 1.27.x too.
+// net/http's MaxBytesReader header race), 1.27.5 six more (GO-2026-7037 to
+// -7039, -7049, -7051, -7052: net/http, mime/multipart, encoding/json). The
+// 1.26 floor before it, go1.26.6, fixed 7 more (GO-2026-6218 net/url,
+// -6091 html/template, -6090 crypto/tls, -6089 net/http, -6088 encoding/xml,
+// -5972 encoding/asn1, -5026 idna), all in 1.27.x too.
 // Under GOTOOLCHAIN=auto (the default) the go command upgrades to this
 // version even in images with a bundled older Go — the release image
 // (goreleaser/goreleaser) ships its own, go1.26.4 in v2.17.0 and go1.27.1 in
@@ -18,7 +19,7 @@ go 1.27
 // binary against an older stdlib. The release workflow sets GOTOOLCHAIN
 // explicitly so an env override to `local` cannot defeat it. Bump together
 // with the image pins.
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/caarlos0/env/v11 v11.4.2
@@ -30,7 +31,7 @@ require (
 	github.com/spf13/pflag v1.1.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 )
 
 require (
@@ -57,9 +58,9 @@ require (
 	github.com/spf13/cast v1.10.0 // indirect
 	github.com/tinylib/msgp v1.6.4 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/image v0.47.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	modernc.org/libc v1.77.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect

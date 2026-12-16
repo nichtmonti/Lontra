@@ -9,6 +9,8 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 ## Unreleased
 
 - **An expired demo no longer shows its deleted lists.** Reopening a demo after its 24 hours used to say "This demo has expired and its data is deleted." above every list it had. The device's copy is now deleted too, and the demo's start screen says it expired ([D-234]).
+- **Built with Go 1.27.5**, which fixes six standard-library advisories in HTTP, multipart and JSON parsing (GO-2026-7037 to -7039, -7049, -7051, -7052), and with `golang.org/x/net` 0.64.0, which fixes the two of them it shares. Developers: rebuild the devcontainer for Go 1.27.5, Node 26.15, pnpm 12.29 and Playwright 1.66.
+- **Dependencies on their latest versions.** Svelte 5.60.2 and SvelteKit 3.5.2, the UI components (`bits-ui` 2.24.1), the passkey library (`@simplewebauthn/browser` 14.2.0), the barcode decoder (`zxing-wasm` 3.1.9), the icons, and `golang.org/x/text` 0.45.0. TypeScript stays on 6.x until SvelteKit, svelte-check and typescript-eslint support 7.
 
 ## v0.19.6: dialogs keep the field you're typing in visible, and swiping a sheet stays inside it (2026-11)
 

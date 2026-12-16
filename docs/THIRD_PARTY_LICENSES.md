@@ -67,14 +67,14 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | github.com/spf13/pflag | v1.1.0 | BSD-3-Clause | Copyright (c) 2012 Alex Ogier. All rights reserved.<br>Copyright (c) 2012 The Go Authors. All rights reserved. |
 | github.com/tinylib/msgp | v1.6.4 | MIT | Copyright (c) 2014 Philip Hofer |
 | github.com/x448/float16 | v0.8.4 | MIT | Copyright (c) 2019 Montgomery Edwards⁴⁴⁸ and Faye Amacker |
-| Go standard library and runtime | go1.27.4 | BSD-3-Clause | Copyright 2009 The Go Authors. |
-| golang.org/x/crypto | v0.59.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| Go standard library and runtime | go1.27.5 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| golang.org/x/crypto | v0.60.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | golang.org/x/image | v0.47.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
-| golang.org/x/net | v0.62.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| golang.org/x/net | v0.64.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | golang.org/x/oauth2 | v0.38.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | golang.org/x/sync | v0.25.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | golang.org/x/sys | v0.50.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
-| golang.org/x/text | v0.44.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
+| golang.org/x/text | v0.45.0 | BSD-3-Clause | Copyright 2009 The Go Authors. |
 | modernc.org/libc | v1.77.1 | BSD-3-Clause | Copyright (c) 2017 The Libc Authors. All rights reserved.<br>Copyright (c) 2009 The Go Authors. All rights reserved.<br>Copyright © 2005-2020 Rich Felker, et al.<br>Copyright © 1993,2004 Sun Microsystems or<br>Copyright © 2003-2011 David Schultz or<br>Copyright © 2003-2009 Steven G. Kargl or<br>Copyright © 2003-2009 Bruce D. Evans or<br>Copyright © 2008 Stephen L. Moshier or<br>Copyright © 2017-2018 Arm Limited<br>Copyright © 1999-2019, Arm Limited.<br>Copyright © 1994 David Burren. It is licensed under a BSD license.<br>Copyright (c) 2012 Dominik Honnef<br>Copyright (c) 2003-2025 Eelco Dolstra and the Nixpkgs/NixOS contributors |
 | modernc.org/mathutil | v1.7.1 | BSD-3-Clause | Copyright (c) 2014 The mathutil Authors. All rights reserved. |
 | modernc.org/memory | v1.12.1 | BSD-3-Clause | Copyright (c) 2017 The Memory Authors. All rights reserved.<br>Copyright (c) 2009 The Go Authors. All rights reserved.<br>Copyright (c) 2011, Evan Shaw <edsrzf@gmail.com> |
@@ -87,17 +87,17 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | @floating-ui/core | 1.8.0 | MIT | Copyright (c) 2021-present Floating UI contributors |
 | @floating-ui/dom | 1.8.0 | MIT | Copyright (c) 2021-present Floating UI contributors |
 | @floating-ui/utils | 0.2.12 | MIT | Copyright (c) 2021-present Floating UI contributors |
-| @fontsource-variable/readex-pro | 5.3.0 | OFL-1.1 | Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro) |
-| @inlang/paraglide-js | 3.2.2 | MIT | Copyright (c) 2025 Opral US Inc. |
-| @lucide/svelte | 1.77.0 | ISC AND MIT | Copyright (c) 2026 Lucide Icons and Contributors<br>Copyright (c) 2013-present Cole Bemis |
-| @simplewebauthn/browser | 14.0.0 | MIT | Copyright (c) 2020 Matthew Miller |
-| @sveltejs/kit | 3.4.0 | MIT | Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors) |
+| @fontsource-variable/readex-pro | 5.3.1 | OFL-1.1 | Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro) |
+| @inlang/paraglide-js | 3.5.1 | MIT | Copyright (c) 2026 General Translation, Inc. |
+| @lucide/svelte | 1.91.0 | ISC AND MIT | Copyright (c) 2026 Lucide Icons and Contributors<br>Copyright (c) 2013-present Cole Bemis |
+| @simplewebauthn/browser | 14.2.0 | MIT | Copyright (c) 2020 Matthew Miller |
+| @sveltejs/kit | 3.5.2 | MIT | Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors) |
 | @use-gesture/core | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
 | @use-gesture/vanilla | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
-| barcode-detector | 3.2.4 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
-| bits-ui | 2.22.0 | MIT | Copyright (c) 2023 Hunter Johnston |
+| barcode-detector | 3.2.6 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
+| bits-ui | 2.24.1 | MIT | Copyright (c) 2023 Hunter Johnston |
 | clsx | 2.1.1 | MIT | Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com) |
-| devalue | 5.9.4 | MIT | Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors) |
+| devalue | 6.0.4 | MIT | Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors) |
 | dexie | 4.4.7 | Apache-2.0 | Copyright (c) 2014-2017 David Fahlander |
 | inline-style-parser | 0.2.7 | MIT | Copyright (c) 2012 TJ Holowaychuk <tj@vision-media.ca> |
 | mode-watcher | 1.1.0 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Svecosystem <https://github.com/svecosystem> |
@@ -109,23 +109,23 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | runed | 0.25.0 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | runed | 0.35.1 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | style-to-object | 1.0.14 | MIT | Copyright (c) 2017 Menglin "Mark" Xu <mark@remarkablemark.org> |
-| svelte | 5.59.1 | MIT | Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors) |
-| svelte-dnd-action | 0.9.80 | MIT | Copyright (c) 2020 Isaac Hagoel |
+| svelte | 5.60.2 | MIT | Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors) |
+| svelte-dnd-action | 0.9.81 | MIT | Copyright (c) 2020 Isaac Hagoel |
 | svelte-sonner | 1.2.3 | MIT | Copyright (c) 2024 Robert Soriano |
 | svelte-toolbelt | 0.7.1 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | svelte-toolbelt | 0.10.7 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | tabbable | 6.5.3 | MIT | Copyright (c) 2015 David Clark |
-| tailwind-merge | 3.7.1 | MIT | Copyright (c) 2021 Dany Castillo |
-| tailwind-variants | 4.0.2 | MIT | Copyright (c) 2020 Tailwind Variants |
+| tailwind-merge | 3.7.3 | MIT | Copyright (c) 2021 Dany Castillo |
+| tailwind-variants | 4.1.0 | MIT | Copyright (c) 2020 Tailwind Variants |
 | tailwindcss | 4.3.5 | MIT | Copyright (c) Tailwind Labs, Inc. |
 | tw-animate-css | 1.4.0 | MIT | Copyright (c) 2025 Wombosvideo |
-| zxing-wasm | 3.1.7 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
+| zxing-wasm | 3.1.9 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
 
 ## Embedded in a listed package
 
 | Component | Version | License | Copyright |
 | --- | --- | --- | --- |
-| zxing-cpp (compiled into zxing-wasm/reader/zxing_reader.wasm) | via zxing-wasm 3.1.7 | Apache-2.0 | Copyright 2016 Nu-book Inc.<br>Copyright 2016 ZXing authors<br>and the zxing-cpp contributors (per its source file headers) |
+| zxing-cpp (compiled into zxing-wasm/reader/zxing_reader.wasm) | via zxing-wasm 3.1.9 | Apache-2.0 | Copyright 2016 Nu-book Inc.<br>Copyright 2016 ZXing authors<br>and the zxing-cpp contributors (per its source file headers) |
 
 - zxing-cpp (compiled into zxing-wasm/reader/zxing_reader.wasm): zxing-wasm README, "Licenses": zxing-cpp and src/cpp/ZXingWasm.cpp are Apache-2.0. The reader build used here does not contain zint (the writer's BSD-3-Clause encoder).
 
@@ -349,7 +349,7 @@ Apache License
 Applies to:
 
 - github.com/google/go-tpm v0.9.8 (LICENSE)
-- zxing-cpp (compiled into zxing-wasm/reader/zxing_reader.wasm) via zxing-wasm 3.1.7 (LICENSE): Copyright 2016 Nu-book Inc.; Copyright 2016 ZXing authors; and the zxing-cpp contributors (per its source file headers)
+- zxing-cpp (compiled into zxing-wasm/reader/zxing_reader.wasm) via zxing-wasm 3.1.9 (LICENSE): Copyright 2016 Nu-book Inc.; Copyright 2016 ZXing authors; and the zxing-cpp contributors (per its source file headers)
 
 ```text
 Apache License
@@ -849,14 +849,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Applies to:
 
-- Go standard library and runtime go1.27.4 (LICENSE): Copyright 2009 The Go Authors.
-- golang.org/x/crypto v0.59.0 (LICENSE): Copyright 2009 The Go Authors.
+- Go standard library and runtime go1.27.5 (LICENSE): Copyright 2009 The Go Authors.
+- golang.org/x/crypto v0.60.0 (LICENSE): Copyright 2009 The Go Authors.
 - golang.org/x/image v0.47.0 (LICENSE): Copyright 2009 The Go Authors.
-- golang.org/x/net v0.62.0 (LICENSE): Copyright 2009 The Go Authors.
+- golang.org/x/net v0.64.0 (LICENSE): Copyright 2009 The Go Authors.
 - golang.org/x/oauth2 v0.38.0 (LICENSE): Copyright 2009 The Go Authors.
 - golang.org/x/sync v0.25.0 (LICENSE): Copyright 2009 The Go Authors.
 - golang.org/x/sys v0.50.0 (LICENSE): Copyright 2009 The Go Authors.
-- golang.org/x/text v0.44.0 (LICENSE): Copyright 2009 The Go Authors.
+- golang.org/x/text v0.45.0 (LICENSE): Copyright 2009 The Go Authors.
 
 ```text
 Redistribution and use in source and binary forms, with or without
@@ -3319,7 +3319,7 @@ uncontaminated with licensed code from other projects.
 
 Applies to:
 
-- @lucide/svelte 1.77.0 (LICENSE): Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis
+- @lucide/svelte 1.91.0 (LICENSE): Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis
 
 ```text
 ISC License
@@ -3444,24 +3444,24 @@ Applies to:
 - @floating-ui/core 1.8.0 (LICENSE): Copyright (c) 2021-present Floating UI contributors
 - @floating-ui/dom 1.8.0 (LICENSE): Copyright (c) 2021-present Floating UI contributors
 - @floating-ui/utils 0.2.12 (LICENSE): Copyright (c) 2021-present Floating UI contributors
-- @inlang/paraglide-js 3.2.2 (LICENSE): Copyright (c) 2025 Opral US Inc.
-- @simplewebauthn/browser 14.0.0 (LICENSE.md): Copyright (c) 2020 Matthew Miller
-- barcode-detector 3.2.4 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
-- bits-ui 2.22.0 (LICENSE): Copyright (c) 2023 Hunter Johnston
+- @inlang/paraglide-js 3.5.1 (LICENSE): Copyright (c) 2026 General Translation, Inc.
+- @simplewebauthn/browser 14.2.0 (LICENSE.md): Copyright (c) 2020 Matthew Miller
+- barcode-detector 3.2.6 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
+- bits-ui 2.24.1 (LICENSE): Copyright (c) 2023 Hunter Johnston
 - clsx 2.1.1 (license): Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 - mode-watcher 1.1.0 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Svecosystem <https://github.com/svecosystem>
 - runed 0.23.4 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - runed 0.25.0 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - runed 0.35.1 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
-- svelte-dnd-action 0.9.80 (LICENSE): Copyright (c) 2020 Isaac Hagoel
+- svelte-dnd-action 0.9.81 (LICENSE): Copyright (c) 2020 Isaac Hagoel
 - svelte-sonner 1.2.3 (LICENSE): Copyright (c) 2024 Robert Soriano
 - svelte-toolbelt 0.7.1 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - svelte-toolbelt 0.10.7 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
-- tailwind-merge 3.7.1 (LICENSE.md): Copyright (c) 2021 Dany Castillo
-- tailwind-variants 4.0.2 (LICENSE): Copyright (c) 2020 Tailwind Variants
+- tailwind-merge 3.7.3 (LICENSE.md): Copyright (c) 2021 Dany Castillo
+- tailwind-variants 4.1.0 (LICENSE): Copyright (c) 2020 Tailwind Variants
 - tailwindcss 4.3.5 (LICENSE): Copyright (c) Tailwind Labs, Inc.
 - tw-animate-css 1.4.0 (LICENSE): Copyright (c) 2025 Wombosvideo
-- zxing-wasm 3.1.7 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
+- zxing-wasm 3.1.9 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
 
 ```text
 MIT License
@@ -3491,12 +3491,12 @@ Applies to:
 
 - github.com/golang-jwt/jwt/v5 v5.3.1 (LICENSE): Copyright (c) 2012 Dave Grijalva; Copyright (c) 2021 golang-jwt maintainers
 - github.com/philhofer/fwd v1.2.0 (LICENSE.md): Copyright (c) 2014-2015, Philip Hofer
-- @sveltejs/kit 3.4.0 (LICENSE): Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
+- @sveltejs/kit 3.5.2 (LICENSE): Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
 - @use-gesture/core 10.3.1 (LICENSE): Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com>
 - @use-gesture/vanilla 10.3.1 (LICENSE): Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com>
-- devalue 5.9.4 (LICENSE): Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors)
+- devalue 6.0.4 (LICENSE): Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors)
 - qrcode-generator 2.0.4 (MIT terms): Copyright (c) 2009 Kazuhiko Arase
-- svelte 5.59.1 (LICENSE.md): Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
+- svelte 5.60.2 (LICENSE.md): Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -3580,7 +3580,7 @@ limitations under the License.
 
 Applies to:
 
-- @fontsource-variable/readex-pro 5.3.0 (LICENSE): Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro)
+- @fontsource-variable/readex-pro 5.3.1 (LICENSE): Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro)
 
 ```text
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -3679,13 +3679,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Applies to:
 
-- Go standard library and runtime go1.27.4 (PATENTS): Copyright 2009 The Go Authors.
-- golang.org/x/crypto v0.59.0 (PATENTS): Copyright 2009 The Go Authors.
+- Go standard library and runtime go1.27.5 (PATENTS): Copyright 2009 The Go Authors.
+- golang.org/x/crypto v0.60.0 (PATENTS): Copyright 2009 The Go Authors.
 - golang.org/x/image v0.47.0 (PATENTS): Copyright 2009 The Go Authors.
-- golang.org/x/net v0.62.0 (PATENTS): Copyright 2009 The Go Authors.
+- golang.org/x/net v0.64.0 (PATENTS): Copyright 2009 The Go Authors.
 - golang.org/x/sync v0.25.0 (PATENTS): Copyright 2009 The Go Authors.
 - golang.org/x/sys v0.50.0 (PATENTS): Copyright 2009 The Go Authors.
-- golang.org/x/text v0.44.0 (PATENTS): Copyright 2009 The Go Authors.
+- golang.org/x/text v0.45.0 (PATENTS): Copyright 2009 The Go Authors.
 
 ```text
 Additional IP Rights Grant (Patents)
