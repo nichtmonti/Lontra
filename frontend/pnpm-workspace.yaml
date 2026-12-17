@@ -28,5 +28,5 @@ trustPolicyExclude:
 # (SvelteKit 3 did for cookie and devalue; undici left with jsdom; minimatch 11
 # did for brace-expansion).
 overrides:
-  minimatch: 11.0.12
+  minimatch: 11.0.13
   postcss: 8.5.35
