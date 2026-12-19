@@ -1,10 +1,11 @@
 <!--
-  §12 settings: the general group ([D-269]), locale, theme, and the names
+  §12 settings: the general group ([D-269]), locale, theme, display size and the names
   hidden from the suggestions (§6.11), which open a sheet to restore them.
   Density is the shopping view's sort menu's ([D-83], [D-271]), and there is
   deliberately no view row ([D-101]).
 -->
 <script lang="ts">
+	import { writeStored } from '#lib/safe-storage.js';
 	import { t } from '#lib/i18n/index.js';
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import LocaleToggle from '#lib/components/common/LocaleToggle.svelte';
@@ -20,6 +21,15 @@
 
 	function selectMode(m: 'light' | 'dark' | 'system'): void {
 		setMode(m);
+	}
+
+	// The page itself previews the choice, even with site storage disabled.
+	let displaySize = $state(document.documentElement.dataset.displaySize ?? '100');
+
+	function selectSize(size: string): void {
+		displaySize = size;
+		document.documentElement.dataset.displaySize = size;
+		writeStored('display-size', size);
 	}
 
 	// Decided once the mirror has answered, so "keine" never flashes ([D-214]).
@@ -44,6 +54,17 @@
 				onchange={selectMode}
 				label={t('settings_theme')}
 				testid="settings-theme"
+			/>
+		{/snippet}
+	</SettingsRow>
+	<SettingsRow label={t('settings_display_size')} hint={t('settings_display_size_hint')}>
+		{#snippet control()}
+			<Segmented
+				value={displaySize}
+				options={['90', '100', '125', '150'].map((value) => ({ value, label: value + '%' }))}
+				onchange={selectSize}
+				label={t('settings_display_size')}
+				testid="settings-display-size"
 			/>
 		{/snippet}
 	</SettingsRow>

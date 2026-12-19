@@ -32,11 +32,20 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	localStorage.clear();
+	delete document.documentElement.dataset.displaySize;
 	document.documentElement.classList.remove('dark');
 	document.head.innerHTML = '';
 });
 
 describe('static/theme.js', () => {
+	it.each(['90', '125', '150', '100', 'bad'])('restores display size %s before paint', (size) => {
+		localStorage.setItem('display-size', size);
+		run(null, false);
+		expect(document.documentElement.dataset.displaySize).toBe(
+			size === '100' || size === 'bad' ? undefined : size
+		);
+	});
+
 	it('follows the stored choice, and the phone for "system" or none', () => {
 		expect(run('dark', false)).toBe(true);
 		expect(run('light', true)).toBe(false);

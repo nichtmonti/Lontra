@@ -522,6 +522,8 @@
 	"density_comfortable": "Comfortable",
 	"density_compact": "Compact",
 	"density_list": "List",
+	"settings_display_size": "Display size",
+	"settings_display_size_hint": "Only on this device",
 	"settings_theme": "Appearance",
 	"settings_theme_light": "Light",
 	"settings_theme_dark": "Dark",

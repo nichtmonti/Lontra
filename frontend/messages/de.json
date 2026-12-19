@@ -497,6 +497,8 @@
 	"density_comfortable": "Bequem",
 	"density_compact": "Kompakt",
 	"density_list": "Liste",
+	"settings_display_size": "Anzeigegröße",
+	"settings_display_size_hint": "Nur auf diesem Gerät",
 	"settings_theme": "Darstellung",
 	"settings_theme_light": "Hell",
 	"settings_theme_dark": "Dunkel",
