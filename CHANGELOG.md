@@ -6,6 +6,10 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
+## Unreleased
+
+- **On tablets, “New list”, “Join with invite” and “Import list” now fill the row beneath your lists.** The three buttons stack when larger text needs more room ([D-359]).
+
 ## v0.19.7: Go 1.27.5 for six standard-library advisories, and an expired demo clears its lists (2026-12)
 
 **For operators.** Nothing to do before upgrading.

@@ -97,6 +97,7 @@
 		rows.length === 0 && pulling && auth.nickname !== null && !auth.isValid && $online
 	);
 
+	const homeButton = 'h-auto min-h-11 whitespace-normal text-balance tablet:px-4';
 	const actions = new HomeActions(() => $online);
 	const listActions = new ListActions(() => $online);
 </script>
@@ -104,19 +105,19 @@
 <!-- Create/join/import, rendered in the empty state and the footer. The
      offline hint stays out: its parent and spacing differ by call site. -->
 {#snippet homeActions()}
-	<Button type="button" class="tablet:px-4" disabled={!$online} onclick={actions.create}>
+	<Button type="button" class={homeButton} disabled={!$online} onclick={actions.create}>
 		{t('home_new_list')}
 	</Button>
 	<Button
 		variant="outline"
 		type="button"
-		class="tablet:px-4"
+		class={homeButton}
 		disabled={!$online}
 		onclick={actions.join}
 	>
 		{t('home_join_list')}
 	</Button>
-	<Button variant="outline" type="button" class="tablet:px-4" onclick={actions.openImport}>
+	<Button variant="outline" type="button" class={homeButton} onclick={actions.openImport}>
 		{t('home_import_list')}
 	</Button>
 {/snippet}
@@ -211,11 +212,10 @@
 			{/each}
 		</div>
 
-		<div class="flex flex-col gap-2 px-4 pb-5 pt-1">
-			<!-- A phone stacks them full width; a tablet sets them in a row, each
-			     as wide as its label with the page's 16px either side, wrapping
-			     when large text makes the row too long ([D-359]). -->
-			<div class="flex flex-col gap-2 tablet:flex-row tablet:flex-wrap">
+		<div class="@container flex flex-col gap-2 px-4 pb-5 pt-1">
+			<!-- 42rem allows three equal columns even for “Mit Einladung beitreten”.
+			     Stack all three together when text grows ([D-359]). -->
+			<div class="grid grid-cols-1 gap-2 tablet:@2xl:grid-cols-3">
 				{@render homeActions()}
 			</div>
 			{#if !$online}
