@@ -8,6 +8,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 
 ## Unreleased
 
+- **Larger quantities and notes on tablets.** In "Editing", both are easier to read across a wide row ([D-275]).
 - **Choose a different size on each device.** In "Settings" → "Display size", choose 90%, 100%, 125% or 150%. The whole app changes immediately, even offline ([D-371]).
 - **On tablets, “New list”, “Join with invite” and “Import list” now fill the row beneath your lists.** The three buttons stack when larger text needs more room ([D-359]).
 

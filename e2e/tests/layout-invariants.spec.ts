@@ -357,7 +357,20 @@ test('the tile template follows the density tokens (name scale, note, gap)', asy
 	await page.getByTestId('row').first().getByRole('button', { name: 'Menge hinzufügen' }).click();
 	await page.keyboard.type('1 Packung');
 	await page.keyboard.press('Enter');
+
+	// Only wide planning rows raise the two smaller tiers ([D-275]).
+	const row = page.getByTestId('row').first();
+	await page.setViewportSize(DEVICE.galaxyS26.viewport);
+	await expect(row.locator('.qty-set')).toHaveCSS('font-size', '13.5px');
+	await expect(row.getByText('die grossen')).toHaveCSS('font-size', '12px');
+	await page.setViewportSize(DEVICE.ipadMiniPortrait.viewport);
+	await expect(row.locator('.qty-set')).toHaveCSS('font-size', '14px');
+	await expect(row.getByText('die grossen')).toHaveCSS('font-size', '13px');
+
 	await openShopView(page);
+	const shopTile = page.getByTestId('tile');
+	await expect(shopTile.locator('.qty')).toHaveCSS('font-size', '13.5px');
+	await expect(shopTile.locator('.tile-note')).toHaveCSS('font-size', '12px');
 
 	const read = () =>
 		page.evaluate(() => {
