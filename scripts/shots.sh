@@ -157,7 +157,7 @@ if [ "$STATUS" -ne 0 ]; then
 fi
 
 if [ -n "${RESPONSIVE:-}" ]; then
-	ln -sfn "${OUT_REL#logs/shots/}" "logs/shots/$LABEL" || exit 1
+	ln -sfnT "${OUT_REL#logs/shots/}" "logs/shots/$LABEL" || exit 1
 	cp e2e/shots/review.html logs/shots/review.html || exit 1
 	echo "── open logs/shots/review.html"
 elif [ -n "${README:-}" ]; then

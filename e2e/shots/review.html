@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Shoppinglist · Responsive review</title>
+		<title>Lontra · Responsive review</title>
 		<style>
 			body {
 				margin: 2rem auto;
@@ -43,13 +43,51 @@
 				max-height: 72vh;
 				box-shadow: 0 3px 20px #13392820;
 			}
+			#change {
+				background: white;
+				border-left: 0.3rem solid #00784b;
+				padding: 0.8rem 1rem;
+				font-weight: 600;
+				line-height: 1.5;
+			}
+			details {
+				line-height: 1.5;
+				max-width: 75ch;
+				margin-bottom: 1rem;
+			}
+			summary {
+				font-weight: 600;
+				cursor: pointer;
+			}
 			h2 {
 				font-size: 1.1rem;
 			}
 		</style>
 	</head>
 	<body>
-		<h1>Shoppinglist · Responsive review</h1>
+		<h1>Lontra · Responsive review</h1>
+		<details>
+			<summary>Three checks on your iPad mini and Pixel 9a</summary>
+			<ol>
+				<li>
+					In the installed app, try Settings → Display size → 125% on the iPad. Leave the Pixel at
+					100%. Reopen both offline and check each kept its choice.
+				</li>
+				<li>
+					Rotate the iPad on My lists. Compare the three buttons at 100% and 150%. They should align
+					with the cards in one row or stack together.
+				</li>
+				<li>
+					Read a quantity and a note at arm’s length, then edit an item with the keyboard open.
+					Check that the field stays visible and the save button is easy to reach.
+				</li>
+			</ol>
+			<p>
+				These are Chromium touch screenshots at CSS viewport sizes. Real devices can differ in
+				physical text size, browser controls, keyboard, safe areas and operating system text
+				settings. The iPad Air size is approximate.
+			</p>
+		</details>
 		<form>
 			<label
 				>Screen<select id="screen">
@@ -73,8 +111,8 @@
 					<option value="412x924">Pixel 9a</option>
 					<option value="320x568">Small phone</option>
 					<option value="390x844">iPhone 16e</option>
-					<option value="820x1180">iPad Air</option>
-					<option value="1032x1376">iPad Pro</option>
+					<option value="820x1180">iPad Air 11″</option>
+					<option value="1032x1376">iPad Pro 13″</option>
 					<option value="1440x900">Desktop</option>
 				</select></label
 			>
@@ -97,7 +135,7 @@
 				</select></label
 			>
 			<label
-				>Text size<select id="scale">
+				>Display size<select id="scale">
 					<option>100%</option>
 					<option>90%</option>
 					<option>125%</option>
@@ -106,6 +144,7 @@
 				</select></label
 			>
 		</form>
+		<p id="change" aria-live="polite"></p>
 		<p id="info"></p>
 		<main>
 			<article>
@@ -134,9 +173,34 @@
 					!['744x1133', '412x924'].includes(dimensions) ||
 					!['2-home', '6-list', '9-shop', '13-settings'].includes(screen);
 				if (scale.disabled) scale.value = '100%';
+				const [width, height] = dimensions.split('x').map(Number);
+				const tablet = width >= 744 && height >= 500;
+				const changes = {
+					'2-home': tablet
+						? 'Compare the buttons below the cards. The three actions now fill the row in equal columns and stack together when space runs short.'
+						: 'The phone layout keeps the three actions stacked. Switch to iPad mini to compare the new equal columns.',
+					'13-settings':
+						'Display size now offers four choices on each device. The setting affects every screen and leaves shopping density unchanged.',
+					'6-list': tablet
+						? 'Look across each row. Tablet quantities and notes are larger, while the item name keeps its size.'
+						: 'Phone typography keeps its original proportions. Switch to iPad mini to compare the larger quantities and notes.',
+					'9-shop':
+						'Compare item names, quantities and tile wrapping. Changing display size keeps the chosen shopping density.',
+					'0-empty':
+						'The first-run actions stay stacked on every device. Check longer labels in German.'
+				};
+				control('change').textContent =
+					changes[screen] ??
+					'Visual regression check. Compare alignment, wrapping and access to controls at the default display size.';
+				const mode = scale.disabled
+					? 'For more sizes, select iPad mini or Pixel 9a in portrait and open My lists, Shopping, Editing or Settings.'
+					: scale.value === '200%'
+						? 'Both builds simulate 200% root text as a stress test. The app offers up to 150%.'
+						: scale.value === '100%'
+							? 'Both builds use the default size.'
+							: 'Before simulates larger or smaller root text. After uses the app’s display size styles.';
 				control('info').textContent =
-					dimensions.replace('x', ' × ') +
-					' CSS pixels · Chromium touch simulation · Open an image at full size. Text scaling is simulated on the Pixel and mini in portrait for My lists, Shopping, Editing and Settings.';
+					`${width} × ${height} CSS pixels · Chromium touch simulation · Open either image at full size. ${mode}`;
 				for (const link of document.querySelectorAll('a')) {
 					const stage = link.previousElementSibling.textContent.toLowerCase();
 					const path = [
