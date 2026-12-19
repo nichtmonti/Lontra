@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Shoppinglist · Responsive review</title>
+		<style>
+			body {
+				margin: 2rem auto;
+				max-width: 1500px;
+				padding: 0 2vw;
+				background: #edf3f0;
+				color: #15382c;
+				font: 1rem system-ui;
+			}
+			h1 {
+				font-size: 1.55rem;
+			}
+			form,
+			main {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1rem;
+			}
+			label {
+				font-weight: 600;
+			}
+			select {
+				display: block;
+				font: inherit;
+				border: 1px solid #aebfb7;
+				padding: 0.5rem;
+				border-radius: 0.6rem;
+				background: white;
+			}
+			article {
+				flex: 1 1 320px;
+				min-width: 0;
+				text-align: center;
+			}
+			img {
+				max-width: 100%;
+				max-height: 72vh;
+				box-shadow: 0 3px 20px #13392820;
+			}
+			h2 {
+				font-size: 1.1rem;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Shoppinglist · Responsive review</h1>
+		<form>
+			<label
+				>Screen<select id="screen">
+					<option value="2-home">My lists</option>
+					<option value="0-empty">Empty home</option>
+					<option value="6-list">Editing</option>
+					<option value="3-suggest">Suggestions</option>
+					<option value="7-detail">Edit item</option>
+					<option value="9-shop">Shopping</option>
+					<option value="9-compact">Shopping · Compact</option>
+					<option value="9-list">Shopping · List</option>
+					<option value="13-settings">Settings</option>
+					<option value="8-share">Sharing</option>
+					<option value="14-menu">List menu</option>
+					<option value="15-categories">Categories</option>
+				</select></label
+			>
+			<label
+				>Viewport<select id="size">
+					<option value="744x1133">iPad mini</option>
+					<option value="412x924">Pixel 9a</option>
+					<option value="320x568">Small phone</option>
+					<option value="390x844">iPhone 16e</option>
+					<option value="820x1180">iPad Air</option>
+					<option value="1032x1376">iPad Pro</option>
+					<option value="1440x900">Desktop</option>
+				</select></label
+			>
+			<label
+				>Orientation<select id="orientation">
+					<option>Portrait</option>
+					<option>Landscape</option>
+				</select></label
+			>
+			<label
+				>Language<select id="locale">
+					<option>en</option>
+					<option>de</option>
+				</select></label
+			>
+			<label
+				>Theme<select id="theme">
+					<option>light</option>
+					<option>dark</option>
+				</select></label
+			>
+			<label
+				>Text size<select id="scale">
+					<option>100%</option>
+					<option>90%</option>
+					<option>125%</option>
+					<option>150%</option>
+					<option>200%</option>
+				</select></label
+			>
+		</form>
+		<p id="info"></p>
+		<main>
+			<article>
+				<h2>Before</h2>
+				<a target="_blank"><img alt="Baseline unavailable for this selection" /></a>
+			</article>
+			<article>
+				<h2>After</h2>
+				<a target="_blank"><img alt="Comparison unavailable for this selection" /></a>
+			</article>
+		</main>
+		<script>
+			const control = (id) => document.getElementById(id);
+			function render() {
+				const size = control('size').value;
+				const orientation = control('orientation');
+				orientation.disabled = size === '1440x900';
+				if (orientation.disabled) orientation.value = 'Landscape';
+				const dimensions =
+					!orientation.disabled && orientation.value === 'Landscape'
+						? size.split('x').reverse().join('x')
+						: size;
+				const screen = control('screen').value;
+				const scale = control('scale');
+				scale.disabled =
+					!['744x1133', '412x924'].includes(dimensions) ||
+					!['2-home', '6-list', '9-shop', '13-settings'].includes(screen);
+				if (scale.disabled) scale.value = '100%';
+				control('info').textContent =
+					dimensions.replace('x', ' × ') +
+					' CSS pixels · Chromium touch simulation · Open an image at full size. Text scaling is simulated on the Pixel and mini in portrait for My lists, Shopping, Editing and Settings.';
+				for (const link of document.querySelectorAll('a')) {
+					const stage = link.previousElementSibling.textContent.toLowerCase();
+					const path = [
+						stage,
+						control('locale').value,
+						control('theme').value,
+						screen,
+						dimensions + '-' + parseInt(scale.value, 10) + '.png'
+					].join('/');
+					link.href = path;
+					link.firstElementChild.src = path;
+				}
+			}
+			document.querySelector('form').onchange = render;
+			render();
+		</script>
+	</body>
+</html>

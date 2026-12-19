@@ -9,6 +9,9 @@
 #       another app and its review — plus a clip of two phones
 #       syncing (clip.webp). Needs internet: the scan's lookup is real.
 #       Builds the binary first.
+#   scripts/shots.sh responsive --label before|after [--locales "en de"] [--themes "light dark"]
+#       Compare CSS viewports in logs/shots/review.html. The two labelled
+#       runs share a report. No barcode lookup or clip.
 #   scripts/shots.sh gallery [--label L] [--clip] [STATE...]
 #       Every preview of each gallery STATE, a /dev/gallery query string such as
 #       'view=shop&density=compact,rows' or 'compare=<id>'. Default: both views,
@@ -35,7 +38,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." # repo root
 
 usage() {
-	sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 }
 
@@ -43,7 +46,7 @@ MODE=${1:-}
 [ $# -gt 0 ] && shift
 LABEL= LOCALES= THEMES= CLIP= STATES=()
 case "$MODE" in
-app | gallery | readme | docs) ;;
+app | responsive | gallery | readme | docs) ;;
 *) usage ;;
 esac
 while [ $# -gt 0 ]; do
@@ -70,7 +73,10 @@ declare -A README_SHOTS=(
 	[item]="en/light/7-detail en/light/8-share" [lists]="en/light/2-home de/dark/12-done"
 	[import]="en/light/10-import en/light/11-review" [clip]=en/clip
 )
-if [ "$MODE" = readme ]; then
+if [ "$MODE" = responsive ]; then
+	[[ "$LABEL" = before || "$LABEL" = after ]] || usage
+	MODE=app RESPONSIVE=1
+elif [ "$MODE" = readme ]; then
 	IMAGES=("${STATES[@]}")
 	[ ${#IMAGES[@]} -eq 0 ] && IMAGES=("${!README_SHOTS[@]}")
 	WANT=
@@ -130,6 +136,7 @@ if [ "$MODE" = app ]; then
 	[ -n "$LOCALES" ] && ENV+=(SHOTS_LOCALES="$LOCALES")
 	[ -n "$THEMES" ] && ENV+=(SHOTS_THEMES="$THEMES")
 	[ -n "${WANT:-}" ] && ENV+=(SHOTS_WANT="$WANT")
+	[ -n "${RESPONSIVE:-}" ] && ENV+=(SHOTS_RESPONSIVE=1)
 	CONFIG=shots/app.config.ts
 	[ -n "${DOCS:-}" ] && CONFIG=shots/docs.config.ts
 else
@@ -149,7 +156,11 @@ if [ "$STATUS" -ne 0 ]; then
 	exit "$STATUS"
 fi
 
-if [ -n "${README:-}" ]; then
+if [ -n "${RESPONSIVE:-}" ]; then
+	ln -sfn "${OUT_REL#logs/shots/}" "logs/shots/$LABEL" || exit 1
+	cp e2e/shots/review.html logs/shots/review.html || exit 1
+	echo "── open logs/shots/review.html"
+elif [ -n "${README:-}" ]; then
 	# A full run replaces the directory, so an image the README dropped goes
 	# with it; a named run replaces only what it shot.
 	[ ${#IMAGES[@]} -eq ${#README_SHOTS[@]} ] && rm -rf docs/screenshots
