@@ -3,7 +3,8 @@ import type { Page } from '@playwright/test';
 import { DEVICE } from '../devices';
 import { OUT, shoot } from './shots';
 
-export const responsive = process.env.SHOTS_RESPONSIVE === '1';
+const stage = process.env.SHOTS_RESPONSIVE;
+export const responsive = stage === 'before' || stage === 'after';
 
 // CSS viewport simulations in the story's touch context, without hardware
 // insets or browser chrome. The Air is an approximate 11-inch viewport.
@@ -30,7 +31,7 @@ export async function capture(page: Page, name: string): Promise<void> {
 		for (const scale of scales) {
 			// The baseline predates display size. 200% is a root text stress
 			// test on both builds, outside the choices offered in Settings.
-			const usePreference = OUT.endsWith('-after') && scale !== 100 && scale !== 200;
+			const usePreference = stage === 'after' && scale !== 100 && scale !== 200;
 			const settings = usePreference && name.endsWith('/13-settings');
 			const prior = await page.evaluate(() => ({
 				font: document.documentElement.style.fontSize,

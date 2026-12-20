@@ -136,7 +136,7 @@ if [ "$MODE" = app ]; then
 	[ -n "$LOCALES" ] && ENV+=(SHOTS_LOCALES="$LOCALES")
 	[ -n "$THEMES" ] && ENV+=(SHOTS_THEMES="$THEMES")
 	[ -n "${WANT:-}" ] && ENV+=(SHOTS_WANT="$WANT")
-	[ -n "${RESPONSIVE:-}" ] && ENV+=(SHOTS_RESPONSIVE=1)
+	[ -n "${RESPONSIVE:-}" ] && ENV+=(SHOTS_RESPONSIVE="$LABEL")
 	CONFIG=shots/app.config.ts
 	[ -n "${DOCS:-}" ] && CONFIG=shots/docs.config.ts
 else
