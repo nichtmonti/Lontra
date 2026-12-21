@@ -8,7 +8,15 @@
 // - a joined list takes the join screen's place, whose token is gone from the
 //   URL by then — back to it could only have said the invitation is invalid.
 import { expect, test } from './fixtures';
-import { backOverLayer, createList, inviteLinkFor, registerAccount } from './helpers';
+import {
+	addItemByTyping,
+	backOverLayer,
+	createList,
+	inviteLinkFor,
+	itemRow,
+	openListView,
+	registerAccount
+} from './helpers';
 
 const path = (url: string): string => new URL(url).pathname;
 
@@ -147,4 +155,45 @@ test('a pasted invite link or bare code opens the join screen, and back goes hom
 	await paste(new URL(invite).hash.slice(1));
 	await joiner.getByRole('button', { name: 'Beitreten' }).click();
 	await expect(joiner).toHaveURL(/\/list\/[^/]+$/, { timeout: 15_000 });
+});
+
+// [D-372] Closing an overlay goes back over its entry, which takes a moment;
+// one reopened meanwhile is not closed by that back, and has an entry again.
+test('a sheet reopened before the back of its close has landed stays open', async ({ page }) => {
+	await page.addInitScript(() => {
+		const go = history.go.bind(history);
+		history.go = (delta) => void setTimeout(() => go(delta), 300);
+	});
+	// No exit animation, whose scrim would take the reopening tap.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await registerAccount(page, 'Rita');
+	const listUrl = await createList(page, 'Eilig');
+	await openListView(page);
+	await addItemByTyping(page, 'Apfel');
+
+	const row = itemRow(page, 'Apfel').locator('.row-name');
+	const sheet = page.getByRole('dialog', { name: 'Artikel bearbeiten' });
+	const overlays = () =>
+		page.evaluate(
+			() => JSON.stringify(history.state ?? null).match(/overlay-\w+-\d+/g)?.length ?? 0
+		);
+	await row.click();
+	await expect(sheet).toBeVisible();
+	await expect.poll(overlays).toBe(1);
+
+	await page.evaluate(() =>
+		addEventListener('popstate', () => document.body.setAttribute('data-landed', ''), {
+			once: true
+		})
+	);
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	await row.click();
+	await expect(page.locator('body[data-landed]')).toBeAttached();
+	await expect.poll(overlays).toBe(1);
+	await expect(sheet).toBeVisible();
+
+	await backOverLayer(page, 'overlays');
+	await expect(sheet).toBeHidden();
+	expect(path(page.url())).toBe(path(listUrl));
 });

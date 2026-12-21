@@ -9,7 +9,7 @@
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { containTouchScroll } from '#lib/components/ui/dialog/dialog-surface.js';
+	import { containTouchScroll, outsideTaps } from '#lib/components/ui/dialog/dialog-surface.js';
 	import CloseButton from './CloseButton.svelte';
 	import OverlayHead from './OverlayHead.svelte';
 
@@ -42,6 +42,8 @@
 		done,
 		onCloseAutoFocus
 	}: Props = $props();
+
+	const taps = outsideTaps();
 </script>
 
 <Dialog.Root
@@ -69,7 +71,11 @@
 			data-slot="sheet-content"
 			{@attach containTouchScroll}
 			class="fixed inset-x-0 bottom-0 z-(--layer-modal) mx-auto mt-24 flex h-auto max-h-[80dvh] max-w-(--app-max) flex-col rounded-t-card border-t border-line-strong bg-surface pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))] pt-4 pb-[calc(18px+env(safe-area-inset-bottom))] text-sm text-foreground shadow-sheet outline-none duration-(--motion-sheet-in) data-[state=closed]:duration-(--motion-sheet-out) ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom tablet:top-(--sheet-top) tablet:bottom-auto tablet:mt-0 tablet:max-w-(--sheet-max) tablet:rounded-card tablet:border tablet:px-4 tablet:pb-4 tablet:shadow-pop tablet:data-[state=closed]:slide-out-to-bottom-[100dvh] tablet:data-[state=open]:slide-in-from-bottom-[100dvh]"
-			onOpenAutoFocus={(e) => e.preventDefault()}
+			onOpenAutoFocus={(e) => {
+				taps.opened();
+				e.preventDefault();
+			}}
+			onInteractOutside={taps.guard}
 			{onCloseAutoFocus}
 		>
 			<OverlayHead class="sheet-head mb-2.5 touch-pinch-zoom" actions={headerActions}>

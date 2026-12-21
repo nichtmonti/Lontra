@@ -14,6 +14,27 @@ export const dialogSurface =
 export const dialogOverlay =
 	'bg-overlay duration-(--motion-pop) supports-backdrop-filter:backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 touch-pinch-zoom isolate z-(--layer-modal)';
 
+// As long as a sheet takes to arrive: a tap meant for the new screen comes later.
+const OPENING_MS = 500;
+
+/**
+ * Which outside taps leave a dialog or sheet open ([D-372]): the second tap of
+ * a double tap on what opened it, which lands on the new scrim, and any tap on
+ * a toast, which lies above every layer. `opened` goes to bits-ui's
+ * `onOpenAutoFocus`, fired on every open; `guard` to its `onInteractOutside`.
+ */
+export function outsideTaps(): { opened: () => void; guard: (event: Event) => void } {
+	let openedAt = -Infinity;
+	return {
+		opened: () => (openedAt = performance.now()),
+		guard: (event) => {
+			const onToast =
+				event.target instanceof Element && event.target.closest('[data-sonner-toast]') !== null;
+			if (onToast || performance.now() - openedAt < OPENING_MS) event.preventDefault();
+		}
+	};
+}
+
 function allowsNativeTouch(target: EventTarget | null, boundary: HTMLElement): boolean {
 	let node: Element | null =
 		target instanceof Element ? target : target instanceof Node ? target.parentElement : null;

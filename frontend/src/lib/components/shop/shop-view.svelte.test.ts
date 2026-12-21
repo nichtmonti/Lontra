@@ -22,7 +22,7 @@ import {
 } from '#lib/test-kit/db.js';
 import { DAY_MS, daysAgo, isoAgo } from '#lib/test-kit/time.js';
 import ShopView from './ShopView.svelte';
-import { openPhotoViewer } from './photo-lightbox';
+import { openPhotoViewer, type PhotoViewerHooks } from './photo-lightbox';
 import { historyBack, page } from '#lib/test-kit/app-state.svelte.js';
 
 vi.mock('./photo-lightbox', () => ({ openPhotoViewer: vi.fn() }));
@@ -695,7 +695,7 @@ describe('ShopView — product details sheet', () => {
 			image_url: 'https://images.openbeautyfacts.org/sonnencreme.jpg'
 		});
 		await seedList({ listId: LIST_ID, items: [item], categories: [cat] });
-		let hooks: { onopen?: (close: () => void) => void; onclose?: () => void } = {};
+		let hooks: PhotoViewerHooks = {};
 		vi.mocked(openPhotoViewer).mockImplementation((_src, _label, h) => {
 			hooks = h ?? {};
 			return Promise.resolve(true);
@@ -722,7 +722,8 @@ describe('ShopView — product details sheet', () => {
 		);
 		expect(vi.mocked(openPhotoViewer)).toHaveBeenCalledWith(item.image_url, 'Sonnencreme', {
 			onopen: expect.any(Function),
-			onclose: expect.any(Function)
+			onclose: expect.any(Function),
+			signal: expect.any(AbortSignal)
 		});
 		const closeViewer = vi.fn(() => hooks.onclose?.());
 		hooks.onopen?.(closeViewer);
@@ -737,6 +738,11 @@ describe('ShopView — product details sheet', () => {
 			name: t('shop_product_details')
 		});
 		expect(within(returned).getByText('Sonnencreme')).toBeDefined();
+
+		// Closing the sheet itself calls off a viewer still loading ([D-372]).
+		expect(hooks.signal?.aborted).toBe(false);
+		await fireEvent.click(within(returned).getByRole('button', { name: t('common_close') }));
+		await waitFor(() => expect(hooks.signal?.aborted).toBe(true));
 	});
 
 	it('keeps the door off a fitting typed tile and grants it exactly while the name is cut ([D-83])', async () => {

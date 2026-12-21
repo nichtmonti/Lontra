@@ -45,6 +45,16 @@
 		() => lightboxOpen,
 		() => closeViewer?.()
 	);
+
+	// Closed, on another item or unmounted, the sheet takes back a viewer that
+	// is still loading.
+	const itemId = $derived(item?.id);
+	let shownItem = new AbortController();
+	$effect(() => {
+		void itemId;
+		const current = (shownItem = new AbortController());
+		return () => current.abort();
+	});
 </script>
 
 <!-- The sheet unmounts while the photo viewer is open, since two focus traps
@@ -61,6 +71,7 @@
 				onerror={onphotoerror}
 				onzoom={() =>
 					void openPhotoViewer(detail.image_url ?? '', displayName(detail), {
+						signal: shownItem.signal,
 						onopen: (close) => {
 							closeViewer = close;
 							lightboxOpen = true;

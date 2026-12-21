@@ -129,6 +129,24 @@ describe('openPhotoViewer', () => {
 		expect(onclose).not.toHaveBeenCalled();
 	});
 
+	// [D-372] The sheet closed while the viewer was loading.
+	it('does not open once its signal is aborted, and leaves the next one free to', async () => {
+		stubImage({ w: 400, h: 300 });
+		const sheet = new AbortController();
+		const onopen = vi.fn();
+
+		const opening = openPhotoViewer('/api/barcode/photo/abc', 'Sonnencreme', {
+			onopen,
+			signal: sheet.signal
+		});
+		sheet.abort();
+
+		expect(await opening).toBe(false);
+		expect(onopen).not.toHaveBeenCalled();
+		expect(MockPhotoSwipe).not.toHaveBeenCalled();
+		expect(await openPhotoViewer('/api/barcode/photo/abc', 'Sonnencreme')).toBe(true);
+	});
+
 	it('never opens for a photo that will not decode', async () => {
 		stubImage('error');
 

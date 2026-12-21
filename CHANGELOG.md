@@ -12,6 +12,8 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 - **Choose a different size on each device.** In "Settings" → "Display size", choose 90%, 100%, 125% or 150%. The whole app changes immediately, even offline ([D-371]).
 - **On tablets, “New list”, “Join with invite” and “Import list” now fill the row beneath your lists.** The three buttons stack when larger text needs more room ([D-359]).
 - **A field you scrolled away comes back whole when you type.** In “Edit item” on a small Android phone, typing into a field scrolled out of view brought back only its text line, and the top of the field stayed behind the sheet's title ([D-348]).
+- **“Undo” works while a sheet or dialog is open.** A tap on it went through the message to whatever lay underneath, which could move another item to a different category ([D-372]).
+- **A double tap no longer closes what it just opened.** The second tap landed beside the new sheet or dialog and closed it. One reopened very quickly no longer closes by itself either, and a product photo that loads slowly no longer opens after you closed its details ([D-372]).
 
 ## v0.19.7: Go 1.27.5 for six standard-library advisories, and an expired demo clears its lists (2026-12)
 
@@ -1166,3 +1168,4 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-365]: docs/internals/decisions.md#D-365
 [D-366]: docs/internals/decisions.md#D-366
 [D-371]: docs/internals/decisions.md#D-371
+[D-372]: docs/internals/decisions.md#D-372

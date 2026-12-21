@@ -24,6 +24,9 @@ export interface PhotoViewerHooks {
 	/** `close` closes the viewer: the layer's back entry ([D-230]) calls it. */
 	onopen?: (close: () => void) => void;
 	onclose?: () => void;
+	/** Aborted once the layer underneath is gone: a viewer still loading then
+	 *  does not open. */
+	signal?: AbortSignal;
 }
 
 // One viewer at a time, from the tap until it closes: a double tap would
@@ -31,7 +34,7 @@ export interface PhotoViewerHooks {
 let viewerBusy = false;
 
 /** Opens `src` fullscreen; false when the photo will not decode or a viewer
- *  is already open. `label` names the dialog for assistive tech. */
+ *  is already open or `hooks.signal` aborted. `label` names the dialog for assistive tech. */
 export async function openPhotoViewer(
 	src: string,
 	label: string,
@@ -57,6 +60,10 @@ async function showViewer(src: string, label: string, hooks?: PhotoViewerHooks):
 		import('photoswipe'),
 		import('photoswipe/style.css')
 	]);
+	if (hooks?.signal?.aborted) {
+		viewerBusy = false;
+		return false;
+	}
 	const reduced = reducedMotion();
 	const pswp: PhotoSwipe = new PhotoSwipeCtor({
 		dataSource: [{ src, width: size.width, height: size.height, alt: label }],

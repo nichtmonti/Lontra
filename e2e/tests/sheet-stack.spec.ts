@@ -2,7 +2,14 @@
 // ([D-348]): the confirmation keeps Escape, taps and focus to itself, and
 // both animate.
 import { expect, test, type Locator, type Page } from './fixtures';
-import { createList, registerAccount, showInviteLink } from './helpers';
+import {
+	addItemByTyping,
+	createList,
+	itemRow,
+	openListView,
+	registerAccount,
+	showInviteLink
+} from './helpers';
 
 /** The share sheet, with a live link to reset. */
 async function openShareSheet(page: Page, who: string): Promise<Locator> {
@@ -103,4 +110,100 @@ test('a confirmation, a sheet and their scrims animate in and out', async ({ pag
 		.poll(started)
 		.toEqual(expect.arrayContaining(['sheet-content exit', 'dialog-overlay exit']));
 	await expect(sheet).toBeHidden();
+});
+
+// [D-372] Taps on or beside an open layer, by finger.
+test.describe('stray taps', () => {
+	test.use({ viewport: { width: 390, height: 760 }, hasTouch: true });
+
+	const name = (page: Page, item: string) => itemRow(page, item).locator('.row-name');
+	const itemSheet = (page: Page) => page.getByRole('dialog', { name: 'Artikel bearbeiten' });
+	const settled = (layer: Locator) =>
+		layer.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))));
+
+	/** The middle of `target`, for a tap that goes to whatever lies on top there. */
+	async function middle(target: Locator): Promise<[number, number]> {
+		const box = (await target.boundingBox())!;
+		return [box.x + box.width / 2, box.y + box.height / 2];
+	}
+
+	async function listWith(page: Page, who: string, items: string[]): Promise<void> {
+		await registerAccount(page, who);
+		await createList(page, 'Stapel');
+		await openListView(page);
+		for (const item of items) await addItemByTyping(page, item);
+	}
+
+	async function removeBySheet(page: Page, item: string): Promise<Locator> {
+		await name(page, item).tap();
+		await itemSheet(page)
+			.getByRole('button', { name: /entfernen/i })
+			.tap();
+		await expect(itemSheet(page)).toBeHidden();
+		const toast = page.locator('[data-sonner-toast]', { hasText: `„${item}“ entfernt` });
+		await expect(toast).toBeVisible();
+		return toast.getByRole('button', { name: 'Rückgängig', includeHidden: true });
+	}
+
+	test('the toast’s Undo works over an open sheet and beside a dialog, and closes neither', async ({
+		page
+	}) => {
+		await listWith(page, 'Undine', ['Apfel', 'Brot']);
+
+		let undo = await removeBySheet(page, 'Apfel');
+		await name(page, 'Brot').tap();
+		await expect(itemSheet(page)).toBeVisible();
+		await settled(itemSheet(page));
+		const aisle = page.getByTestId('detail-category');
+		const before = (await aisle.textContent())!;
+		await page.touchscreen.tap(...(await middle(undo)));
+		await expect(name(page, 'Apfel')).toBeVisible();
+		await expect(itemSheet(page)).toBeVisible();
+		await expect(aisle).toHaveText(before);
+		await page.keyboard.press('Escape');
+		await expect(itemSheet(page)).toBeHidden();
+
+		undo = await removeBySheet(page, 'Apfel');
+		await page.getByTestId('list-menu').tap();
+		await page.getByRole('button', { name: 'Umbenennen' }).tap();
+		const rename = page.getByRole('dialog', { name: 'Umbenennen' });
+		await expect(rename).toBeVisible();
+		// Past the opening's own guard, so this is the toast's.
+		// eslint-disable-next-line playwright/no-wait-for-timeout -- a time, not a state, ends it
+		await page.waitForTimeout(600);
+		await page.touchscreen.tap(...(await middle(undo)));
+		await expect(name(page, 'Apfel')).toBeVisible();
+		await expect(rename).toBeVisible();
+	});
+
+	test('a double tap leaves the sheet or dialog it opened open; a later tap outside closes it', async ({
+		page
+	}) => {
+		await listWith(page, 'Dora', ['Apfel']);
+
+		const doubleTap = async (target: Locator) => {
+			const at = await middle(target);
+			await page.touchscreen.tap(...at);
+			// eslint-disable-next-line playwright/no-wait-for-timeout -- the gap between a finger's two taps
+			await page.waitForTimeout(120);
+			await page.touchscreen.tap(...at);
+			// eslint-disable-next-line playwright/no-wait-for-timeout -- the absence below needs its window ([D-342])
+			await page.waitForTimeout(700);
+		};
+
+		await doubleTap(name(page, 'Apfel'));
+		await expect(itemSheet(page)).toHaveAttribute('data-state', 'open');
+		await page.touchscreen.tap(195, 20);
+		await expect(itemSheet(page)).toBeHidden();
+
+		await page.getByTestId('list-menu').tap();
+		const row = page.getByRole('button', { name: 'Umbenennen' });
+		await expect(row).toBeVisible();
+		await settled(page.locator('[data-slot="sheet-content"]'));
+		await doubleTap(row);
+		const rename = page.getByRole('dialog', { name: 'Umbenennen' });
+		await expect(rename).toHaveAttribute('data-state', 'open');
+		await page.touchscreen.tap(195, 20);
+		await expect(rename).toBeHidden();
+	});
 });

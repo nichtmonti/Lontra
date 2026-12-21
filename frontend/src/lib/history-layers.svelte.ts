@@ -132,6 +132,8 @@ export function backClosable(isOpen: () => boolean, close: () => void): void {
 	const present = (): boolean => page.state.overlays?.includes(key) ?? false;
 	let wanted = false;
 	let had = false;
+	// Its entry is going because the overlay closed, not by the system back.
+	let leaving = false;
 
 	function sync(): void | Promise<void> {
 		if (wanted && !present()) {
@@ -139,6 +141,7 @@ export function backClosable(isOpen: () => boolean, close: () => void): void {
 		} else if (!wanted && present()) {
 			// Not necessarily the top one: closing it closes what it opened.
 			const overlays = page.state.overlays ?? [];
+			leaving = true;
 			return go(overlays.indexOf(key) - overlays.length);
 		}
 	}
@@ -152,9 +155,16 @@ export function backClosable(isOpen: () => boolean, close: () => void): void {
 	$effect(() => {
 		const now = present();
 		untrack(() => {
-			if (had && !now && wanted) {
-				wanted = false;
-				close();
+			if (had && !now) {
+				if (wanted && leaving) {
+					// Reopened before the back over its last entry landed: it
+					// stays open and gets an entry of its own.
+					void serial(sync);
+				} else if (wanted) {
+					wanted = false;
+					close();
+				}
+				leaving = false;
 			}
 			had = now;
 		});

@@ -839,6 +839,13 @@ html[data-display-size='150'] {
 	gap: 12px;
 }
 
+/* An open sheet, dialog or menu turns taps off on the body, and the toast above
+   it inherited that: a tap on its Undo went through to the control underneath
+   ([D-372]). One attribute, so sonner's rule for a hidden toast still wins. */
+[data-sonner-toast] {
+	pointer-events: auto;
+}
+
 /* A failure's red icon sits close to its words ([D-332]); sonner's own
    icon margin makes up the rest. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true']:has(> [data-icon]) {
