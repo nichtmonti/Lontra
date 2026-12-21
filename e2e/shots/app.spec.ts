@@ -6,6 +6,7 @@ import {
 } from '../tests/helpers';
 import { expect, test } from '../tests/fixtures';
 import { aimCamera, installCamera, lowerCamera } from '../tests/camera';
+import { responsive, capture } from './responsive';
 import { compose, record } from './clip';
 import {
 	createAccount,
@@ -217,6 +218,18 @@ const LOCALES = pick<Locale>(process.env.SHOTS_LOCALES, ['en', 'de']).filter(
 
 /** Whether `<locale>/<theme>/<name>` is one of this run's images. */
 function wanted(locale: Locale, theme: Theme, name: string): boolean {
+	if (responsive)
+		return [
+			'2-home',
+			'3-suggest',
+			'6-list',
+			'7-detail',
+			'8-share',
+			'9-shop',
+			'13-settings',
+			'14-menu',
+			'15-categories'
+		].includes(name);
 	return !WANT || WANT.includes(`${locale}/${theme}/${name}`);
 }
 
@@ -313,6 +326,13 @@ for (const locale of LOCALES) {
 
 		// The household: three lists, the first one half shopped.
 		await signUp(page, locale, h.nickname);
+		if (responsive) {
+			test.setTimeout(1_200_000);
+			for (const theme of themesFor(locale)) {
+				await page.emulateMedia({ colorScheme: theme });
+				await capture(page, `${locale}/${theme}/0-empty`);
+			}
+		}
 		await createList(page, locale, h.main.name);
 		await waitForDictionary(page, locale);
 		await addItems(page, locale, h.main.items);
@@ -346,8 +366,9 @@ for (const locale of LOCALES) {
 		// those scans too, or they would show another list than a full run.
 		const later = themesFor(locale).slice(1);
 		const needScan =
-			wantedAny(locale, ['4-scan', '5-found', '6-list', '9-shop', '12-done']) ||
-			later.some((t) => wanted(locale, t, '2-home'));
+			!responsive &&
+			(wantedAny(locale, ['4-scan', '5-found', '6-list', '9-shop', '12-done']) ||
+				later.some((t) => wanted(locale, t, '2-home')));
 
 		/** The main list, in one of its two views: each step starts from here. */
 		async function onList(view: 'list' | 'shop'): Promise<void> {
@@ -381,7 +402,7 @@ for (const locale of LOCALES) {
 				await page.goto('/');
 				await expect(page.getByRole('link', { name: new RegExp(h.main.name) })).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(2, 'home'));
+				await capture(page, at(2, 'home'));
 			}
 
 			if (want(3, 'suggest')) {
@@ -390,7 +411,7 @@ for (const locale of LOCALES) {
 				await input.fill(h.typing);
 				await expect(page.locator('[data-ta-name]').first()).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(3, 'suggest'));
+				await capture(page, at(3, 'suggest'));
 				await input.fill('');
 				await input.blur();
 			}
@@ -407,7 +428,7 @@ for (const locale of LOCALES) {
 				const scanner = page.getByRole('dialog', { name: msg(locale, 'scan_title') });
 				await expect(scanner.locator('video')).toBeVisible();
 				await page.waitForTimeout(800);
-				if (want(4, 'scan')) await shoot(page, page, at(4, 'scan'));
+				if (want(4, 'scan')) await capture(page, at(4, 'scan'));
 				await aimCamera(page);
 				if (!scanned) {
 					// Only the found shot needs the photo on the card: the lookup waits
@@ -417,7 +438,7 @@ for (const locale of LOCALES) {
 							scanner.locator('img'),
 							'the product photo: is the Open Food Facts image host slow?'
 						).toBeVisible({ timeout: 30_000 });
-						await shoot(page, page, at(5, 'found'));
+						await capture(page, at(5, 'found'));
 					}
 					await expect(rows).toHaveCount(before + 1);
 					scanned = true;
@@ -430,14 +451,14 @@ for (const locale of LOCALES) {
 				await onList('list');
 				await expect(page.locator('[data-testid="row"]').first()).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(6, 'list'));
+				await capture(page, at(6, 'list'));
 			}
 
 			if (want(7, 'detail')) {
 				await onList('list');
 				const sheet = await openDetail(page, locale, h.main.open);
 				await settle(page);
-				await shoot(page, page, at(7, 'detail'));
+				await capture(page, at(7, 'detail'));
 				await sheet.getByRole('button', { name: msg(locale, 'common_done') }).click();
 				await expect(sheet).toBeHidden();
 			}
@@ -449,7 +470,7 @@ for (const locale of LOCALES) {
 				await expect(page.getByTestId('invite-link')).toBeVisible();
 				await page.getByRole('dialog').getByText(msg(locale, 'share_qr'), { exact: true }).click();
 				await settle(page);
-				await shoot(page, page, at(8, 'share'));
+				await capture(page, at(8, 'share'));
 				await page.keyboard.press('Escape');
 			}
 
@@ -457,7 +478,20 @@ for (const locale of LOCALES) {
 				await onList('shop');
 				await expect(page.locator('[data-testid="tile"]').first()).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(9, 'shop'));
+				await capture(page, at(9, 'shop'));
+				if (responsive) {
+					for (const density of ['compact', 'list', 'comfortable']) {
+						await page.getByTestId('item-sort').click();
+						await page
+							.getByRole('menuitemradio', { name: msg(locale, `density_${density}`), exact: true })
+							.click();
+						await expect(page.locator('html')).toHaveAttribute('data-density', density);
+						if (density !== 'comfortable') {
+							await settle(page);
+							await capture(page, at(9, density));
+						}
+					}
+				}
 			}
 
 			// Moving over from another app: the pasted list, then its review.
@@ -472,12 +506,12 @@ for (const locale of LOCALES) {
 				// Its start, the list's name and first section, is what says where it came from.
 				await paste.evaluate((el) => (el.scrollTop = 0));
 				await settle(page);
-				if (want(10, 'import')) await shoot(page, page, at(10, 'import'));
+				if (want(10, 'import')) await capture(page, at(10, 'import'));
 				if (want(11, 'review')) {
 					await page.getByRole('button', { name: msg(locale, 'import_next') }).click();
 					await expect(page.locator('[data-import-row]').first()).toBeVisible();
 					await settle(page);
-					await shoot(page, page, at(11, 'review'));
+					await capture(page, at(11, 'review'));
 				}
 			}
 
@@ -496,7 +530,7 @@ for (const locale of LOCALES) {
 					scrollTo(0, top ?? end - innerHeight);
 				});
 				await settle(page);
-				await shoot(page, page, at(12, 'done'));
+				await capture(page, at(12, 'done'));
 			}
 
 			if (want(13, 'settings')) {
@@ -505,7 +539,7 @@ for (const locale of LOCALES) {
 					page.getByRole('heading', { level: 1, name: msg(locale, 'settings_title') })
 				).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(13, 'settings'));
+				await capture(page, at(13, 'settings'));
 			}
 
 			if (want(14, 'menu')) {
@@ -513,7 +547,7 @@ for (const locale of LOCALES) {
 				await page.getByTestId('list-menu').click();
 				await expect(page.getByRole('dialog')).toBeVisible();
 				await settle(page);
-				await shoot(page, page, at(14, 'menu'));
+				await capture(page, at(14, 'menu'));
 				await page.keyboard.press('Escape');
 			}
 
@@ -523,7 +557,7 @@ for (const locale of LOCALES) {
 				await page.getByRole('button', { name: msg(locale, 'categories_edit') }).click();
 				await expect(page).toHaveURL(/\/categories/);
 				await settle(page);
-				await shoot(page, page, at(15, 'categories'));
+				await capture(page, at(15, 'categories'));
 			}
 
 			if (want(16, 'previous')) {
@@ -531,7 +565,7 @@ for (const locale of LOCALES) {
 				await page.getByRole('button', { name: msg(locale, 'history_previous_items') }).click();
 				await expect(page).toHaveURL(/\/previous/);
 				await settle(page);
-				await shoot(page, page, at(16, 'previous'));
+				await capture(page, at(16, 'previous'));
 			}
 		}
 
@@ -542,7 +576,10 @@ for (const locale of LOCALES) {
 
 for (const locale of LOCALES) {
 	test(`clip (${locale})`, async ({ browser }) => {
-		test.skip(!!WANT && !WANT.includes(`${locale}/clip`), `the ${locale} clip is not wanted`);
+		test.skip(
+			responsive || (!!WANT && !WANT.includes(`${locale}/clip`)),
+			`the ${locale} clip is not wanted`
+		);
 		const h = HOUSEHOLDS[locale];
 		const { labels, alice: alices, bob: bobs, captions } = h.clip;
 		const alice = await device(browser, locale, 'light');

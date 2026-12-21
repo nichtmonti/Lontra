@@ -394,7 +394,20 @@ test('the tile template follows the density tokens (name scale, note, gap)', asy
 	await page.getByTestId('row').first().getByRole('button', { name: 'Menge hinzufügen' }).click();
 	await page.keyboard.type('1 Packung');
 	await page.keyboard.press('Enter');
+
+	// Only wide planning rows raise the two smaller tiers ([D-275]).
+	const row = page.getByTestId('row').first();
+	await page.setViewportSize(DEVICE.galaxyS26.viewport);
+	await expect(row.locator('.qty-set')).toHaveCSS('font-size', '13.5px');
+	await expect(row.getByText('die grossen')).toHaveCSS('font-size', '12px');
+	await page.setViewportSize(DEVICE.ipadMiniPortrait.viewport);
+	await expect(row.locator('.qty-set')).toHaveCSS('font-size', '14px');
+	await expect(row.getByText('die grossen')).toHaveCSS('font-size', '13px');
+
 	await openShopView(page);
+	const shopTile = page.getByTestId('tile');
+	await expect(shopTile.locator('.qty')).toHaveCSS('font-size', '13.5px');
+	await expect(shopTile.locator('.tile-note')).toHaveCSS('font-size', '12px');
 
 	const read = () =>
 		page.evaluate(() => {
@@ -645,14 +658,36 @@ test('an iPad mini held landscape lays out as a tablet, a phone held landscape a
 	const short = await actions.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
 	expect(new Set(short).size, 'a short iPad keeps the row').toBe(1);
 
-	// An iPad mini held portrait with large text: the row wraps rather than
-	// running off the screen.
-	await page.setViewportSize(DEVICE.ipadMiniPortrait.viewport);
-	await page.evaluate(() => (document.documentElement.style.fontSize = '150%'));
-	const right = await page.locator('.app-shell').evaluate((el) => el.getBoundingClientRect().right);
-	const ends = await actions.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
-	expect(Math.max(...ends), 'every action on the screen').toBeLessThanOrEqual(right);
-	await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+	// At 125% a quarter turn gives the three actions room for equal
+	// columns again. The covering link sits inside the card border.
+	const initialSize = await page.locator('html').getAttribute('data-display-size');
+	for (const [device, size, rows] of [
+		[DEVICE.ipadMiniPortrait, '100', 1],
+		[DEVICE.ipadMiniPortrait, '125', 3],
+		[DEVICE.ipadMiniLandscape, '125', 1],
+		[DEVICE.ipadMiniPortrait, '150', 3]
+	] as const) {
+		await page.setViewportSize(device.viewport);
+		await page.evaluate((value) => (document.documentElement.dataset.displaySize = value), size);
+		const link = (await page.getByRole('link', { name: /Layoutprobe/ }).boundingBox())!;
+		const boxes = await actions.evaluateAll((els) =>
+			els.map((el) => {
+				const { top, left, right, width } = el.getBoundingClientRect();
+				return { top, left, right, width };
+			})
+		);
+		expect(new Set(boxes.map((box) => box.top)).size).toBe(rows);
+		expect(Math.abs(boxes[0].left - link.x)).toBeLessThan(2);
+		expect(Math.abs(boxes[2].right - link.x - link.width)).toBeLessThan(2);
+		for (const box of boxes) {
+			expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+			if (rows === 3) expect(box.width).toBeGreaterThanOrEqual(link.width);
+		}
+	}
+	await page.evaluate((value) => {
+		if (value === null) delete document.documentElement.dataset.displaySize;
+		else document.documentElement.dataset.displaySize = value;
+	}, initialSize);
 
 	// A phone held landscape: the actions stacked, the sheet on the foot.
 	await page.setViewportSize({ width: 932, height: 430 });

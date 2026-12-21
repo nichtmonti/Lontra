@@ -326,6 +326,9 @@ like, and many bugs here were visual. Take screenshots and read them.
   `ShopTile`, the rows or `app.css`, shoot `--label before` and `--label
   after` and compare. `--clip` keeps each frame's height, so cut-off content
   shows.
+- **`responsive --label before` and `responsive --label after`** capture
+  matching app screens across phone, tablet and desktop sizes. Open
+  `logs/shots/review.html` in the same worktree to compare the two runs.
 - **`app [--locales "en de"] [--themes "light dark"]`**: the real app as one
   household's story on a fresh server, plus `clip.webp` of two phones ticking
   off one list (~1½ min with the build). The barcode scan is real past the

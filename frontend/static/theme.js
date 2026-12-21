@@ -6,6 +6,11 @@
 // browser bar at the choice as `#lib/theme-color.ts` does once the app runs:
 // each theme-color meta keeps its shell colour in data-shell-color.
 try {
+	// Match the settings choices before paint. Only these values have CSS rules.
+	var size = localStorage.getItem('display-size');
+	if (size === '90' || size === '125' || size === '150') {
+		document.documentElement.dataset.displaySize = size;
+	}
 	var mode = localStorage.getItem('mode-watcher-mode');
 	var dark =
 		mode === 'dark' ||

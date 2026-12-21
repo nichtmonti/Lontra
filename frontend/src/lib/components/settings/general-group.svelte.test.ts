@@ -17,6 +17,24 @@ beforeEach(async () => {
 });
 
 describe('GeneralGroup', () => {
+	it('previews display size immediately and keeps it on this device', async () => {
+		render(GeneralGroup);
+		try {
+			const root = document.documentElement;
+			expect(screen.getByRole('radio', { name: '100%' }).getAttribute('aria-checked')).toBe('true');
+			for (const size of ['150', '125', '90', '100']) {
+				const chip = screen.getByRole('radio', { name: size + '%' });
+				await fireEvent.click(chip);
+				expect(chip.getAttribute('aria-checked')).toBe('true');
+				expect(root.dataset.displaySize).toBe(size);
+				expect(localStorage.getItem('display-size')).toBe(size);
+			}
+		} finally {
+			delete document.documentElement.dataset.displaySize;
+			localStorage.removeItem('display-size');
+		}
+	});
+
 	it('switches the locale via setLocalePref', async () => {
 		render(GeneralGroup);
 

@@ -346,6 +346,13 @@ test('dead-controls: settings', async () => {
 			await deRadio.click();
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		}
+		// The same page drives every surface. Restore its scale after trying
+		// each size so later controls still have their original layout.
+		const defaultSize = page.getByTestId('settings-display-size-100');
+		if ((await defaultSize.getAttribute('aria-checked', { timeout: 5_000 })) !== 'true') {
+			await defaultSize.click();
+			await expect(defaultSize).toBeChecked();
+		}
 		return page.locator('body');
 	});
 });

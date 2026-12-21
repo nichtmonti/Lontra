@@ -119,6 +119,15 @@
 	@apply text-micro font-bold tracking-wider text-muted-foreground uppercase;
 }
 
+/* In wide planning rows the quantity sits far from the name. Raise the
+   two smaller tiers together, only for this row ([D-275]). */
+.row-slot .list-row {
+	@variant tablet {
+		--size-qty: var(--text-sm);
+		--size-note: 0.8125rem;
+	}
+}
+
 /* [D-56]'s hit-expansion idiom, defined once: a control painted at 30px
  * (size-7.5) reaches a 44px EFFECTIVE target through an ::after carrying a
  * -7px inset on every side ([D-86]); a smaller one (the sync chip's 26px)
@@ -708,7 +717,27 @@ textarea,
 	touch-action: manipulation;
 }
 
-/* No unlayered font rule on input/textarea. Preflight already gives them
+/* Device display size [D-371]. Percentages follow the browser's default
+   text size. At 90% preserve the spacing unit behind touch targets and
+   the iOS field floor. */
+html[data-display-size='90'] {
+	font-size: 90%;
+	--spacing: calc(0.25rem / 0.9);
+}
+
+html[data-display-size='90'] :is(input, textarea, select) {
+	font-size: max(16px, 1rem);
+}
+
+html[data-display-size='125'] {
+	font-size: 125%;
+}
+
+html[data-display-size='150'] {
+	font-size: 150%;
+}
+
+/* No general unlayered font rule on input/textarea. Preflight already gives them
    `font: inherit` inside @layer base; a copy out here outranked every utility
    instead, so a field's `text-base` lost to its container's `text-sm` and
    rendered at 14px - below the 16px at which iOS Safari zooms on focus. The

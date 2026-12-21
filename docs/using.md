@@ -48,6 +48,9 @@ The app offers this itself; "Settings" → "Install Lontra" shows how again.
 If the option is missing because you opened the link inside WhatsApp or another
 app, open it in Safari or Chrome first.
 
+For larger or smaller text, choose "Settings" → "Display size". Each device
+keeps its own choice.
+
 ## Two views of one list
 
 <p align="center">

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Lontra · Responsive review</title>
+		<style>
+			body {
+				margin: 2rem auto;
+				max-width: 1500px;
+				padding: 0 2vw;
+				background: #edf3f0;
+				color: #15382c;
+				font: 1rem system-ui;
+			}
+			h1 {
+				font-size: 1.55rem;
+			}
+			form,
+			main {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1rem;
+			}
+			label {
+				font-weight: 600;
+			}
+			select {
+				display: block;
+				font: inherit;
+				border: 1px solid #aebfb7;
+				padding: 0.5rem;
+				border-radius: 0.6rem;
+				background: white;
+			}
+			article {
+				flex: 1 1 320px;
+				min-width: 0;
+				text-align: center;
+			}
+			img {
+				max-width: 100%;
+				max-height: 72vh;
+				box-shadow: 0 3px 20px #13392820;
+			}
+			#change {
+				background: white;
+				border-left: 0.3rem solid #00784b;
+				padding: 0.8rem 1rem;
+				font-weight: 600;
+				line-height: 1.5;
+			}
+			details {
+				line-height: 1.5;
+				max-width: 75ch;
+				margin-bottom: 1rem;
+			}
+			summary {
+				font-weight: 600;
+				cursor: pointer;
+			}
+			h2 {
+				font-size: 1.1rem;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Lontra · Responsive review</h1>
+		<details>
+			<summary>Three checks on your iPad mini and Pixel 9a</summary>
+			<ol>
+				<li>
+					In the installed app, try Settings → Display size → 125% on the iPad. Leave the Pixel at
+					100%. Reopen both offline and check each kept its choice.
+				</li>
+				<li>
+					Rotate the iPad on My lists. Compare the three buttons at 100% and 150%. They should align
+					with the cards in one row or stack together.
+				</li>
+				<li>
+					Read a quantity and a note at arm’s length, then edit an item with the keyboard open.
+					Check that the field stays visible and the change sticks when you close the sheet.
+				</li>
+			</ol>
+			<p>
+				These are Chromium touch screenshots at CSS viewport sizes. Real devices can differ in
+				physical text size, browser controls, keyboard, safe areas and operating system text
+				settings. The iPad Air size is approximate.
+			</p>
+		</details>
+		<form>
+			<label
+				>Screen<select id="screen">
+					<option value="2-home">My lists</option>
+					<option value="0-empty">Empty home</option>
+					<option value="6-list">Editing</option>
+					<option value="3-suggest">Suggestions</option>
+					<option value="7-detail">Edit item</option>
+					<option value="9-shop">Shopping</option>
+					<option value="9-compact">Shopping · Compact</option>
+					<option value="9-list">Shopping · List</option>
+					<option value="13-settings">Settings</option>
+					<option value="8-share">Sharing</option>
+					<option value="14-menu">List menu</option>
+					<option value="15-categories">Categories</option>
+				</select></label
+			>
+			<label
+				>Viewport<select id="size">
+					<option value="744x1133">iPad mini</option>
+					<option value="412x924">Pixel 9a</option>
+					<option value="320x568">Small phone</option>
+					<option value="390x844">iPhone 16e</option>
+					<option value="820x1180">iPad Air 11″</option>
+					<option value="1032x1376">iPad Pro 13″</option>
+					<option value="1440x900">Desktop</option>
+				</select></label
+			>
+			<label
+				>Orientation<select id="orientation">
+					<option>Portrait</option>
+					<option>Landscape</option>
+				</select></label
+			>
+			<label
+				>Language<select id="locale">
+					<option>en</option>
+					<option>de</option>
+				</select></label
+			>
+			<label
+				>Theme<select id="theme">
+					<option>light</option>
+					<option>dark</option>
+				</select></label
+			>
+			<label
+				>Display size<select id="scale">
+					<option>100%</option>
+					<option>90%</option>
+					<option>125%</option>
+					<option>150%</option>
+					<option>200%</option>
+				</select></label
+			>
+		</form>
+		<p id="change" aria-live="polite"></p>
+		<p id="info"></p>
+		<main>
+			<article>
+				<h2>Before</h2>
+				<a target="_blank"><img alt="Baseline unavailable for this selection" /></a>
+			</article>
+			<article>
+				<h2>After</h2>
+				<a target="_blank"><img alt="Comparison unavailable for this selection" /></a>
+			</article>
+		</main>
+		<script>
+			const control = (id) => document.getElementById(id);
+			function render() {
+				const size = control('size').value;
+				const orientation = control('orientation');
+				orientation.disabled = size === '1440x900';
+				if (orientation.disabled) orientation.value = 'Landscape';
+				const dimensions =
+					!orientation.disabled && orientation.value === 'Landscape'
+						? size.split('x').reverse().join('x')
+						: size;
+				const screen = control('screen').value;
+				const scale = control('scale');
+				scale.disabled =
+					!['744x1133', '412x924'].includes(dimensions) ||
+					!['2-home', '6-list', '9-shop', '13-settings'].includes(screen);
+				if (scale.disabled) scale.value = '100%';
+				const [width, height] = dimensions.split('x').map(Number);
+				const tablet = width >= 744 && height >= 500;
+				const changes = {
+					'2-home': tablet
+						? 'Compare the buttons below the cards. The three actions now fill the row in equal columns and stack together when space runs short.'
+						: 'The phone layout keeps the three actions stacked. Switch to iPad mini to compare the new equal columns.',
+					'13-settings':
+						'Display size now offers four choices on each device. The setting affects every screen and leaves shopping density unchanged.',
+					'6-list': tablet
+						? 'Look across each row. Tablet quantities and notes are larger, while the item name keeps its size.'
+						: 'Phone typography keeps its original proportions. Switch to iPad mini to compare the larger quantities and notes.',
+					'9-shop':
+						'Compare item names, quantities and tile wrapping. Changing display size keeps the chosen shopping density.',
+					'0-empty':
+						'The first-run actions stay stacked on every device. Check longer labels in German.'
+				};
+				control('change').textContent =
+					changes[screen] ??
+					'Visual regression check. Compare alignment, wrapping and access to controls at the default display size.';
+				const mode = scale.disabled
+					? 'For more sizes, select iPad mini or Pixel 9a in portrait and open My lists, Shopping, Editing or Settings.'
+					: scale.value === '200%'
+						? 'Both builds simulate 200% root text as a stress test. The app offers up to 150%.'
+						: scale.value === '100%'
+							? 'Both builds use the default size.'
+							: 'Before simulates larger or smaller root text. After uses the app’s display size styles.';
+				control('info').textContent =
+					`${width} × ${height} CSS pixels · Chromium touch simulation · Open either image at full size. ${mode}`;
+				for (const link of document.querySelectorAll('a')) {
+					const stage = link.previousElementSibling.textContent.toLowerCase();
+					const path = [
+						stage,
+						control('locale').value,
+						control('theme').value,
+						screen,
+						dimensions + '-' + parseInt(scale.value, 10) + '.png'
+					].join('/');
+					link.href = path;
+					link.firstElementChild.src = path;
+				}
+			}
+			document.querySelector('form').onchange = render;
+			render();
+		</script>
+	</body>
+</html>

@@ -784,7 +784,7 @@ Realtime SSE subscriptions obey the same list/view rules: a member who leaves st
 - **PocketBase JS SDK** with an IndexedDB-backed async auth store; the token is refreshed once on start (`refreshSessionToken`, not the SDK's `authRefresh()`, [D-156]).
 - **`@simplewebauthn/browser`** for the ceremonies.
 - **Service worker:** SvelteKit's, app-shell precache; installable PWA. Installing is offered only after sign-up ([D-231]): a banner for a signed-in user where Chromium offers installation, and the settings screen's first card in a browser tab.
-- **Settings** is one column of groups in the list's look ([D-269]): app (install, browser tab only), account (nickname, the OIDC link or login), passkeys (not with passkeys off, [D-76]), general (language, theme, hidden suggestions), sign out (this device, everywhere), and deleting the account, above the about footer. Leaving a list is on the list's ⋮ menus ([D-270]).
+- **Settings** is one column of groups in the list's look ([D-269]): app (install, browser tab only), account (nickname, the OIDC link or login), passkeys (not with passkeys off, [D-76]), general (language, theme, display size [D-371], hidden suggestions), sign out (this device, everywhere), and deleting the account, above the about footer. Leaving a list is on the list's ⋮ menus ([D-270]).
 - **Client errors reach the server log** ([D-197]): each distinct error is posted once per page session to `POST /api/client-errors` (unauthenticated, 16 KB cap, rate-limited, stores nothing, one log line); the error page offers „Neu laden“.
 - **Lists home ([§9.3])** is the app root; **two views ([§9.1])**, shop and list, both fully functional offline, the choice persisted in `meta.list_view`.
 
@@ -1116,3 +1116,4 @@ The standing rules it set are in [§14].
 [D-359]: decisions.md#D-359
 [D-360]: decisions.md#D-360
 [D-362]: decisions.md#D-362
+[D-371]: decisions.md#D-371
