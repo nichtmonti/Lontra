@@ -74,6 +74,11 @@ if [ -n "$OIDC" ]; then
 	[ "$OIDC" = only ] && export SHOPPINGLIST_PASSKEYS=off
 	# `go tool` forwards the TERM to Dex. The first run compiles it (minutes).
 	cmds+=("$run go -C tools/dex tool dex serve dev.yaml")
+	# The server reads the issuer's discovery document once, at start, and
+	# exits without it, so it waits for Dex. If Dex never answers, curl gives
+	# up after 15 minutes and air never starts.
+	cmds[0]="curl -sf -o /dev/null --retry 900 --retry-delay 1 --retry-max-time 900 \
+--retry-connrefused ${SHOPPINGLIST_OIDC_ISSUER}/.well-known/openid-configuration && ${cmds[0]}"
 	ports+=("$DEX_PORT")
 fi
 
