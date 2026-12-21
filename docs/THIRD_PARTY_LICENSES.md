@@ -91,7 +91,7 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | @inlang/paraglide-js | 3.5.1 | MIT | Copyright (c) 2026 General Translation, Inc. |
 | @lucide/svelte | 1.91.0 | ISC AND MIT | Copyright (c) 2026 Lucide Icons and Contributors<br>Copyright (c) 2013-present Cole Bemis |
 | @simplewebauthn/browser | 14.2.0 | MIT | Copyright (c) 2020 Matthew Miller |
-| @sveltejs/kit | 3.5.2 | MIT | Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors) |
+| @sveltejs/kit | 3.5.3 | MIT | Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors) |
 | @use-gesture/core | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
 | @use-gesture/vanilla | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
 | barcode-detector | 3.2.6 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
@@ -3491,7 +3491,7 @@ Applies to:
 
 - github.com/golang-jwt/jwt/v5 v5.3.1 (LICENSE): Copyright (c) 2012 Dave Grijalva; Copyright (c) 2021 golang-jwt maintainers
 - github.com/philhofer/fwd v1.2.0 (LICENSE.md): Copyright (c) 2014-2015, Philip Hofer
-- @sveltejs/kit 3.5.2 (LICENSE): Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
+- @sveltejs/kit 3.5.3 (LICENSE): Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
 - @use-gesture/core 10.3.1 (LICENSE): Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com>
 - @use-gesture/vanilla 10.3.1 (LICENSE): Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com>
 - devalue 6.0.4 (LICENSE): Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors)

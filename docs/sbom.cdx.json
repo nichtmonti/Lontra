@@ -581,10 +581,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/%40sveltejs/kit@3.5.2",
+			"bom-ref": "pkg:npm/%40sveltejs/kit@3.5.3",
 			"name": "@sveltejs/kit",
-			"version": "3.5.2",
-			"purl": "pkg:npm/%40sveltejs/kit@3.5.2",
+			"version": "3.5.3",
+			"purl": "pkg:npm/%40sveltejs/kit@3.5.3",
 			"licenses": [
 				{
 					"expression": "MIT"
