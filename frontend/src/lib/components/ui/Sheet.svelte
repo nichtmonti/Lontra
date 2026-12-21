@@ -90,9 +90,12 @@
 			     auto), which would cut off full-width children's focus rings. The
 			     padding slack, taken back as margin, keeps them clear of the clip
 			     edge without moving anything. -->
-			<!-- Its blocks 16px apart ([D-327]). -->
+			<!-- Its blocks 16px apart ([D-327]). Typing into a field scrolled out
+			     of view makes the browser scroll back only to the caret's line;
+			     the scroll padding brings the field's edge (11px above the line)
+			     and its focus ring (4px outside the edge) along. -->
 			<div
-				class="sheet-body -mx-1.5 -mt-1.5 flex flex-col gap-4 overflow-y-auto overscroll-y-contain p-1.5"
+				class="sheet-body -mx-1.5 -mt-1.5 flex scroll-py-5 flex-col gap-4 overflow-y-auto overscroll-y-contain p-1.5"
 			>
 				{@render children()}
 				{#if footer}

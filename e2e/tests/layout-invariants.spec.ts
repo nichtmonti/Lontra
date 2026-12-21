@@ -281,6 +281,43 @@ test('the item detail sheet fits a phone without scrolling', async ({ page }) =>
 	await expect(sheet).toHaveCount(0);
 });
 
+test('typing into a sheet field scrolled out of view brings back the whole field', async ({
+	page
+}) => {
+	// A 360px Android phone's screen above its keyboard, where the item sheet
+	// scrolls. The browser scrolls back only to the caret's line; the field's
+	// edge and focus ring must come too.
+	const phone = DEVICE.galaxyS26;
+	await page.setViewportSize({
+		width: phone.browser.width,
+		height: phone.browser.height - phone.keyboardHeight
+	});
+	await registerAccount(page, 'Layoutreveal');
+	await createList(page, 'Layoutprobe');
+	await openListView(page);
+	await addItemByTyping(page, 'LayoutMilch');
+	await page.locator('[data-testid="row"] .row-name').first().click();
+	const sheet = page.getByRole('dialog', { name: 'Artikel bearbeiten' });
+	const body = sheet.locator('.sheet-body');
+	const field = sheet.locator('#detail-name');
+	await field.focus();
+	await page.keyboard.press('End');
+	await body.evaluate((el) => {
+		el.scrollTop = el.scrollHeight;
+	});
+	const scrolledAway = await body.evaluate((el) => el.scrollTop);
+	expect(scrolledAway, 'the sheet scrolls on this phone').toBeGreaterThan(0);
+
+	await page.keyboard.type('x');
+	await expect(field).toHaveValue(/x$/);
+	const gap = await body.evaluate((el) => {
+		const port = el.getBoundingClientRect().top + el.clientTop;
+		const ring = 4; // outline 2px, offset 2px (app.css :focus-visible)
+		return document.activeElement!.getBoundingClientRect().top - ring - port;
+	});
+	expect(gap, 'the focused field and its ring show below the sheet head').toBeGreaterThanOrEqual(0);
+});
+
 // [D-83]/[D-86]: the aisle header is ONE shared component over both views and
 // must take its vertical padding from --aisle-py. A hardcoded padding that
 // happens to equal the comfortable value passes every single-density check;

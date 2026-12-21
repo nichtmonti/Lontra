@@ -6,6 +6,10 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
+## Unreleased
+
+- **A field you scrolled away comes back whole when you type.** In “Edit item” on a small Android phone, typing into a field scrolled out of view brought back only its text line, and the top of the field stayed behind the sheet's title ([D-348]).
+
 ## v0.19.7: Go 1.27.5 for six standard-library advisories, and an expired demo clears its lists (2026-12)
 
 **For operators.** Nothing to do before upgrading.
