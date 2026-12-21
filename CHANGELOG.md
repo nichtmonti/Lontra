@@ -6,7 +6,9 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
-## Unreleased
+## v0.20.0: a display size for each device, and taps that no longer slip through (2026-12)
+
+**For operators.** Nothing to do before upgrading.
 
 - **Larger quantities and notes on tablets.** In "Editing", both are easier to read across a wide row ([D-275]).
 - **Choose a different size on each device.** In "Settings" → "Display size", choose 90%, 100%, 125% or 150%. The whole app changes immediately, even offline ([D-371]).
