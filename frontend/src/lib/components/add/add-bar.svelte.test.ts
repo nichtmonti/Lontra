@@ -1264,6 +1264,26 @@ describe('AddBar — a suggestion the list already has', () => {
 		await waitFor(() => expect(note()).toBe('vegan → bio'));
 	});
 
+	it('sets a typed note on it, says so, and its toast opens that item', async () => {
+		const milch = makeItem({ list: LIST_ID, name: 'Milch', quantity: '2 l', note: 'vegan' });
+		await seedList({ listId: LIST_ID, items: [milch] });
+		const onopen = vi.fn();
+		render(AddBar, { props: { listId: LIST_ID, onopen } });
+		const input = await screen.findByRole('combobox', { name: t('add_label') });
+		vi.mocked(showToast).mockClear();
+		await openAndType(input, 'Milch, bio');
+		await enterSelectsTop(input);
+
+		await waitFor(() => expect(showToast).toHaveBeenCalled());
+		expect(await db.items.where('list').equals(LIST_ID).toArray()).toMatchObject([
+			{ id: milch.id, quantity: '2 l', note: 'bio' }
+		]);
+		const [message, , edit] = vi.mocked(showToast).mock.calls[0];
+		expect(message).toBe(t('add_dedup_note', { name: 'Milch' }));
+		edit?.();
+		expect(onopen).toHaveBeenCalledWith(milch.id);
+	});
+
 	it('names the singular on the list beside its typed plural, which Enter still adds', async () => {
 		await seedList({ listId: LIST_ID, items: [makeItem({ list: LIST_ID, name: 'Tomate' })] });
 		const { input } = await renderBar();

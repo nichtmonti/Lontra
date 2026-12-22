@@ -859,6 +859,11 @@ html[data-display-size='150'] {
 [data-sonner-toast] {
 	pointer-events: auto;
 }
+/* One hidden early fades for 200ms: a tap then is meant for what it covered
+   ([D-373]). */
+[data-sonner-toast][data-removed='true'] {
+	pointer-events: none;
+}
 
 /* A failure's red icon sits close to its words ([D-332]); sonner's own
    icon margin makes up the rest. */

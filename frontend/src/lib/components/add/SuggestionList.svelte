@@ -94,7 +94,7 @@
 				{/if}
 				{#if status}
 					<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-						<span class="ta-cat ta-on-list flex items-center gap-1 text-note font-demi">
+						<span class="ta-cat flex items-center gap-1 text-note font-demi">
 							{#if c.onList}<Check class="size-3.5 shrink-0" aria-hidden="true" />{/if}
 							<span class="min-w-0 wrap-break-word">{status}</span>
 						</span>

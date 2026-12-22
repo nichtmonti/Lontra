@@ -587,7 +587,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 **Typeahead ([§6.9]).** The add field lives in the **list view only**, with the scan button inside its end ([§9.2], [D-277]). Suggestions are read locally from Dexie: the global `item_dictionary` (current-locale `names_i18n` + synonyms, prefix match), **union** this list's own item names (active, recently checked and previous, [§6.10]) ranked by server-stamped `updated`, **minus** the account's suppression list ([§6.11]).
 - **A selected dictionary hit** creates the item with its localized name and `category_key` = the list's category whose `slug` matches the entry's `default_category`.
 - **The as-typed add is always a row** at the dropdown's foot, over its head-noun aisle guess ([D-332]), except when a suggestion is exactly the typed name ([D-305]). It leads instead when it is the plural of a known name ([D-373]).
-- **Enter accepts the top match**: the auto-highlighted first suggestion, or one that is exactly the typed name. It adds as typed only when the as-typed row is the only candidate or the suggestions are closed.
+- **Enter accepts the top match**: the auto-highlighted first suggestion, or one that is exactly the typed name. It adds as typed only when the as-typed row is the only candidate or the suggestions are closed, or when it leads as a plural ([D-373]).
 - **An amount typed before or after the name is the quantity** ([D-285], [D-200]), **and what follows a comma is the note** ([D-373]).
 - **A suggestion open on the list says so**, with its quantity and note and what a typed one makes of them ([D-373]).
 - **While the dropdown is open, a scrim puts the list behind it out of reach** ([D-131]); a tap on it only closes the typeahead and keeps the text.

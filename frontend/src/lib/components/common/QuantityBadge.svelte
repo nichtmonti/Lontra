@@ -50,7 +50,7 @@
 						? 'text-qty text-muted-foreground bg-tint-strong rounded-chip px-1.5 py-0.5'
 						: 'text-qty self-center text-muted-foreground',
 			// Red and green reach 4.5:1 on the plain ground, not on the grey.
-			was && 'bg-surface',
+			was && 'bg-surface ring-1 ring-border ring-inset',
 			className
 		)}
 		dir="auto"

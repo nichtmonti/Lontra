@@ -285,7 +285,6 @@ function noteAmount(note: string): { quantity: string; note: string } {
 }
 
 function partAmount(part: string): Amounted {
-	if (!part) return { name: '', quantity: '' };
 	// Alone: the amount after some name.
 	const alone = readTypedAmount(`x ${part}`, () => false);
 	if (alone.quantity && alone.name === 'x') return { name: '', quantity: alone.quantity };
