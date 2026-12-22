@@ -6,6 +6,7 @@ import (
 
 	"github.com/pocketbase/pocketbase/core"
 
+	"shoppinglist/internal/normalize"
 	"shoppinglist/internal/testutil/testapp"
 )
 
@@ -19,6 +20,26 @@ func TestItemIDParity(t *testing.T) {
 		}
 		if got, want := ItemID(en), r.ID; got != want {
 			t.Errorf("ItemID(%q) = %q, want %q", en, got, want)
+		}
+	}
+}
+
+// TestEveryNameIsOneItem holds [D-24]'s rule as far as a test can: picking a
+// name adds its entry's first name, so a name under two entries is ambiguous.
+func TestEveryNameIsOneItem(t *testing.T) {
+	owner := map[string]string{}
+	for _, r := range dictionary {
+		for _, locale := range []string{"de", "en"} {
+			if len(r.NamesI18n[locale]) == 0 {
+				t.Errorf("%s has no %s name", r.ID, locale)
+			}
+			for _, name := range r.NamesI18n[locale] {
+				key := locale + " " + normalize.Name(name)
+				if other, taken := owner[key]; taken {
+					t.Errorf("%q (%s) is a name of both %s and %s", name, locale, other, r.ID)
+				}
+				owner[key] = r.ID
+			}
 		}
 	}
 }

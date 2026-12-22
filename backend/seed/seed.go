@@ -28,7 +28,7 @@ import (
 
 // CurrentSeedVersion is bumped when the embedded seed content changes; the
 // seed is re-applied only when the stored version differs.
-const CurrentSeedVersion = "10"
+const CurrentSeedVersion = "11"
 
 //go:embed categories.json
 var categoriesFS []byte

@@ -303,7 +303,7 @@ Powers typeahead and auto-categorisation ([§9]). Like `category_templates`: glo
 | Field | Type | Notes |
 |---|---|---|
 | id | string | `item_<normalized en name>` ([§6.12]) |
-| names_i18n | json | `{ "en": ["cucumber"], "de": ["Gurke", …], … }`; `[0]` is the display form, the rest synonyms; locale-aware prefix matching ([§9], [§12.2]) |
+| names_i18n | json | `{ "en": ["cucumber"], "de": ["Gurke", …], … }`; `[0]` is the display form and what a pick adds, the rest other names of the same product or common misspellings, never a variety of it [D-24]; locale-aware prefix matching ([§9], [§12.2]) |
 | default_category | string (template slug), **nullable** | pre-fills a known item's aisle; the user can override |
 | popularity | number | typeahead ranking; a coarse hand-assigned tier |
 

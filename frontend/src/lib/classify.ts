@@ -57,7 +57,7 @@ const GERMAN: Grammar = {
 	tails: ['n', 'en', 'e', 's', 'es', 'er'],
 	plurals: ['n', 'en', 'e', 's'],
 	details: new Set(['mit', 'ohne', 'fuer', 'in', 'im', 'aus', 'von', 'vom', 'am']),
-	frozen: (word) => word === 'tk' || word === 'tiefgekuehlt' || word.startsWith('tiefkuehl')
+	frozen: (word) => word === 'tk' || /^tief(kuehl|gekuehlt|gefroren)/.test(word)
 };
 
 const ENGLISH: Grammar = {

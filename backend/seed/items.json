@@ -98,19 +98,43 @@
     "id": "item_lettuce",
     "names_i18n": {
       "en": [
-        "lettuce",
-        "salad",
-        "salad greens",
-        "mixed greens",
-        "spring mix"
+        "lettuce"
       ],
       "de": [
-        "Salat",
         "Kopfsalat"
       ]
     },
     "default_category": "produce",
     "popularity": 2
+  },
+  {
+    "id": "item_salad",
+    "names_i18n": {
+      "en": [
+        "salad",
+        "salad greens"
+      ],
+      "de": [
+        "Salat"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 2
+  },
+  {
+    "id": "item_mixed_greens",
+    "names_i18n": {
+      "en": [
+        "mixed greens",
+        "spring mix"
+      ],
+      "de": [
+        "Salatmischung",
+        "Pflücksalat"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
   },
   {
     "id": "item_spinach",
@@ -159,7 +183,8 @@
         "courgette"
       ],
       "de": [
-        "Zucchini"
+        "Zucchini",
+        "Zuccini"
       ]
     },
     "default_category": "produce",
@@ -186,9 +211,22 @@
         "mushrooms"
       ],
       "de": [
-        "Champignons",
-        "Champignon",
         "Pilze"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 2
+  },
+  {
+    "id": "item_button_mushrooms",
+    "names_i18n": {
+      "en": [
+        "button mushrooms",
+        "champignons"
+      ],
+      "de": [
+        "Champignons",
+        "Champignon"
       ]
     },
     "default_category": "produce",
@@ -201,6 +239,22 @@
         "celery"
       ],
       "de": [
+        "Staudensellerie",
+        "Stangensellerie"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_celeriac",
+    "names_i18n": {
+      "en": [
+        "celeriac",
+        "celery root"
+      ],
+      "de": [
+        "Knollensellerie",
         "Sellerie"
       ]
     },
@@ -229,7 +283,8 @@
         "beet"
       ],
       "de": [
-        "Rote Bete"
+        "Rote Bete",
+        "Rote Beete"
       ]
     },
     "default_category": "produce",
@@ -280,12 +335,23 @@
     "id": "item_white_cabbage",
     "names_i18n": {
       "en": [
-        "white cabbage",
-        "cabbage"
+        "white cabbage"
       ],
       "de": [
         "Weißkohl",
-        "Weißkraut",
+        "Weißkraut"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_cabbage",
+    "names_i18n": {
+      "en": [
+        "cabbage"
+      ],
+      "de": [
         "Kohl"
       ]
     },
@@ -465,6 +531,19 @@
     "popularity": 1
   },
   {
+    "id": "item_lingonberries",
+    "names_i18n": {
+      "en": [
+        "lingonberries"
+      ],
+      "de": [
+        "Preiselbeeren"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
     "id": "item_ginger",
     "names_i18n": {
       "en": [
@@ -527,7 +606,20 @@
       ],
       "de": [
         "Chili",
-        "Chilischoten",
+        "Chilischoten"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_long_chili_peppers",
+    "names_i18n": {
+      "en": [
+        "long chili peppers",
+        "peperoncini"
+      ],
+      "de": [
         "Peperoni"
       ]
     },
@@ -551,14 +643,52 @@
     "id": "item_pumpkin",
     "names_i18n": {
       "en": [
-        "pumpkin",
-        "squash",
+        "pumpkin"
+      ],
+      "de": [
+        "Kürbis"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_red_kuri_squash",
+    "names_i18n": {
+      "en": [
+        "red kuri squash",
+        "hokkaido squash"
+      ],
+      "de": [
+        "Hokkaido",
+        "Hokkaidokürbis"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_butternut_squash",
+    "names_i18n": {
+      "en": [
         "butternut squash"
       ],
       "de": [
-        "Kürbis",
-        "Hokkaido",
-        "Butternut"
+        "Butternut",
+        "Butternutkürbis"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_squash",
+    "names_i18n": {
+      "en": [
+        "squash"
+      ],
+      "de": [
+        "Speisekürbis"
       ]
     },
     "default_category": "produce",
@@ -581,11 +711,24 @@
     "id": "item_savoy_cabbage",
     "names_i18n": {
       "en": [
-        "savoy cabbage",
-        "cavolo nero"
+        "savoy cabbage"
       ],
       "de": [
         "Wirsing"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_cavolo_nero",
+    "names_i18n": {
+      "en": [
+        "cavolo nero",
+        "black kale"
+      ],
+      "de": [
+        "Schwarzkohl"
       ]
     },
     "default_category": "produce",
@@ -724,7 +867,19 @@
         "plums"
       ],
       "de": [
-        "Pflaumen",
+        "Pflaumen"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_prune_plums",
+    "names_i18n": {
+      "en": [
+        "prune plums"
+      ],
+      "de": [
         "Zwetschgen"
       ]
     },
@@ -814,12 +969,36 @@
     "id": "item_mint",
     "names_i18n": {
       "en": [
-        "mint",
+        "mint"
+      ],
+      "de": [
+        "Minze"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_peppermint",
+    "names_i18n": {
+      "en": [
+        "peppermint"
+      ],
+      "de": [
+        "Pfefferminze"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_spearmint",
+    "names_i18n": {
+      "en": [
         "spearmint"
       ],
       "de": [
-        "Minze",
-        "Pfefferminze"
+        "Krauseminze"
       ]
     },
     "default_category": "produce",
@@ -881,16 +1060,27 @@
     "id": "item_cherry_tomatoes",
     "names_i18n": {
       "en": [
-        "cherry tomatoes",
-        "cocktail tomatoes"
+        "cherry tomatoes"
       ],
       "de": [
-        "Kirschtomaten",
-        "Cocktailtomaten"
+        "Kirschtomaten"
       ]
     },
     "default_category": "produce",
     "popularity": 2
+  },
+  {
+    "id": "item_cocktail_tomatoes",
+    "names_i18n": {
+      "en": [
+        "cocktail tomatoes"
+      ],
+      "de": [
+        "Cocktailtomaten"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
   },
   {
     "id": "item_bread",
@@ -1006,6 +1196,20 @@
     "popularity": 1
   },
   {
+    "id": "item_flour_tortillas",
+    "names_i18n": {
+      "en": [
+        "flour tortillas"
+      ],
+      "de": [
+        "Weizentortillas",
+        "Weizentortilla"
+      ]
+    },
+    "default_category": "bakery",
+    "popularity": 1
+  },
+  {
     "id": "item_cake",
     "names_i18n": {
       "en": [
@@ -1059,6 +1263,20 @@
     "popularity": 2
   },
   {
+    "id": "item_corn_tortillas",
+    "names_i18n": {
+      "en": [
+        "corn tortillas"
+      ],
+      "de": [
+        "Maistortillas",
+        "Maistortilla"
+      ]
+    },
+    "default_category": "bakery",
+    "popularity": 1
+  },
+  {
     "id": "item_pita_bread",
     "names_i18n": {
       "en": [
@@ -1080,6 +1298,20 @@
       ],
       "de": [
         "Donut"
+      ]
+    },
+    "default_category": "bakery",
+    "popularity": 1
+  },
+  {
+    "id": "item_soft_pretzel_sticks",
+    "names_i18n": {
+      "en": [
+        "soft pretzel sticks"
+      ],
+      "de": [
+        "Laugenstangen",
+        "Laugenstange"
       ]
     },
     "default_category": "bakery",
@@ -1260,13 +1492,37 @@
       ],
       "de": [
         "Eier",
-        "Freilandeier",
-        "Bodenhaltungseier",
         "Ei"
       ]
     },
     "default_category": "dairy_eggs",
     "popularity": 3
+  },
+  {
+    "id": "item_free_range_eggs",
+    "names_i18n": {
+      "en": [
+        "free-range eggs"
+      ],
+      "de": [
+        "Freilandeier"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_barn_eggs",
+    "names_i18n": {
+      "en": [
+        "barn eggs"
+      ],
+      "de": [
+        "Bodenhaltungseier"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
   },
   {
     "id": "item_butter",
@@ -1289,7 +1545,8 @@
         "yoghurt"
       ],
       "de": [
-        "Joghurt"
+        "Joghurt",
+        "Jogurt"
       ]
     },
     "default_category": "dairy_eggs",
@@ -1326,13 +1583,24 @@
     "id": "item_cream",
     "names_i18n": {
       "en": [
-        "cream",
-        "heavy cream",
-        "whipping cream"
+        "cream"
       ],
       "de": [
         "Sahne",
-        "Rahm",
+        "Rahm"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 2
+  },
+  {
+    "id": "item_whipping_cream",
+    "names_i18n": {
+      "en": [
+        "whipping cream",
+        "heavy cream"
+      ],
+      "de": [
         "Schlagsahne"
       ]
     },
@@ -1343,7 +1611,22 @@
     "id": "item_sour_cream",
     "names_i18n": {
       "en": [
-        "sour cream"
+        "sour cream",
+        "soured cream"
+      ],
+      "de": [
+        "Saure Sahne",
+        "Sauerrahm"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_schmand",
+    "names_i18n": {
+      "en": [
+        "schmand"
       ],
       "de": [
         "Schmand"
@@ -1364,6 +1647,19 @@
     },
     "default_category": "dairy_eggs",
     "popularity": 2
+  },
+  {
+    "id": "item_sheep's_cheese",
+    "names_i18n": {
+      "en": [
+        "sheep's cheese"
+      ],
+      "de": [
+        "Schafskäse"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
   },
   {
     "id": "item_grated_cheese",
@@ -1438,6 +1734,19 @@
       ],
       "de": [
         "Kondensmilch"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_falafel",
+    "names_i18n": {
+      "en": [
+        "falafel"
+      ],
+      "de": [
+        "Falafel"
       ]
     },
     "default_category": "dairy_eggs",
@@ -1582,12 +1891,23 @@
     "id": "item_coffee_creamer",
     "names_i18n": {
       "en": [
-        "coffee creamer",
+        "coffee creamer"
+      ],
+      "de": [
+        "Kaffeeweißer"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 2
+  },
+  {
+    "id": "item_coffee_cream",
+    "names_i18n": {
+      "en": [
         "coffee cream"
       ],
       "de": [
-        "Kaffeesahne",
-        "Kaffeeweißer"
+        "Kaffeesahne"
       ]
     },
     "default_category": "dairy_eggs",
@@ -1611,11 +1931,22 @@
     "names_i18n": {
       "en": [
         "processed cheese",
-        "cheese slices",
         "American cheese"
       ],
       "de": [
-        "Schmelzkäse",
+        "Schmelzkäse"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_cheese_slices",
+    "names_i18n": {
+      "en": [
+        "cheese slices"
+      ],
+      "de": [
         "Käsescheiben"
       ]
     },
@@ -1626,8 +1957,7 @@
     "id": "item_chicken_breast",
     "names_i18n": {
       "en": [
-        "chicken breast",
-        "chicken"
+        "chicken breast"
       ],
       "de": [
         "Hähnchenbrust",
@@ -1649,12 +1979,26 @@
       "de": [
         "Hackfleisch",
         "Hack",
-        "Gehacktes",
-        "gemischtes Hack"
+        "Gehacktes"
       ]
     },
     "default_category": "meat_fish",
     "popularity": 3
+  },
+  {
+    "id": "item_mixed_ground_meat",
+    "names_i18n": {
+      "en": [
+        "mixed ground meat",
+        "mixed mince"
+      ],
+      "de": [
+        "gemischtes Hack",
+        "gemischtes Hackfleisch"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
   },
   {
     "id": "item_beef",
@@ -1715,8 +2059,7 @@
     "id": "item_salami",
     "names_i18n": {
       "en": [
-        "salami",
-        "pepperoni"
+        "salami"
       ],
       "de": [
         "Salami"
@@ -1724,6 +2067,20 @@
     },
     "default_category": "meat_fish",
     "popularity": 2
+  },
+  {
+    "id": "item_pepperoni",
+    "names_i18n": {
+      "en": [
+        "pepperoni"
+      ],
+      "de": [
+        "Pepperoni-Salami",
+        "Pepperonisalami"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
   },
   {
     "id": "item_ham",
@@ -1810,13 +2167,26 @@
     "names_i18n": {
       "en": [
         "chicken thighs",
-        "chicken legs",
-        "drumsticks"
+        "chicken legs"
       ],
       "de": [
         "Hähnchenschenkel",
         "Hähnchenkeulen",
         "Hähnchenkeule"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
+  },
+  {
+    "id": "item_drumsticks",
+    "names_i18n": {
+      "en": [
+        "drumsticks",
+        "chicken drumsticks"
+      ],
+      "de": [
+        "Hähnchenunterkeulen"
       ]
     },
     "default_category": "meat_fish",
@@ -1922,18 +2292,30 @@
     "names_i18n": {
       "en": [
         "wieners",
-        "frankfurters",
         "hot dogs"
       ],
       "de": [
         "Wiener Würstchen",
         "Wiener",
-        "Frankfurter",
         "Würstchen"
       ]
     },
     "default_category": "meat_fish",
     "popularity": 2
+  },
+  {
+    "id": "item_frankfurters",
+    "names_i18n": {
+      "en": [
+        "frankfurters"
+      ],
+      "de": [
+        "Frankfurter",
+        "Frankfurter Würstchen"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
   },
   {
     "id": "item_fleischwurst",
@@ -2008,7 +2390,8 @@
     "id": "item_whole_chicken",
     "names_i18n": {
       "en": [
-        "whole chicken"
+        "whole chicken",
+        "chicken"
       ],
       "de": [
         "Hähnchen",
@@ -2117,20 +2500,42 @@
     "names_i18n": {
       "en": [
         "canned tomatoes",
-        "tinned tomatoes",
-        "diced tomatoes",
-        "chopped tomatoes",
-        "crushed tomatoes"
+        "tinned tomatoes"
       ],
       "de": [
-        "Dosentomaten",
-        "gehackte Tomaten",
-        "stückige Tomaten",
-        "Pizzatomaten"
+        "Dosentomaten"
       ]
     },
     "default_category": "pantry",
     "popularity": 3
+  },
+  {
+    "id": "item_chopped_tomatoes",
+    "names_i18n": {
+      "en": [
+        "chopped tomatoes",
+        "diced tomatoes"
+      ],
+      "de": [
+        "gehackte Tomaten",
+        "stückige Tomaten"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 2
+  },
+  {
+    "id": "item_crushed_tomatoes",
+    "names_i18n": {
+      "en": [
+        "crushed tomatoes"
+      ],
+      "de": [
+        "Pizzatomaten"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
   },
   {
     "id": "item_kidney_beans",
@@ -2207,7 +2612,19 @@
       ],
       "de": [
         "Essiggurken",
-        "Gewürzgurken",
+        "Gewürzgurken"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_cornichons",
+    "names_i18n": {
+      "en": [
+        "cornichons"
+      ],
+      "de": [
         "Cornichons"
       ]
     },
@@ -2232,7 +2649,6 @@
     "names_i18n": {
       "en": [
         "jam",
-        "jelly",
         "preserves"
       ],
       "de": [
@@ -2242,6 +2658,20 @@
     },
     "default_category": "breakfast",
     "popularity": 2
+  },
+  {
+    "id": "item_jelly",
+    "names_i18n": {
+      "en": [
+        "jelly",
+        "fruit jelly"
+      ],
+      "de": [
+        "Gelee"
+      ]
+    },
+    "default_category": "breakfast",
+    "popularity": 1
   },
   {
     "id": "item_peanut_butter",
@@ -2316,16 +2746,27 @@
     "names_i18n": {
       "en": [
         "broth",
-        "stock",
         "bouillon"
       ],
       "de": [
-        "Brühe",
-        "Fond"
+        "Brühe"
       ]
     },
     "default_category": "pantry",
     "popularity": 2
+  },
+  {
+    "id": "item_stock",
+    "names_i18n": {
+      "en": [
+        "stock"
+      ],
+      "de": [
+        "Fond"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
   },
   {
     "id": "item_cooking_oil",
@@ -2333,18 +2774,41 @@
       "en": [
         "cooking oil",
         "oil",
-        "vegetable oil",
-        "canola oil",
-        "sunflower oil"
+        "vegetable oil"
       ],
       "de": [
-        "Speiseöl",
-        "Rapsöl",
-        "Sonnenblumenöl"
+        "Speiseöl"
       ]
     },
     "default_category": "pantry",
     "popularity": 3
+  },
+  {
+    "id": "item_canola_oil",
+    "names_i18n": {
+      "en": [
+        "canola oil",
+        "rapeseed oil"
+      ],
+      "de": [
+        "Rapsöl"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 2
+  },
+  {
+    "id": "item_sunflower_oil",
+    "names_i18n": {
+      "en": [
+        "sunflower oil"
+      ],
+      "de": [
+        "Sonnenblumenöl"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 2
   },
   {
     "id": "item_olive_oil",
@@ -2379,7 +2843,19 @@
         "soup"
       ],
       "de": [
-        "Suppe",
+        "Suppe"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_stew",
+    "names_i18n": {
+      "en": [
+        "stew"
+      ],
+      "de": [
         "Eintopf"
       ]
     },
@@ -2390,20 +2866,44 @@
     "id": "item_pasta_sauce",
     "names_i18n": {
       "en": [
-        "pasta sauce",
-        "tomato sauce",
-        "marinara",
-        "marinara sauce"
+        "pasta sauce"
       ],
       "de": [
-        "Fertigsauce",
-        "Tomatensauce",
-        "Tomatensoße",
-        "Nudelsoße"
+        "Nudelsoße",
+        "Nudelsauce"
       ]
     },
     "default_category": "pantry",
     "popularity": 2
+  },
+  {
+    "id": "item_tomato_sauce",
+    "names_i18n": {
+      "en": [
+        "tomato sauce",
+        "marinara sauce",
+        "marinara"
+      ],
+      "de": [
+        "Tomatensauce",
+        "Tomatensoße"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 2
+  },
+  {
+    "id": "item_ready_made_sauce",
+    "names_i18n": {
+      "en": [
+        "ready-made sauce"
+      ],
+      "de": [
+        "Fertigsauce"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
   },
   {
     "id": "item_coconut_milk",
@@ -2584,6 +3084,19 @@
     "popularity": 1
   },
   {
+    "id": "item_beans",
+    "names_i18n": {
+      "en": [
+        "beans"
+      ],
+      "de": [
+        "Bohnen"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
     "id": "item_instant_mashed_potatoes",
     "names_i18n": {
       "en": [
@@ -2604,7 +3117,19 @@
         "bread dumplings"
       ],
       "de": [
-        "Semmelknödel",
+        "Semmelknödel"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_knödel",
+    "names_i18n": {
+      "en": [
+        "knödel"
+      ],
+      "de": [
         "Knödel"
       ]
     },
@@ -2615,8 +3140,7 @@
     "id": "item_pasta",
     "names_i18n": {
       "en": [
-        "pasta",
-        "noodles"
+        "pasta"
       ],
       "de": [
         "Nudeln"
@@ -2624,6 +3148,20 @@
     },
     "default_category": "pasta_rice",
     "popularity": 3
+  },
+  {
+    "id": "item_noodles",
+    "names_i18n": {
+      "en": [
+        "noodles"
+      ],
+      "de": [
+        "Asianudeln",
+        "Asia-Nudeln"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
   },
   {
     "id": "item_spaghetti",
@@ -2645,12 +3183,24 @@
         "rice"
       ],
       "de": [
-        "Reis",
-        "Langkornreis"
+        "Reis"
       ]
     },
     "default_category": "pasta_rice",
     "popularity": 3
+  },
+  {
+    "id": "item_long_grain_rice",
+    "names_i18n": {
+      "en": [
+        "long-grain rice"
+      ],
+      "de": [
+        "Langkornreis"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
   },
   {
     "id": "item_basmati_rice",
@@ -2749,14 +3299,26 @@
     "id": "item_polenta",
     "names_i18n": {
       "en": [
-        "polenta",
-        "cornmeal"
+        "polenta"
       ],
       "de": [
         "Polenta"
       ]
     },
     "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
+    "id": "item_cornmeal",
+    "names_i18n": {
+      "en": [
+        "cornmeal"
+      ],
+      "de": [
+        "Maismehl"
+      ]
+    },
+    "default_category": "baking_spices",
     "popularity": 1
   },
   {
@@ -2776,8 +3338,7 @@
     "id": "item_instant_noodles",
     "names_i18n": {
       "en": [
-        "instant noodles",
-        "ramen"
+        "instant noodles"
       ],
       "de": [
         "Instantnudeln"
@@ -2857,12 +3418,36 @@
     "id": "item_tagliatelle",
     "names_i18n": {
       "en": [
-        "tagliatelle",
+        "tagliatelle"
+      ],
+      "de": [
+        "Tagliatelle"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
+    "id": "item_ribbon_noodles",
+    "names_i18n": {
+      "en": [
+        "ribbon noodles"
+      ],
+      "de": [
+        "Bandnudeln"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
+    "id": "item_fettuccine",
+    "names_i18n": {
+      "en": [
         "fettuccine"
       ],
       "de": [
-        "Tagliatelle",
-        "Bandnudeln"
+        "Fettuccine"
       ]
     },
     "default_category": "pasta_rice",
@@ -2929,11 +3514,22 @@
     "id": "item_elbow_macaroni",
     "names_i18n": {
       "en": [
-        "elbow macaroni",
+        "elbow macaroni"
+      ],
+      "de": [
+        "Hörnchen"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
+    "id": "item_macaroni",
+    "names_i18n": {
+      "en": [
         "macaroni"
       ],
       "de": [
-        "Hörnchen",
         "Makkaroni"
       ]
     },
@@ -3051,8 +3647,34 @@
         "paprika powder"
       ],
       "de": [
-        "Paprikapulver",
-        "Paprika edelsüß",
+        "Paprikapulver"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_sweet_paprika",
+    "names_i18n": {
+      "en": [
+        "sweet paprika"
+      ],
+      "de": [
+        "Paprikapulver edelsüß",
+        "Paprika edelsüß"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_hot_paprika",
+    "names_i18n": {
+      "en": [
+        "hot paprika"
+      ],
+      "de": [
+        "Paprikapulver rosenscharf",
         "Paprika rosenscharf"
       ]
     },
@@ -3082,6 +3704,19 @@
       "de": [
         "Muskatnuss",
         "Muskat"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_candied_lemon_peel",
+    "names_i18n": {
+      "en": [
+        "candied lemon peel"
+      ],
+      "de": [
+        "Zitronat"
       ]
     },
     "default_category": "baking_spices",
@@ -3182,6 +3817,19 @@
     "popularity": 1
   },
   {
+    "id": "item_dry_yeast",
+    "names_i18n": {
+      "en": [
+        "dry yeast"
+      ],
+      "de": [
+        "Trockenhefe"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
     "id": "item_cloves",
     "names_i18n": {
       "en": [
@@ -3266,11 +3914,22 @@
     "id": "item_cake_glaze",
     "names_i18n": {
       "en": [
-        "cake glaze",
+        "cake glaze"
+      ],
+      "de": [
+        "Tortenguss"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_icing",
+    "names_i18n": {
+      "en": [
         "icing"
       ],
       "de": [
-        "Tortenguss",
         "Glasur"
       ]
     },
@@ -3352,14 +4011,50 @@
         "chocolate hazelnut spread"
       ],
       "de": [
-        "Nuss-Nougat-Creme",
-        "Nutella",
-        "Schokocreme",
-        "Nusscreme"
+        "Nuss-Nougat-Creme"
       ]
     },
     "default_category": "breakfast",
     "popularity": 2
+  },
+  {
+    "id": "item_nutella",
+    "names_i18n": {
+      "en": [
+        "Nutella"
+      ],
+      "de": [
+        "Nutella"
+      ]
+    },
+    "default_category": "breakfast",
+    "popularity": 2
+  },
+  {
+    "id": "item_chocolate_spread",
+    "names_i18n": {
+      "en": [
+        "chocolate spread"
+      ],
+      "de": [
+        "Schokocreme"
+      ]
+    },
+    "default_category": "breakfast",
+    "popularity": 1
+  },
+  {
+    "id": "item_nut_spread",
+    "names_i18n": {
+      "en": [
+        "nut spread"
+      ],
+      "de": [
+        "Nusscreme"
+      ]
+    },
+    "default_category": "breakfast",
+    "popularity": 1
   },
   {
     "id": "item_pancake_mix",
@@ -3414,6 +4109,22 @@
     "popularity": 1
   },
   {
+    "id": "item_eszet",
+    "names_i18n": {
+      "en": [
+        "Eszet",
+        "chocolate slices"
+      ],
+      "de": [
+        "Eszet",
+        "Eszet-Schnitten",
+        "Eszet Schnitten"
+      ]
+    },
+    "default_category": "breakfast",
+    "popularity": 1
+  },
+  {
     "id": "item_potato_chips",
     "names_i18n": {
       "en": [
@@ -3461,12 +4172,24 @@
         "gummy bears"
       ],
       "de": [
-        "Gummibärchen",
-        "Haribo"
+        "Gummibärchen"
       ]
     },
     "default_category": "snacks_sweets",
     "popularity": 2
+  },
+  {
+    "id": "item_haribo",
+    "names_i18n": {
+      "en": [
+        "Haribo"
+      ],
+      "de": [
+        "Haribo"
+      ]
+    },
+    "default_category": "snacks_sweets",
+    "popularity": 1
   },
   {
     "id": "item_pretzel_sticks",
@@ -3605,13 +4328,38 @@
     "names_i18n": {
       "en": [
         "candy",
-        "sweets",
+        "sweets"
+      ],
+      "de": [
+        "Süßigkeiten",
+        "Süßes"
+      ]
+    },
+    "default_category": "snacks_sweets",
+    "popularity": 1
+  },
+  {
+    "id": "item_hard_candy",
+    "names_i18n": {
+      "en": [
+        "hard candy",
+        "boiled sweets"
+      ],
+      "de": [
+        "Bonbons"
+      ]
+    },
+    "default_category": "snacks_sweets",
+    "popularity": 1
+  },
+  {
+    "id": "item_mints",
+    "names_i18n": {
+      "en": [
         "mints"
       ],
       "de": [
-        "Bonbons",
-        "Süßigkeiten",
-        "Süßes"
+        "Pfefferminzbonbons"
       ]
     },
     "default_category": "snacks_sweets",
@@ -3721,7 +4469,19 @@
         "gingerbread"
       ],
       "de": [
-        "Lebkuchen",
+        "Lebkuchen"
+      ]
+    },
+    "default_category": "snacks_sweets",
+    "popularity": 1
+  },
+  {
+    "id": "item_elisen_gingerbread",
+    "names_i18n": {
+      "en": [
+        "Elisen gingerbread"
+      ],
+      "de": [
         "Elisenlebkuchen"
       ]
     },
@@ -3777,7 +4537,19 @@
         "wine gums"
       ],
       "de": [
-        "Weingummi",
+        "Weingummi"
+      ]
+    },
+    "default_category": "snacks_sweets",
+    "popularity": 1
+  },
+  {
+    "id": "item_fruit_gums",
+    "names_i18n": {
+      "en": [
+        "fruit gums"
+      ],
+      "de": [
         "Fruchtgummi"
       ]
     },
@@ -3800,20 +4572,44 @@
     "popularity": 3
   },
   {
+    "id": "item_mixed_berries",
+    "names_i18n": {
+      "en": [
+        "mixed berries"
+      ],
+      "de": [
+        "Beerenmischung"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
     "id": "item_frozen_pizza",
     "names_i18n": {
       "en": [
-        "frozen pizza",
-        "pizza"
+        "frozen pizza"
       ],
       "de": [
         "Tiefkühlpizza",
-        "Pizza",
         "TK-Pizza"
       ]
     },
     "default_category": "frozen",
     "popularity": 2
+  },
+  {
+    "id": "item_pizza",
+    "names_i18n": {
+      "en": [
+        "pizza"
+      ],
+      "de": [
+        "Pizza"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
   },
   {
     "id": "item_frozen_vegetables",
@@ -3822,7 +4618,8 @@
         "frozen vegetables"
       ],
       "de": [
-        "Tiefkühlgemüse"
+        "Tiefkühlgemüse",
+        "TK-Gemüse"
       ]
     },
     "default_category": "frozen",
@@ -3860,12 +4657,25 @@
     "id": "item_frozen_berries",
     "names_i18n": {
       "en": [
-        "frozen berries",
-        "frozen fruit"
+        "frozen berries"
       ],
       "de": [
         "Tiefkühlbeeren",
         "TK-Beeren"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
+    "id": "item_frozen_fruit",
+    "names_i18n": {
+      "en": [
+        "frozen fruit"
+      ],
+      "de": [
+        "Tiefkühlobst",
+        "TK-Obst"
       ]
     },
     "default_category": "frozen",
@@ -3968,12 +4778,24 @@
     "id": "item_potato_pancakes",
     "names_i18n": {
       "en": [
-        "potato pancakes",
-        "hash browns"
+        "potato pancakes"
       ],
       "de": [
         "Kartoffelpuffer",
         "Reibekuchen"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
+    "id": "item_hash_browns",
+    "names_i18n": {
+      "en": [
+        "hash browns"
+      ],
+      "de": [
+        "Hash Browns"
       ]
     },
     "default_category": "frozen",
@@ -3999,7 +4821,19 @@
         "frozen peas"
       ],
       "de": [
-        "TK-Erbsen",
+        "TK-Erbsen"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
+    "id": "item_peas",
+    "names_i18n": {
+      "en": [
+        "peas"
+      ],
+      "de": [
         "Erbsen"
       ]
     },
@@ -4013,8 +4847,7 @@
         "mixed vegetables"
       ],
       "de": [
-        "Gemüsemischung",
-        "TK-Gemüse"
+        "Gemüsemischung"
       ]
     },
     "default_category": "frozen",
@@ -4132,12 +4965,23 @@
     "id": "item_cola",
     "names_i18n": {
       "en": [
-        "cola",
-        "coke",
-        "coca-cola"
+        "cola"
       ],
       "de": [
-        "Cola",
+        "Cola"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 2
+  },
+  {
+    "id": "item_coca_cola",
+    "names_i18n": {
+      "en": [
+        "coca-cola",
+        "coke"
+      ],
+      "de": [
         "Coca-Cola"
       ]
     },
@@ -4159,6 +5003,19 @@
     },
     "default_category": "beverages",
     "popularity": 2
+  },
+  {
+    "id": "item_lime_juice",
+    "names_i18n": {
+      "en": [
+        "lime juice"
+      ],
+      "de": [
+        "Limettensaft"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 1
   },
   {
     "id": "item_iced_tea",
@@ -4200,6 +5057,19 @@
     "popularity": 1
   },
   {
+    "id": "item_lemon_juice",
+    "names_i18n": {
+      "en": [
+        "lemon juice"
+      ],
+      "de": [
+        "Zitronensaft"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 1
+  },
+  {
     "id": "item_instant_coffee",
     "names_i18n": {
       "en": [
@@ -4217,11 +5087,22 @@
     "names_i18n": {
       "en": [
         "hot chocolate mix",
-        "hot chocolate",
+        "hot chocolate"
+      ],
+      "de": [
+        "Trinkschokolade"
+      ]
+    },
+    "default_category": "coffee_tea",
+    "popularity": 1
+  },
+  {
+    "id": "item_cocoa",
+    "names_i18n": {
+      "en": [
         "cocoa"
       ],
       "de": [
-        "Trinkschokolade",
         "Kakao",
         "Trinkkakao",
         "Kakaogetränk"
@@ -4364,6 +5245,20 @@
     "popularity": 1
   },
   {
+    "id": "item_ground_coffee",
+    "names_i18n": {
+      "en": [
+        "ground coffee"
+      ],
+      "de": [
+        "Kaffeepulver",
+        "gemahlener Kaffee"
+      ]
+    },
+    "default_category": "coffee_tea",
+    "popularity": 2
+  },
+  {
     "id": "item_latte_macchiato",
     "names_i18n": {
       "en": [
@@ -4380,15 +5275,39 @@
     "id": "item_mate",
     "names_i18n": {
       "en": [
-        "mate",
-        "mate tea"
+        "mate"
       ],
       "de": [
-        "Mate",
+        "Mate"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 1
+  },
+  {
+    "id": "item_club_mate",
+    "names_i18n": {
+      "en": [
+        "club-mate"
+      ],
+      "de": [
         "Club-Mate"
       ]
     },
     "default_category": "beverages",
+    "popularity": 1
+  },
+  {
+    "id": "item_mate_tea",
+    "names_i18n": {
+      "en": [
+        "mate tea"
+      ],
+      "de": [
+        "Mate-Tee"
+      ]
+    },
+    "default_category": "coffee_tea",
     "popularity": 1
   },
   {
@@ -4438,7 +5357,19 @@
         "ginger ale"
       ],
       "de": [
-        "Ginger Ale",
+        "Ginger Ale"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 1
+  },
+  {
+    "id": "item_ginger_lemonade",
+    "names_i18n": {
+      "en": [
+        "ginger lemonade"
+      ],
+      "de": [
         "Ingwerlimonade"
       ]
     },
@@ -4465,12 +5396,25 @@
         "beer"
       ],
       "de": [
-        "Bier",
-        "Helles"
+        "Bier"
       ]
     },
     "default_category": "alcohol",
     "popularity": 3
+  },
+  {
+    "id": "item_pale_lager",
+    "names_i18n": {
+      "en": [
+        "pale lager",
+        "helles"
+      ],
+      "de": [
+        "Helles"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
   },
   {
     "id": "item_red_wine",
@@ -4502,11 +5446,37 @@
     "id": "item_sparkling_wine",
     "names_i18n": {
       "en": [
-        "sparkling wine",
-        "prosecco"
+        "sparkling wine"
       ],
       "de": [
         "Sekt"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_prosecco",
+    "names_i18n": {
+      "en": [
+        "prosecco"
+      ],
+      "de": [
+        "Prosecco"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_crémant",
+    "names_i18n": {
+      "en": [
+        "crémant"
+      ],
+      "de": [
+        "Crémant",
+        "Cremant"
       ]
     },
     "default_category": "alcohol",
@@ -4533,6 +5503,19 @@
       ],
       "de": [
         "Gin"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_pinot_blanc",
+    "names_i18n": {
+      "en": [
+        "pinot blanc"
+      ],
+      "de": [
+        "Weißburgunder"
       ]
     },
     "default_category": "alcohol",
@@ -4639,12 +5622,25 @@
     "id": "item_apple_wine",
     "names_i18n": {
       "en": [
-        "apple wine",
-        "cider"
+        "apple wine"
       ],
       "de": [
         "Apfelwein",
         "Äppelwoi"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_cider",
+    "names_i18n": {
+      "en": [
+        "cider"
+      ],
+      "de": [
+        "Cidre",
+        "Cider"
       ]
     },
     "default_category": "alcohol",
@@ -4716,16 +5712,41 @@
     "id": "item_laundry_detergent",
     "names_i18n": {
       "en": [
-        "laundry detergent",
-        "laundry pods"
+        "laundry detergent"
       ],
       "de": [
-        "Waschmittel",
-        "Waschpulver"
+        "Waschmittel"
       ]
     },
     "default_category": "household",
     "popularity": 3
+  },
+  {
+    "id": "item_washing_powder",
+    "names_i18n": {
+      "en": [
+        "washing powder"
+      ],
+      "de": [
+        "Waschpulver"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 2
+  },
+  {
+    "id": "item_laundry_pods",
+    "names_i18n": {
+      "en": [
+        "laundry pods"
+      ],
+      "de": [
+        "Waschmittel-Pods",
+        "Waschmittelpods"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
   },
   {
     "id": "item_trash_bags",
@@ -4812,12 +5833,41 @@
         "all-purpose cleaner"
       ],
       "de": [
-        "Allzweckreiniger",
-        "Putzmittel"
+        "Allzweckreiniger"
       ]
     },
     "default_category": "household",
     "popularity": 2
+  },
+  {
+    "id": "item_button_cells",
+    "names_i18n": {
+      "en": [
+        "button cells",
+        "coin batteries"
+      ],
+      "de": [
+        "Knopfzellen",
+        "Knopfzelle",
+        "Knopfbatterien",
+        "Knopfbatterie"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_cleaning_products",
+    "names_i18n": {
+      "en": [
+        "cleaning products"
+      ],
+      "de": [
+        "Putzmittel"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
   },
   {
     "id": "item_glass_cleaner",
@@ -4914,6 +5964,19 @@
     "popularity": 1
   },
   {
+    "id": "item_vinegar_essence",
+    "names_i18n": {
+      "en": [
+        "vinegar essence"
+      ],
+      "de": [
+        "Essigessenz"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
     "id": "item_vacuum_bags",
     "names_i18n": {
       "en": [
@@ -4961,7 +6024,19 @@
         "limescale remover"
       ],
       "de": [
-        "Kalkreiniger",
+        "Kalkreiniger"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_bathroom_cleaner",
+    "names_i18n": {
+      "en": [
+        "bathroom cleaner"
+      ],
+      "de": [
         "Badreiniger"
       ]
     },
@@ -5030,8 +6105,32 @@
       ],
       "de": [
         "Putzlappen",
-        "Spültücher",
-        "Putztücher",
+        "Putztücher"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_dishcloths",
+    "names_i18n": {
+      "en": [
+        "dishcloths"
+      ],
+      "de": [
+        "Spültücher"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_sponge_cloths",
+    "names_i18n": {
+      "en": [
+        "sponge cloths"
+      ],
+      "de": [
         "Schwammtücher"
       ]
     },
@@ -5056,14 +6155,40 @@
     "names_i18n": {
       "en": [
         "light bulbs",
-        "bulbs",
-        "LED bulbs"
+        "bulbs"
       ],
       "de": [
         "Glühbirnen",
         "Leuchtmittel",
-        "Glühbirne",
+        "Glühbirne"
+      ]
+    },
+    "default_category": "hardware",
+    "popularity": 1
+  },
+  {
+    "id": "item_led_bulbs",
+    "names_i18n": {
+      "en": [
+        "LED bulbs"
+      ],
+      "de": [
+        "LED-Lampen",
         "LED-Lampe"
+      ]
+    },
+    "default_category": "hardware",
+    "popularity": 1
+  },
+  {
+    "id": "item_poinsettia",
+    "names_i18n": {
+      "en": [
+        "poinsettia"
+      ],
+      "de": [
+        "Weihnachtsstern",
+        "Christstern"
       ]
     },
     "default_category": "hardware",
@@ -5076,12 +6201,37 @@
         "towels"
       ],
       "de": [
-        "Handtücher",
-        "Badetücher"
+        "Handtücher"
       ]
     },
     "default_category": "household",
     "popularity": 2
+  },
+  {
+    "id": "item_bottle_opener",
+    "names_i18n": {
+      "en": [
+        "bottle opener"
+      ],
+      "de": [
+        "Flaschenöffner"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_bath_towels",
+    "names_i18n": {
+      "en": [
+        "bath towels"
+      ],
+      "de": [
+        "Badetücher"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
   },
   {
     "id": "item_toothpaste",
@@ -5101,16 +6251,27 @@
     "id": "item_toothbrush",
     "names_i18n": {
       "en": [
-        "toothbrush",
-        "toothbrush heads"
+        "toothbrush"
       ],
       "de": [
-        "Zahnbürste",
-        "Aufsteckbürsten"
+        "Zahnbürste"
       ]
     },
     "default_category": "personal_care",
     "popularity": 2
+  },
+  {
+    "id": "item_toothbrush_heads",
+    "names_i18n": {
+      "en": [
+        "toothbrush heads"
+      ],
+      "de": [
+        "Aufsteckbürsten"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
   },
   {
     "id": "item_shower_gel",
@@ -5182,11 +6343,22 @@
     "id": "item_shaving_cream",
     "names_i18n": {
       "en": [
-        "shaving cream",
+        "shaving cream"
+      ],
+      "de": [
+        "Rasierschaum"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_shaving_gel",
+    "names_i18n": {
+      "en": [
         "shaving gel"
       ],
       "de": [
-        "Rasierschaum",
         "Rasiergel"
       ]
     },
@@ -5335,12 +6507,36 @@
     "id": "item_cotton_pads",
     "names_i18n": {
       "en": [
-        "cotton pads",
+        "cotton pads"
+      ],
+      "de": [
+        "Wattepads"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_cotton_wool",
+    "names_i18n": {
+      "en": [
+        "cotton wool"
+      ],
+      "de": [
+        "Watte"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_cotton_balls",
+    "names_i18n": {
+      "en": [
         "cotton balls"
       ],
       "de": [
-        "Wattepads",
-        "Watte"
+        "Wattebällchen"
       ]
     },
     "default_category": "personal_care",
@@ -5368,6 +6564,19 @@
       ],
       "de": [
         "Rasierklingen"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_mouth_rinse",
+    "names_i18n": {
+      "en": [
+        "mouth rinse"
+      ],
+      "de": [
+        "Mundspülung"
       ]
     },
     "default_category": "personal_care",
@@ -5436,7 +6645,19 @@
         "makeup remover"
       ],
       "de": [
-        "Make-up-Entferner",
+        "Make-up-Entferner"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_makeup_wipes",
+    "names_i18n": {
+      "en": [
+        "makeup wipes"
+      ],
+      "de": [
         "Abschminktücher"
       ]
     },
@@ -5450,7 +6671,19 @@
         "face cream"
       ],
       "de": [
-        "Gesichtscreme",
+        "Gesichtscreme"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_day_cream",
+    "names_i18n": {
+      "en": [
+        "day cream"
+      ],
+      "de": [
         "Tagescreme"
       ]
     },
@@ -5461,8 +6694,7 @@
     "id": "item_dog_food",
     "names_i18n": {
       "en": [
-        "dog food",
-        "puppy food"
+        "dog food"
       ],
       "de": [
         "Hundefutter"
@@ -5470,6 +6702,19 @@
     },
     "default_category": "pet",
     "popularity": 2
+  },
+  {
+    "id": "item_puppy_food",
+    "names_i18n": {
+      "en": [
+        "puppy food"
+      ],
+      "de": [
+        "Welpenfutter"
+      ]
+    },
+    "default_category": "pet",
+    "popularity": 1
   },
   {
     "id": "item_cat_food",
@@ -5590,12 +6835,24 @@
         "nappies"
       ],
       "de": [
-        "Windeln",
-        "Pampers"
+        "Windeln"
       ]
     },
     "default_category": "baby",
     "popularity": 3
+  },
+  {
+    "id": "item_pampers",
+    "names_i18n": {
+      "en": [
+        "Pampers"
+      ],
+      "de": [
+        "Pampers"
+      ]
+    },
+    "default_category": "baby",
+    "popularity": 2
   },
   {
     "id": "item_baby_food",
@@ -5635,14 +6892,52 @@
         "formula"
       ],
       "de": [
-        "Milchpulver",
-        "Pre-Milch",
-        "Folgemilch",
-        "Säuglingsnahrung"
+        "Säuglingsnahrung",
+        "Säuglingsmilch"
       ]
     },
     "default_category": "baby",
     "popularity": 2
+  },
+  {
+    "id": "item_first_infant_milk",
+    "names_i18n": {
+      "en": [
+        "first infant milk",
+        "pre formula"
+      ],
+      "de": [
+        "Pre-Milch"
+      ]
+    },
+    "default_category": "baby",
+    "popularity": 1
+  },
+  {
+    "id": "item_follow_on_milk",
+    "names_i18n": {
+      "en": [
+        "follow-on milk"
+      ],
+      "de": [
+        "Folgemilch"
+      ]
+    },
+    "default_category": "baby",
+    "popularity": 1
+  },
+  {
+    "id": "item_powdered_milk",
+    "names_i18n": {
+      "en": [
+        "powdered milk"
+      ],
+      "de": [
+        "Milchpulver"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
   },
   {
     "id": "item_baby_puree",
@@ -5716,7 +7011,19 @@
         "baby lotion"
       ],
       "de": [
-        "Babylotion",
+        "Babylotion"
+      ]
+    },
+    "default_category": "baby",
+    "popularity": 1
+  },
+  {
+    "id": "item_baby_cream",
+    "names_i18n": {
+      "en": [
+        "baby cream"
+      ],
+      "de": [
         "Babycreme"
       ]
     },
@@ -5759,7 +7066,9 @@
         "poop bags"
       ],
       "de": [
-        "Kotbeutel"
+        "Kotbeutel",
+        "Hundekotbeutel",
+        "Hundetüten"
       ]
     },
     "default_category": "pet",
@@ -5927,12 +7236,23 @@
     "id": "item_daikon",
     "names_i18n": {
       "en": [
-        "daikon",
+        "daikon"
+      ],
+      "de": [
+        "Daikon"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_white_radish",
+    "names_i18n": {
+      "en": [
         "white radish"
       ],
       "de": [
-        "Rettich",
-        "Daikon"
+        "Rettich"
       ]
     },
     "default_category": "produce",
@@ -6025,18 +7345,55 @@
     "id": "item_melon",
     "names_i18n": {
       "en": [
-        "melon",
-        "honeydew",
-        "cantaloupe"
+        "melon"
       ],
       "de": [
-        "Melone",
-        "Honigmelone",
-        "Zuckermelone"
+        "Melone"
       ]
     },
     "default_category": "produce",
     "popularity": 2
+  },
+  {
+    "id": "item_honeydew",
+    "names_i18n": {
+      "en": [
+        "honeydew",
+        "honeydew melon"
+      ],
+      "de": [
+        "Honigmelone"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_cantaloupe",
+    "names_i18n": {
+      "en": [
+        "cantaloupe"
+      ],
+      "de": [
+        "Cantaloupe-Melone",
+        "Cantaloupe"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_muskmelon",
+    "names_i18n": {
+      "en": [
+        "muskmelon"
+      ],
+      "de": [
+        "Zuckermelone"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
   },
   {
     "id": "item_pomegranate",
@@ -6083,11 +7440,22 @@
     "names_i18n": {
       "en": [
         "mandarins",
-        "clementines",
         "tangerines"
       ],
       "de": [
-        "Mandarinen",
+        "Mandarinen"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 2
+  },
+  {
+    "id": "item_clementines",
+    "names_i18n": {
+      "en": [
+        "clementines"
+      ],
+      "de": [
         "Clementinen"
       ]
     },
@@ -6292,7 +7660,19 @@
         "halloumi"
       ],
       "de": [
-        "Halloumi",
+        "Halloumi"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_grilling_cheese",
+    "names_i18n": {
+      "en": [
+        "grilling cheese"
+      ],
+      "de": [
         "Grillkäse"
       ]
     },
@@ -6366,6 +7746,19 @@
     "popularity": 2
   },
   {
+    "id": "item_shepherd's_cheese",
+    "names_i18n": {
+      "en": [
+        "shepherd's cheese"
+      ],
+      "de": [
+        "Hirtenkäse"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
     "id": "item_gouda",
     "names_i18n": {
       "en": [
@@ -6419,15 +7812,39 @@
     "popularity": 1
   },
   {
+    "id": "item_tarte_flambée_dough",
+    "names_i18n": {
+      "en": [
+        "tarte flambée dough"
+      ],
+      "de": [
+        "Flammkuchenteig"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
     "id": "item_ghee",
     "names_i18n": {
       "en": [
-        "ghee",
+        "ghee"
+      ],
+      "de": [
+        "Ghee"
+      ]
+    },
+    "default_category": "dairy_eggs",
+    "popularity": 1
+  },
+  {
+    "id": "item_clarified_butter",
+    "names_i18n": {
+      "en": [
         "clarified butter"
       ],
       "de": [
-        "Butterschmalz",
-        "Ghee"
+        "Butterschmalz"
       ]
     },
     "default_category": "dairy_eggs",
@@ -6549,11 +7966,22 @@
     "id": "item_squid",
     "names_i18n": {
       "en": [
-        "squid",
+        "squid"
+      ],
+      "de": [
+        "Tintenfisch"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
+  },
+  {
+    "id": "item_calamari",
+    "names_i18n": {
+      "en": [
         "calamari"
       ],
       "de": [
-        "Tintenfisch",
         "Calamari"
       ]
     },
@@ -6689,11 +8117,23 @@
     "id": "item_chili_oil",
     "names_i18n": {
       "en": [
-        "chili oil",
-        "chili crisp"
+        "chili oil"
       ],
       "de": [
         "Chiliöl"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_chili_crisp",
+    "names_i18n": {
+      "en": [
+        "chili crisp"
+      ],
+      "de": [
+        "Chili Crisp"
       ]
     },
     "default_category": "pantry",
@@ -6786,14 +8226,49 @@
     "id": "item_curry_paste",
     "names_i18n": {
       "en": [
-        "curry paste",
-        "red curry paste",
+        "curry paste"
+      ],
+      "de": [
+        "Currypaste"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_red_curry_paste",
+    "names_i18n": {
+      "en": [
+        "red curry paste"
+      ],
+      "de": [
+        "rote Currypaste"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_green_curry_paste",
+    "names_i18n": {
+      "en": [
         "green curry paste"
       ],
       "de": [
-        "Currypaste",
-        "rote Currypaste",
         "grüne Currypaste"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_yellow_curry_paste",
+    "names_i18n": {
+      "en": [
+        "yellow curry paste"
+      ],
+      "de": [
+        "gelbe Currypaste"
       ]
     },
     "default_category": "pantry",
@@ -6847,11 +8322,22 @@
     "id": "item_wakame",
     "names_i18n": {
       "en": [
-        "wakame",
+        "wakame"
+      ],
+      "de": [
+        "Wakame"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_dried_seaweed",
+    "names_i18n": {
+      "en": [
         "dried seaweed"
       ],
       "de": [
-        "Wakame",
         "getrocknete Algen"
       ]
     },
@@ -6990,20 +8476,32 @@
       ],
       "de": [
         "Barbecuesauce",
-        "BBQ-Sauce",
-        "Grillsauce"
+        "BBQ-Sauce"
       ]
     },
     "default_category": "pantry",
     "popularity": 2
   },
   {
+    "id": "item_grill_sauce",
+    "names_i18n": {
+      "en": [
+        "grill sauce"
+      ],
+      "de": [
+        "Grillsauce",
+        "Grillsoße"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
     "id": "item_salad_dressing",
     "names_i18n": {
       "en": [
         "salad dressing",
-        "dressing",
-        "ranch"
+        "dressing"
       ],
       "de": [
         "Salatdressing",
@@ -7012,6 +8510,21 @@
     },
     "default_category": "pantry",
     "popularity": 2
+  },
+  {
+    "id": "item_ranch",
+    "names_i18n": {
+      "en": [
+        "ranch",
+        "ranch dressing"
+      ],
+      "de": [
+        "Ranch-Dressing",
+        "Ranch"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
   },
   {
     "id": "item_pesto",
@@ -7098,11 +8611,23 @@
     "id": "item_rice_noodles",
     "names_i18n": {
       "en": [
-        "rice noodles",
-        "rice vermicelli"
+        "rice noodles"
       ],
       "de": [
         "Reisnudeln"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
+    "id": "item_rice_vermicelli",
+    "names_i18n": {
+      "en": [
+        "rice vermicelli"
+      ],
+      "de": [
+        "Reisfadennudeln"
       ]
     },
     "default_category": "pasta_rice",
@@ -7168,13 +8693,29 @@
     "popularity": 1
   },
   {
+    "id": "item_soy_mince",
+    "names_i18n": {
+      "en": [
+        "soy mince",
+        "textured vegetable protein"
+      ],
+      "de": [
+        "Sojagranulat"
+      ]
+    },
+    "default_category": "pasta_rice",
+    "popularity": 1
+  },
+  {
     "id": "item_ramen_noodles",
     "names_i18n": {
       "en": [
-        "ramen noodles"
+        "ramen noodles",
+        "ramen"
       ],
       "de": [
-        "Ramen-Nudeln"
+        "Ramen-Nudeln",
+        "Ramen"
       ]
     },
     "default_category": "pasta_rice",
@@ -7319,6 +8860,19 @@
     "popularity": 1
   },
   {
+    "id": "item_candied_orange_peel",
+    "names_i18n": {
+      "en": [
+        "candied orange peel"
+      ],
+      "de": [
+        "Orangeat"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
     "id": "item_cardamom",
     "names_i18n": {
       "en": [
@@ -7349,11 +8903,22 @@
     "id": "item_ground_coriander",
     "names_i18n": {
       "en": [
-        "ground coriander",
+        "ground coriander"
+      ],
+      "de": [
+        "Koriander gemahlen"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_coriander_seeds",
+    "names_i18n": {
+      "en": [
         "coriander seeds"
       ],
       "de": [
-        "Koriander gemahlen",
         "Koriandersamen"
       ]
     },
@@ -7380,7 +8945,19 @@
         "brown sugar"
       ],
       "de": [
-        "brauner Zucker",
+        "brauner Zucker"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_cane_sugar",
+    "names_i18n": {
+      "en": [
+        "cane sugar"
+      ],
+      "de": [
         "Rohrzucker"
       ]
     },
@@ -7409,6 +8986,19 @@
       ],
       "de": [
         "Gelatine"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_coconut_sugar",
+    "names_i18n": {
+      "en": [
+        "coconut sugar"
+      ],
+      "de": [
+        "Kokosblütenzucker"
       ]
     },
     "default_category": "baking_spices",
@@ -7552,12 +9142,35 @@
     "names_i18n": {
       "en": [
         "gyoza",
-        "dumplings",
         "potstickers"
       ],
       "de": [
-        "Gyoza",
-        "Dumplings",
+        "Gyoza"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
+    "id": "item_dumplings",
+    "names_i18n": {
+      "en": [
+        "dumplings"
+      ],
+      "de": [
+        "Dumplings"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
+    "id": "item_filled_dumplings",
+    "names_i18n": {
+      "en": [
+        "filled dumplings"
+      ],
+      "de": [
         "Teigtaschen"
       ]
     },
@@ -7689,12 +9302,23 @@
     "id": "item_coffee_pods",
     "names_i18n": {
       "en": [
-        "coffee pods",
+        "coffee pods"
+      ],
+      "de": [
+        "Kaffeepads"
+      ]
+    },
+    "default_category": "coffee_tea",
+    "popularity": 2
+  },
+  {
+    "id": "item_coffee_capsules",
+    "names_i18n": {
+      "en": [
         "coffee capsules"
       ],
       "de": [
-        "Kaffeekapseln",
-        "Kaffeepads"
+        "Kaffeekapseln"
       ]
     },
     "default_category": "coffee_tea",
@@ -7800,18 +9424,54 @@
     "id": "item_freezer_bags",
     "names_i18n": {
       "en": [
-        "freezer bags",
-        "zip bags",
-        "sandwich bags"
+        "freezer bags"
       ],
       "de": [
         "Gefrierbeutel",
-        "Tiefkühlbeutel",
-        "Zipperbeutel"
+        "Tiefkühlbeutel"
       ]
     },
     "default_category": "household",
     "popularity": 2
+  },
+  {
+    "id": "item_zip_bags",
+    "names_i18n": {
+      "en": [
+        "zip bags"
+      ],
+      "de": [
+        "Zipperbeutel"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_citric_acid",
+    "names_i18n": {
+      "en": [
+        "citric acid"
+      ],
+      "de": [
+        "Zitronensäure"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_sandwich_bags",
+    "names_i18n": {
+      "en": [
+        "sandwich bags"
+      ],
+      "de": [
+        "Butterbrotbeutel"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
   },
   {
     "id": "item_napkins",
@@ -7834,8 +9494,33 @@
         "bleach"
       ],
       "de": [
-        "Bleichmittel",
+        "Bleichmittel"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_chlorine_cleaner",
+    "names_i18n": {
+      "en": [
+        "chlorine cleaner"
+      ],
+      "de": [
         "Chlorreiniger"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_floor_cloths",
+    "names_i18n": {
+      "en": [
+        "floor cloths"
+      ],
+      "de": [
+        "Wischlappen"
       ]
     },
     "default_category": "household",
@@ -7873,16 +9558,49 @@
     "names_i18n": {
       "en": [
         "pain relievers",
-        "ibuprofen",
+        "painkillers"
+      ],
+      "de": [
+        "Schmerztabletten"
+      ]
+    },
+    "default_category": "pharmacy",
+    "popularity": 1
+  },
+  {
+    "id": "item_ibuprofen",
+    "names_i18n": {
+      "en": [
+        "ibuprofen"
+      ],
+      "de": [
+        "Ibuprofen"
+      ]
+    },
+    "default_category": "pharmacy",
+    "popularity": 1
+  },
+  {
+    "id": "item_paracetamol",
+    "names_i18n": {
+      "en": [
         "paracetamol",
-        "acetaminophen",
-        "painkillers",
+        "acetaminophen"
+      ],
+      "de": [
+        "Paracetamol"
+      ]
+    },
+    "default_category": "pharmacy",
+    "popularity": 1
+  },
+  {
+    "id": "item_aspirin",
+    "names_i18n": {
+      "en": [
         "aspirin"
       ],
       "de": [
-        "Schmerztabletten",
-        "Ibuprofen",
-        "Paracetamol",
         "Aspirin"
       ]
     },
@@ -8585,7 +10303,19 @@
         "cough syrup"
       ],
       "de": [
-        "Hustensaft",
+        "Hustensaft"
+      ]
+    },
+    "default_category": "pharmacy",
+    "popularity": 1
+  },
+  {
+    "id": "item_cough_suppressant",
+    "names_i18n": {
+      "en": [
+        "cough suppressant"
+      ],
+      "de": [
         "Hustenstiller"
       ]
     },
@@ -8680,12 +10410,25 @@
     "id": "item_bandage",
     "names_i18n": {
       "en": [
-        "bandage",
-        "gauze"
+        "bandage"
       ],
       "de": [
-        "Verband",
-        "Mullbinde"
+        "Verband"
+      ]
+    },
+    "default_category": "pharmacy",
+    "popularity": 1
+  },
+  {
+    "id": "item_gauze",
+    "names_i18n": {
+      "en": [
+        "gauze",
+        "gauze bandage"
+      ],
+      "de": [
+        "Mullbinde",
+        "Mullbinden"
       ]
     },
     "default_category": "pharmacy",
@@ -8867,16 +10610,27 @@
     "id": "item_coffee_beans",
     "names_i18n": {
       "en": [
-        "coffee beans",
-        "espresso beans"
+        "coffee beans"
       ],
       "de": [
-        "Kaffeebohnen",
-        "Espressobohnen"
+        "Kaffeebohnen"
       ]
     },
     "default_category": "coffee_tea",
     "popularity": 2
+  },
+  {
+    "id": "item_espresso_beans",
+    "names_i18n": {
+      "en": [
+        "espresso beans"
+      ],
+      "de": [
+        "Espressobohnen"
+      ]
+    },
+    "default_category": "coffee_tea",
+    "popularity": 1
   },
   {
     "id": "item_pointed_cabbage",
@@ -8896,13 +10650,25 @@
     "names_i18n": {
       "en": [
         "snow peas",
-        "sugar snap peas",
-        "mangetout",
-        "snap peas"
+        "mangetout"
       ],
       "de": [
         "Zuckerschoten",
         "Zuckererbsen"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_sugar_snap_peas",
+    "names_i18n": {
+      "en": [
+        "sugar snap peas",
+        "snap peas"
+      ],
+      "de": [
+        "Knackerbsen"
       ]
     },
     "default_category": "produce",
@@ -9160,8 +10926,32 @@
         "sprinkles"
       ],
       "de": [
-        "Streusel",
-        "Schokostreusel",
+        "Streusel"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_chocolate_sprinkles",
+    "names_i18n": {
+      "en": [
+        "chocolate sprinkles"
+      ],
+      "de": [
+        "Schokostreusel"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_sugar_sprinkles",
+    "names_i18n": {
+      "en": [
+        "sugar sprinkles"
+      ],
+      "de": [
         "Zuckerstreusel"
       ]
     },
@@ -9172,12 +10962,35 @@
     "id": "item_dried_herbs",
     "names_i18n": {
       "en": [
-        "dried herbs",
+        "dried herbs"
+      ],
+      "de": [
+        "getrocknete Kräuter"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_herbes_de_provence",
+    "names_i18n": {
+      "en": [
+        "herbes de Provence"
+      ],
+      "de": [
+        "Kräuter der Provence"
+      ]
+    },
+    "default_category": "baking_spices",
+    "popularity": 1
+  },
+  {
+    "id": "item_italian_herbs",
+    "names_i18n": {
+      "en": [
         "italian herbs"
       ],
       "de": [
-        "Kräuter der Provence",
-        "getrocknete Kräuter",
         "italienische Kräuter"
       ]
     },
@@ -9241,11 +11054,24 @@
     "id": "item_white_beans",
     "names_i18n": {
       "en": [
-        "white beans",
-        "cannellini beans"
+        "white beans"
       ],
       "de": [
         "weiße Bohnen"
+      ]
+    },
+    "default_category": "pantry",
+    "popularity": 1
+  },
+  {
+    "id": "item_cannellini_beans",
+    "names_i18n": {
+      "en": [
+        "cannellini beans"
+      ],
+      "de": [
+        "Cannellini-Bohnen",
+        "Cannellini"
       ]
     },
     "default_category": "pantry",
@@ -9283,17 +11109,29 @@
     "id": "item_juice",
     "names_i18n": {
       "en": [
-        "juice",
-        "nectar"
+        "juice"
       ],
       "de": [
         "Saft",
-        "Säfte",
-        "Nektar"
+        "Säfte"
       ]
     },
     "default_category": "beverages",
     "popularity": 2
+  },
+  {
+    "id": "item_nectar",
+    "names_i18n": {
+      "en": [
+        "nectar"
+      ],
+      "de": [
+        "Nektar",
+        "Fruchtnektar"
+      ]
+    },
+    "default_category": "beverages",
+    "popularity": 1
   },
   {
     "id": "item_syrup",
@@ -9352,8 +11190,7 @@
     "id": "item_vitamins",
     "names_i18n": {
       "en": [
-        "vitamins",
-        "supplements"
+        "vitamins"
       ],
       "de": [
         "Vitamine",
@@ -9364,15 +11201,39 @@
     "popularity": 1
   },
   {
+    "id": "item_supplements",
+    "names_i18n": {
+      "en": [
+        "supplements"
+      ],
+      "de": [
+        "Nahrungsergänzungsmittel"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
     "id": "item_pet_food",
     "names_i18n": {
       "en": [
-        "pet food",
-        "fish food"
+        "pet food"
       ],
       "de": [
         "Tierfutter",
-        "Futter",
+        "Futter"
+      ]
+    },
+    "default_category": "pet",
+    "popularity": 1
+  },
+  {
+    "id": "item_fish_food",
+    "names_i18n": {
+      "en": [
+        "fish food"
+      ],
+      "de": [
         "Fischfutter"
       ]
     },
@@ -9495,7 +11356,19 @@
         "kaki"
       ],
       "de": [
-        "Kaki",
+        "Kaki"
+      ]
+    },
+    "default_category": "produce",
+    "popularity": 1
+  },
+  {
+    "id": "item_sharon_fruit",
+    "names_i18n": {
+      "en": [
+        "sharon fruit"
+      ],
+      "de": [
         "Sharonfrucht"
       ]
     },
@@ -9684,8 +11557,20 @@
         "prosciutto"
       ],
       "de": [
-        "Parmaschinken",
         "Prosciutto"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
+  },
+  {
+    "id": "item_parma_ham",
+    "names_i18n": {
+      "en": [
+        "Parma ham"
+      ],
+      "de": [
+        "Parmaschinken"
       ]
     },
     "default_category": "meat_fish",
@@ -9698,8 +11583,22 @@
         "crab"
       ],
       "de": [
-        "Krabben",
         "Krebsfleisch"
+      ]
+    },
+    "default_category": "meat_fish",
+    "popularity": 1
+  },
+  {
+    "id": "item_brown_shrimp",
+    "names_i18n": {
+      "en": [
+        "brown shrimp",
+        "North Sea shrimp"
+      ],
+      "de": [
+        "Krabben",
+        "Nordseekrabben"
       ]
     },
     "default_category": "meat_fish",
@@ -9995,7 +11894,19 @@
         "schnapps"
       ],
       "de": [
-        "Schnaps",
+        "Schnaps"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_fruit_brandy",
+    "names_i18n": {
+      "en": [
+        "fruit brandy"
+      ],
+      "de": [
         "Obstler"
       ]
     },
@@ -10006,11 +11917,22 @@
     "id": "item_brandy",
     "names_i18n": {
       "en": [
-        "brandy",
+        "brandy"
+      ],
+      "de": [
+        "Weinbrand"
+      ]
+    },
+    "default_category": "alcohol",
+    "popularity": 1
+  },
+  {
+    "id": "item_cognac",
+    "names_i18n": {
+      "en": [
         "cognac"
       ],
       "de": [
-        "Weinbrand",
         "Cognac"
       ]
     },
@@ -10115,7 +12037,20 @@
     "id": "item_wax_paper",
     "names_i18n": {
       "en": [
-        "wax paper",
+        "wax paper"
+      ],
+      "de": [
+        "Wachspapier"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_greaseproof_paper",
+    "names_i18n": {
+      "en": [
+        "greaseproof paper",
         "sandwich paper"
       ],
       "de": [
@@ -10146,6 +12081,19 @@
       ],
       "de": [
         "Deoroller"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_nail_clippers",
+    "names_i18n": {
+      "en": [
+        "nail clippers"
+      ],
+      "de": [
+        "Nagelknipser"
       ]
     },
     "default_category": "personal_care",
@@ -10213,7 +12161,19 @@
         "hair colour"
       ],
       "de": [
-        "Haarfarbe",
+        "Haarfarbe"
+      ]
+    },
+    "default_category": "personal_care",
+    "popularity": 1
+  },
+  {
+    "id": "item_hair_tint",
+    "names_i18n": {
+      "en": [
+        "hair tint"
+      ],
+      "de": [
         "Haartönung"
       ]
     },
@@ -10389,6 +12349,19 @@
     "popularity": 1
   },
   {
+    "id": "item_seaweed_salad",
+    "names_i18n": {
+      "en": [
+        "seaweed salad"
+      ],
+      "de": [
+        "Algensalat"
+      ]
+    },
+    "default_category": "frozen",
+    "popularity": 1
+  },
+  {
     "id": "item_prunes",
     "names_i18n": {
       "en": [
@@ -10491,6 +12464,21 @@
       "de": [
         "Teelichter",
         "Teelicht"
+      ]
+    },
+    "default_category": "household",
+    "popularity": 1
+  },
+  {
+    "id": "item_color_catcher_sheets",
+    "names_i18n": {
+      "en": [
+        "color catcher sheets",
+        "colour catcher sheets"
+      ],
+      "de": [
+        "Farbfangtücher",
+        "Farbfangtuch"
       ]
     },
     "default_category": "household",

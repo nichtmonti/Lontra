@@ -209,6 +209,8 @@ describe('classify — learning from the list itself', () => {
 		// list already filed somewhere else.
 		const items = [makeItem({ list: LIST, name: 'TK Hundefutter', category_key: 'cat_pet' })];
 		expect(slugOf(classify('TK Hundefutter', dictionaryOnly))).toBe('frozen');
+		expect(slugOf(classify('Erbsen tiefgefroren', dictionaryOnly))).toBe('frozen');
+		expect(slugOf(classify('tiefgekühlte Erbsen', dictionaryOnly))).toBe('frozen');
 		expect(slugOf(classify('TK Hundefutter', corpusWith(items)))).toBe('pet');
 		expect(slugOf(classify('TK Himbeeren', corpusWith(items)))).toBe('frozen');
 	});
