@@ -586,9 +586,10 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 
 **Typeahead ([§6.9]).** The add field lives in the **list view only**, with the scan button inside its end ([§9.2], [D-277]). Suggestions are read locally from Dexie: the global `item_dictionary` (current-locale `names_i18n` + synonyms, prefix match), **union** this list's own item names (active, recently checked and previous, [§6.10]) ranked by server-stamped `updated`, **minus** the account's suppression list ([§6.11]).
 - **A selected dictionary hit** creates the item with its localized name and `category_key` = the list's category whose `slug` matches the entry's `default_category`.
-- **The as-typed add is always a row** at the dropdown's foot, over its head-noun aisle guess ([D-332]), except when a suggestion is exactly the typed name ([D-305]).
+- **The as-typed add is always a row** at the dropdown's foot, over its head-noun aisle guess ([D-332]), except when a suggestion is exactly the typed name ([D-305]). It leads instead when it is the plural of a known name ([D-373]).
 - **Enter accepts the top match**: the auto-highlighted first suggestion, or one that is exactly the typed name. It adds as typed only when the as-typed row is the only candidate or the suggestions are closed.
-- **An amount typed before or after the name is the quantity** ([D-285], [D-200]).
+- **An amount typed before or after the name is the quantity** ([D-285], [D-200]), **and what follows a comma is the note** ([D-373]).
+- **A suggestion open on the list says so**, with its quantity and note and what a typed one makes of them ([D-373]).
 - **While the dropdown is open, a scrim puts the list behind it out of reach** ([D-131]); a tap on it only closes the typeahead and keeps the text.
 - **„Nicht mehr vorschlagen“** on any suggestion adds the normalized name to the suppression list ([§6.11]), leaving history untouched. Adding a suppressed name by hand removes it again, as does the settings' „Ausgeblendete Vorschläge“ row.
 
@@ -627,7 +628,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 
 **Empty states.** With every item checked, the list view shows an all-done line above the previous-items door. With no items, it points at the add field. (No lists: [§9.3].)
 
-**Undo toast.** One **ephemeral**, self-dismissing toast (not persisted, not synced, apart from the sync chip, [§12.1]) that reverses the **last** check-off, restore, remove or re-add in one tap ([D-213]). A failure of something the user asked for takes the same slot with a red icon ([D-332]).
+**Undo toast.** One **ephemeral**, self-dismissing toast (not persisted, not synced, apart from the sync chip, [§12.1]) that reverses the **last** check-off, restore, remove or re-add in one tap ([D-213]). After an add it also opens the item's sheet ([D-373]). A failure of something the user asked for takes the same slot with a red icon ([D-332]).
 - Undoing a remove clears the tombstone ([§8.2]). A remove of a remembered purchase says it stays under „Frühere Artikel“ ([D-18]).
 - Undoing a re-add from history tombstones the row, so it returns to „Frühere Artikel“ with its purchase date intact (`checked_at`/`last_bought_at` are server-stamped, [D-26]). Only undoing a restore of this trip's check-off re-checks.
 
@@ -1117,3 +1118,4 @@ The standing rules it set are in [§14].
 [D-360]: decisions.md#D-360
 [D-362]: decisions.md#D-362
 [D-371]: decisions.md#D-371
+[D-373]: decisions.md#D-373

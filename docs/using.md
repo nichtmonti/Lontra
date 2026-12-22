@@ -64,8 +64,8 @@ the top of the list.
 
 - **Adding:** type a few letters and pick a suggestion, which also files the
   item under its aisle. An amount typed with it, as in “2 l milk”, becomes its
-  quantity. Things you bought before are one tap away, and the barcode button
-  scans a product.
+  quantity, and what follows a comma its note: “milk, organic”. Things you
+  bought before are one tap away, and the barcode button scans a product.
 - **Details:** tap an item in "Editing" for its quantity, a note and its aisle.
 - **Undo:** every check-off and every removal shows "Undo" for a moment.
 - **Previous items:** checked-off items stay under the list while you shop,

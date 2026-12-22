@@ -102,7 +102,7 @@
 </script>
 
 <div class="block" bind:this={listRoot} style="--addbar-h: var(--band-h)">
-	<AddBar {listId} onjump={handleJump} />
+	<AddBar {listId} onjump={handleJump} onopen={detail.open} />
 
 	<ListItems
 		loaded={itemsLoaded}

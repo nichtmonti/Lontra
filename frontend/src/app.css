@@ -839,6 +839,20 @@ html[data-display-size='150'] {
 	gap: 12px;
 }
 
+/* Two buttons stand under the words on a phone, where the three do not fit on
+   one line in German. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has(> [data-cancel]) {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 4px 8px;
+}
+@media (max-width: 600px) {
+	[data-sonner-toaster] [data-sonner-toast]:has(> [data-cancel]) > [data-content] {
+		flex: 1 0 100%;
+		padding-block-start: 6px;
+	}
+}
+
 /* An open sheet, dialog or menu turns taps off on the body, and the toast above
    it inherited that: a tap on its Undo went through to the control underneath
    ([D-372]). One attribute, so sonner's rule for a hidden toast still wins. */
@@ -856,10 +870,13 @@ html[data-display-size='150'] {
    only chrome off the token palette, on the toast's UNDO control of all
    things. Restyle it as the app's secondary button ([D-284]): white, a
    `--faint` edge, the control radius; soft green would say "chosen"
-   ([D-281]). The doubled [data-button][data-button] is deliberate: sonner
-   injects its stylesheet at mount (later than this file), so a tie loses —
-   the extra attribute buys the specificity to win. */
-[data-sonner-toast][data-styled='true'] [data-button][data-button] {
+   ([D-281]). The repeated [data-button] is deliberate: sonner
+   injects its stylesheet at mount (later than this file), so a tie loses,
+   and it tints the second button with five attributes in dark mode. */
+[data-sonner-toaster]
+	[data-sonner-toast][data-styled='true']
+	[data-button][data-button][data-button] {
+	margin-inline: 0;
 	height: auto;
 	min-height: 36px;
 	padding: 6px 12px;
@@ -876,17 +893,23 @@ html[data-display-size='150'] {
 
 /* The press fires on touch too, the hover only where a device can hover
    ([D-350]). */
-[data-sonner-toast][data-styled='true'] [data-button][data-button]:active {
+[data-sonner-toaster]
+	[data-sonner-toast][data-styled='true']
+	[data-button][data-button][data-button]:active {
 	background: var(--action-press);
 }
 @media (hover: hover) {
-	[data-sonner-toast][data-styled='true'] [data-button][data-button]:hover {
+	[data-sonner-toaster]
+		[data-sonner-toast][data-styled='true']
+		[data-button][data-button][data-button]:hover {
 		background: var(--action-press);
 	}
 }
 
 /* Sonner draws its own focus shadow; the app's one mark is the outline
    ([D-315]). */
-[data-sonner-toast][data-styled='true'] [data-button][data-button]:focus-visible {
+[data-sonner-toaster]
+	[data-sonner-toast][data-styled='true']
+	[data-button][data-button][data-button]:focus-visible {
 	box-shadow: none;
 }

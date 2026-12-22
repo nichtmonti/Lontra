@@ -1,5 +1,5 @@
 // §9.2 step 3: create the scanned item, or jump to an existing one (scan-dedup).
-import { addItem, applyDedupHit, attachBarcode } from '#lib/actions/items.js';
+import { addItem, applyDedupHit, attachBarcode, type TellAdd } from '#lib/actions/items.js';
 import { buildCorpus, classify } from '#lib/classify.js';
 import { db, type Item, type ListCategory } from '#lib/db.js';
 import { findByBarcode, findByName } from '#lib/dedup.js';
@@ -27,8 +27,8 @@ export function resolveCategoryKey(slug: string | null, categories: ListCategory
  * this is `applyDedupHit`. A CHECKED match must be re-activated: otherwise the
  * scan resolves to a row rendered nowhere, and the scanner seems to do nothing.
  */
-async function jumpTo(match: Item): Promise<CreateFromScanResult> {
-	await applyDedupHit(match);
+async function jumpTo(match: Item, tell?: TellAdd): Promise<CreateFromScanResult> {
+	await applyDedupHit(match, undefined, undefined, tell);
 	return { itemId: match.id, created: false };
 }
 
@@ -42,17 +42,18 @@ export async function createItemFromScan(
 	barcode: string,
 	product: ResolvedProduct,
 	items: Item[],
-	categories: ListCategory[]
+	categories: ListCategory[],
+	tell?: TellAdd
 ): Promise<CreateFromScanResult> {
 	const barcodeMatch = findByBarcode(items, barcode);
-	if (barcodeMatch) return jumpTo(barcodeMatch);
+	if (barcodeMatch) return jumpTo(barcodeMatch, tell);
 
 	// Any of the product's names: a member may have typed the German one.
 	for (const name of [product.name, product.name_de, product.name_en]) {
 		const nameMatch = name ? findByName(items, name) : undefined;
 		if (nameMatch) {
 			await attachBarcode(nameMatch, barcode, product.image_url);
-			return jumpTo(nameMatch);
+			return jumpTo(nameMatch, tell);
 		}
 	}
 

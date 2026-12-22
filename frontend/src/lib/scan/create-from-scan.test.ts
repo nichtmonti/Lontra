@@ -2,7 +2,7 @@
 // and the create/dedup pipeline against a real (fake-indexeddb-backed) Dexie
 // instance via the actual #lib/actions/items.addItem — never a bare db.items
 // write (per the app's one-mutation-path rule).
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '#lib/db.js';
 import { makeCategory, makeItem, resetDb, seedList } from '#lib/test-kit/db.js';
 import { createItemFromScan, resolveCategoryKey } from './create-from-scan';
@@ -257,4 +257,14 @@ describe('createItemFromScan', () => {
 		expect(row?.checked).toBe(false); // re-activated, on the list again
 		expect(row?.last_bought_at).toBe('2026-09-08T10:00:00.000Z'); // purchase kept
 	});
+});
+
+it('reports a scan of an item the list has through the caller, which offers the edit', async () => {
+	const existing = makeItem({ list: LIST, name: 'Milch', barcode: '4001' });
+	await db.items.put(existing);
+	const tell = vi.fn();
+	await createItemFromScan(LIST, '4001', product({ name: 'Milch' }), [existing], [], tell);
+	expect(tell).toHaveBeenCalledWith(
+		expect.objectContaining({ itemId: existing.id, name: 'Milch' })
+	);
 });

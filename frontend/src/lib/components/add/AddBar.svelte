@@ -9,6 +9,9 @@
   match; the as-typed add is the last row, unless a suggestion is exactly the
   typed name ([D-305]).
 
+  The add's toast opens the new item's sheet, so a note or an aisle needs no
+  search for it on the list ([D-373]).
+
   `onjump` reveals an existing row after a dedup hit (ListView's). A pasted
   list (two lines or more) goes to this list's import review instead
   ([D-271]).
@@ -19,14 +22,19 @@
 	import { Now } from '#lib/state/clock.svelte.js';
 	import { nextMidnight } from '#lib/time.js';
 	import { normalizeName } from '#lib/normalize.js';
-	import { buildCorpus } from '#lib/classify.js';
+	import { buildCorpus, grammarFor } from '#lib/classify.js';
 	import { buildDictIndex, latestRowByKey, rankSuggestions } from '#lib/typeahead.js';
 	import { suppressedNames, suppressName, unsuppressName } from '#lib/state/suppression.js';
 	import { addFocusRequested } from '#lib/state/add-focus.js';
 	import { handOffImport, isPastedList } from '#lib/import-handoff.js';
 	import { goForward } from '#lib/history-layers.svelte.js';
 	import { resolve } from '$app/paths';
-	import { addItemWithUndo, applyDedupHit } from '#lib/actions/items.js';
+	import {
+		addItemWithUndo,
+		applyDedupHit,
+		type AddReport,
+		type TypedDetails
+	} from '#lib/actions/items.js';
 	import { maxBytesFor } from '#lib/field-contract.js';
 	import { t, getLocale } from '#lib/i18n/index.js';
 	import { showToast } from '#lib/toasts.js';
@@ -36,13 +44,17 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import {
 		addableName,
+		isPluralOfKnown,
 		knownNameKeys,
+		markOnList,
+		openItemsByKey,
 		planAdd,
 		resolveSuggestions,
-		typedAmount,
+		typedEntry,
 		withTypedCandidate
 	} from './add-model';
 	import SuggestionList from './SuggestionList.svelte';
+	import { findByName } from '#lib/dedup.js';
 
 	interface Props {
 		listId: string;
@@ -50,6 +62,8 @@
 		/** Whether the scan button is offered; defaults to the deployment's
 		 *  SHOPPINGLIST_SCANNER ([D-218]). */
 		scanner?: boolean;
+		/** Opens an item's sheet, from the add's toast. */
+		onopen?: (itemId: string) => void;
 	}
 
 	let props: Props = $props();
@@ -91,7 +105,7 @@
 	// [D-285] An amount typed with the name ("2 l Milch", "Milch 2 l") is the
 	// quantity; the ranking and the as-typed row see the name without it.
 	let known = $derived(knownNameKeys(dictIndex, rowsByKey));
-	let typed = $derived(typedAmount(query, known));
+	let typed = $derived(typedEntry(query, known));
 
 	let normalizedQuery = $derived(normalizeName(typed.name));
 
@@ -109,7 +123,40 @@
 	);
 
 	// The as-typed add last, with the aisle the same call an add makes gives it.
-	let candidates = $derived(withTypedCandidate(suggestions, typed.name, corpus, listContext));
+	let plurals = $derived(grammarFor(getLocale()).plurals);
+	let openItems = $derived(openItemsByKey(items));
+	let candidates = $derived(
+		markOnList(
+			withTypedCandidate(
+				suggestions,
+				typed.name,
+				corpus,
+				listContext,
+				isPluralOfKnown(typed.name, known, plurals)
+			),
+			openItems,
+			plurals
+		)
+	);
+
+	// Hides the bar's last toast. Above the keyboard it covers the lower
+	// suggestions, where a tap meant for one would undo the add before it.
+	let hideToast: (() => void) | undefined;
+
+	/** The add's toast, with a way into the new item's sheet beside its undo:
+	 *  the item itself may be far down the list. */
+	function tellAdd({ itemId, name, message, undo }: AddReport): void {
+		const open = props.onopen;
+		if (!open) {
+			hideToast = showToast(message, undo);
+			return;
+		}
+		hideToast = showToast(message, undo, () => {
+			// The server may have merged the new id into another row ([D-29]).
+			const row = items.find((i) => i.id === itemId) ?? findByName(items, name);
+			if (row) open(row.id);
+		});
+	}
 
 	function focusInput(): void {
 		inputEl?.focus();
@@ -137,7 +184,7 @@
 		// With the suggestions closed (Escape, a tap on the scrim) none is in
 		// sight: Enter adds what is typed, not a top match nobody sees.
 		if (!open) {
-			void commitAdd(typed.name, null, typed.quantity);
+			void commitAdd(typed.name, null);
 			return;
 		}
 		commitCandidate(candidates[0]?.key);
@@ -160,16 +207,12 @@
 	// second Enter or tap meanwhile would add it twice.
 	let adding = false;
 
-	async function commitAdd(
-		rawName: string,
-		dictSlug: string | null,
-		quantity: string
-	): Promise<void> {
+	async function commitAdd(rawName: string, dictSlug: string | null): Promise<void> {
 		const name = addableName(rawName);
 		if (!name || adding) return;
 		adding = true;
 		try {
-			await commitName(name, dictSlug, quantity);
+			await commitName(name, dictSlug, { quantity: typed.quantity, note: typed.note });
 		} finally {
 			adding = false;
 		}
@@ -178,7 +221,7 @@
 	async function commitName(
 		name: string,
 		dictSlug: string | null,
-		quantity: string
+		details: TypedDetails
 	): Promise<void> {
 		// Clear the field once the add is saved, and only if it still holds
 		// what was committed: a fill typed meanwhile must survive, and a
@@ -191,12 +234,18 @@
 		const plan = planAdd(name, dictSlug, items, categories, corpus);
 
 		if (plan.kind === 'existing') {
-			await applyDedupHit(plan.item, props.onjump, quantity);
+			await applyDedupHit(plan.item, props.onjump, details, tellAdd);
 		} else {
 			await addItemWithUndo(
 				props.listId,
-				{ name: plan.name, category_key: plan.categoryKey, quantity },
-				t('add_added', { name: plan.name })
+				{
+					name: plan.name,
+					category_key: plan.categoryKey,
+					quantity: details.quantity,
+					note: details.note || null
+				},
+				t('add_added', { name: plan.name }),
+				tellAdd
 			);
 		}
 		if (query === committedQuery) query = '';
@@ -210,7 +259,7 @@
 	 */
 	function commitCandidate(v: string | undefined): void {
 		const c = candidates.find((x) => x.key === v) ?? candidates[0];
-		if (c) void commitAdd(c.name, c.categorySlug, typed.quantity);
+		if (c) void commitAdd(c.name, c.categorySlug);
 	}
 
 	/**
@@ -235,7 +284,7 @@
 
 	async function suppress(name: string): Promise<void> {
 		await suppressName(name);
-		showToast(t('add_suppressed', { name }), () => void unsuppressName(name));
+		hideToast = showToast(t('add_suppressed', { name }), () => void unsuppressName(name));
 	}
 
 	// [D-271] A list pasted in is not one name: its lines go to the import
@@ -314,7 +363,10 @@
 					placeholder={t('add_placeholder')}
 					aria-label={t('add_label')}
 					aria-controls="add-typeahead"
-					oninput={(e) => (query = e.currentTarget.value)}
+					oninput={(e) => {
+						query = e.currentTarget.value;
+						hideToast?.();
+					}}
 					onkeydown={handleKeydown}
 					onpaste={pasteList}
 					onfocus={() => {
@@ -331,6 +383,7 @@
 							listId={props.listId}
 							onfallback={focusInput}
 							onadded={(itemId) => props.onjump?.(itemId)}
+							tell={tellAdd}
 						/>
 					</span>
 				{/if}
@@ -342,6 +395,7 @@
 				id="add-typeahead"
 				{candidates}
 				quantity={typed.quantity}
+				note={typed.note}
 				onitempointerup={onItemPointerUp}
 				onitemclick={onItemClick}
 				onsuppress={(name) => void suppress(name)}

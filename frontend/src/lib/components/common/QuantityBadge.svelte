@@ -12,9 +12,12 @@
 -->
 <script lang="ts">
 	import { cn } from '#lib/utils.js';
+	import ChangedValue from './ChangedValue.svelte';
 
 	interface Props {
 		quantity: string;
+		/** The quantity this one is about to replace. */
+		was?: string;
 		variant?: 'tile' | 'tile-photo' | 'tile-category' | 'plain';
 		/** A tile hides its text layers from assistive tech: its check
 		 *  button's label names the item ([D-83]). */
@@ -27,6 +30,7 @@
 
 	let {
 		quantity,
+		was,
 		variant = 'tile',
 		'aria-hidden': ariaHidden,
 		class: className,
@@ -45,12 +49,14 @@
 					: variant === 'tile'
 						? 'text-qty text-muted-foreground bg-tint-strong rounded-chip px-1.5 py-0.5'
 						: 'text-qty self-center text-muted-foreground',
+			// Red and green reach 4.5:1 on the plain ground, not on the grey.
+			was && 'bg-surface',
 			className
 		)}
 		dir="auto"
 		bind:this={ref}
 		aria-hidden={ariaHidden}
 	>
-		{quantity}
+		{#if was}<ChangedValue {was} now={quantity} />{:else}{quantity}{/if}
 	</span>
 {/if}

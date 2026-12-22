@@ -32,7 +32,8 @@ test('an amount typed with the name becomes the quantity, and the field keeps fo
 	await expect(quantityOf('2 l')).toBeVisible();
 
 	await input.fill('Milch 3 l');
-	await expect(milch.locator('.ta-qty')).toHaveText('3 l');
+	await expect(milch.locator('.ta-cat')).toHaveText('Auf der Liste');
+	await expect(milch.locator('.ta-qty')).toHaveText(/→\s3\sl$/);
 	await input.press('Enter');
 	await expect(quantityOf('3 l')).toBeVisible();
 	await expect(page.getByText('„Milch“ ist schon auf der Liste, Menge jetzt 3 l')).toBeVisible();

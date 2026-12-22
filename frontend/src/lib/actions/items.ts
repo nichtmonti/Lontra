@@ -114,6 +114,35 @@ export async function toggleChecked(item: Item): Promise<void> {
 
 type ResetField = 'quantity' | 'note';
 
+/** What was typed beside the name ([D-285]); '' for none. */
+export interface TypedDetails {
+	quantity: string;
+	note: string;
+}
+
+/** What an add did to the list, for whoever tells the user. */
+export interface AddReport {
+	itemId: string;
+	message: string;
+	/** The item's name, for finding it once a merge took its id ([D-29]). */
+	name: string;
+	/** Absent when the add changed nothing. */
+	undo?: () => Promise<void>;
+}
+
+/** Tells the user what an add did: a toast, by default without a way to edit the item. */
+export type TellAdd = (report: AddReport) => void;
+
+const toastAdd: TellAdd = ({ message, undo }) => showToast(message, undo);
+
+/** The typed details the row does not have yet. */
+function missingFrom(item: Item, typed: TypedDetails): Partial<Pick<Item, ResetField>> {
+	return {
+		...(typed.quantity && typed.quantity !== item.quantity ? { quantity: typed.quantity } : {}),
+		...(typed.note && typed.note !== item.note ? { note: typed.note } : {})
+	};
+}
+
 /**
  * Re-add from previous items, restore from recently-checked, or a dedup hit on
  * a checked row: §6.10 makes all three one operation, clear `checked` and keep
@@ -125,29 +154,32 @@ type ResetField = 'quantity' | 'note';
  * the stale pre-restore copy would put the tombstone straight back on.
  *
  * `reset` names what of the last trip the row does not bring back ([D-200]);
- * a `quantity` typed with the add is set after it ([D-285]). The undo puts
+ * what was `typed` with the add is set after it ([D-285]). The undo puts
  * both back.
  */
 async function restoreToList(
 	item: Item,
 	message: string,
 	reset: ResetField[],
-	quantity = ''
+	typed: TypedDetails = { quantity: '', note: '' },
+	tell: TellAdd = toastAdd
 ): Promise<void> {
 	const { fromThisTrip, cleared } = await bringBack(item, reset);
-	if (quantity) {
-		const row = await db.items.get(item.id);
-		if (row) await setQuantity(row, quantity);
+	if (typed.quantity || typed.note) {
+		const added = await db.items.get(item.id);
+		if (added) await editItem(added, missingFrom(added, typed));
 	}
 	const wasRemoved = item.deleted_at !== null;
 	const wasChecked = item.checked;
-	showToast(message, async () => {
+	const undo = async () => {
 		let current = await db.items.get(item.id);
 		if (!current) return;
-		if (Object.keys(cleared).length > 0 || quantity) {
+		const quantity = 'quantity' in cleared || typed.quantity !== '';
+		const note = 'note' in cleared || typed.note !== '';
+		if (quantity || note) {
 			const back: Partial<Pick<Item, ResetField>> = {};
-			if ('quantity' in cleared || quantity) back.quantity = item.quantity;
-			if ('note' in cleared) back.note = item.note;
+			if (quantity) back.quantity = item.quantity;
+			if (note) back.note = item.note;
 			await editItem(current, back);
 			current = (await db.items.get(item.id)) ?? current;
 		}
@@ -161,7 +193,8 @@ async function restoreToList(
 		} else {
 			await deleteRecord('items', current);
 		}
-	});
+	};
+	tell({ itemId: item.id, name: displayName(item), message, undo });
 }
 
 /** restoreToList's write, without the toast: what the undo needs to know comes back. */
@@ -259,14 +292,16 @@ export async function reactivate(item: Item): Promise<void> {
  * re-activated. Shared by the typeahead and the scanner so they cannot
  * disagree. `jump` is the rendering view's own reveal.
  *
- * A `quantity` typed with the name is set on the row either way ([D-285]);
- * without one, an active row keeps the quantity it has.
+ * A quantity or note `typed` with the name is set on the row either way
+ * ([D-285]); without one, an active row keeps what it has.
  */
 export async function applyDedupHit(
 	existing: Item,
 	jump?: (itemId: string) => void,
-	quantity = ''
+	typed: TypedDetails = { quantity: '', note: '' },
+	tell: TellAdd = toastAdd
 ): Promise<void> {
+	const changes = missingFrom(existing, typed);
 	if (existing.checked || existing.deleted_at !== null) {
 		// The same words as a fresh create, with an undo since it mutated a row.
 		// An unchecked tombstone belongs here too: it renders nowhere, so a jump
@@ -275,21 +310,35 @@ export async function applyDedupHit(
 			existing,
 			t('add_added', { name: displayName(existing) }),
 			['quantity', 'note'],
-			quantity
+			typed,
+			tell
 		);
-	} else if (quantity && quantity !== existing.quantity) {
+	} else if (Object.keys(changes).length > 0) {
 		jump?.(existing.id);
-		const previous = existing.quantity;
-		await setQuantity(existing, quantity);
-		showToast(t('add_dedup_quantity', { name: displayName(existing), quantity }), async () => {
-			const current = await db.items.get(existing.id);
-			if (current) await setQuantity(current, previous);
+		const previous: Partial<Pick<Item, ResetField>> = {};
+		if ('quantity' in changes) previous.quantity = existing.quantity;
+		if ('note' in changes) previous.note = existing.note;
+		await editItem(existing, changes);
+		const name = displayName(existing);
+		tell({
+			itemId: existing.id,
+			message: !changes.quantity
+				? t('add_dedup_note', { name })
+				: changes.note
+					? t('add_dedup_quantity_note', { name, quantity: changes.quantity })
+					: t('add_dedup_quantity', { name, quantity: changes.quantity }),
+			name,
+			undo: async () => {
+				const current = await db.items.get(existing.id);
+				if (current) await editItem(current, previous);
+			}
 		});
 	} else {
 		jump?.(existing.id);
 		// The reveal alone is not feedback (scrollIntoView is a no-op for a row
 		// on screen, and the focus ring barely shows on touch), so toast it.
-		showToast(t('add_dedup_active', { name: displayName(existing) }));
+		const name = displayName(existing);
+		tell({ itemId: existing.id, name, message: t('add_dedup_active', { name }) });
 	}
 }
 
@@ -342,10 +391,11 @@ export async function editItem(
 export async function addItemWithUndo(
 	listId: string,
 	fields: NewItemFields,
-	message: string
+	message: string,
+	tell: TellAdd = toastAdd
 ): Promise<string> {
 	const id = await addItem(listId, fields);
-	showToast(message, async () => {
+	const undo = async () => {
 		let current = await db.items.get(id);
 		if (!current) {
 			// A [D-29] merge settled meanwhile and deleted the minted id. The undo
@@ -360,7 +410,8 @@ export async function addItemWithUndo(
 			if (survivor && survivor.deleted_at === null) current = survivor;
 		}
 		if (current) await deleteRecord('items', current);
-	});
+	};
+	tell({ itemId: id, name: fields.name, message, undo });
 	return id;
 }
 

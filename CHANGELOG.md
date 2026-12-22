@@ -6,6 +6,15 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
+## Unreleased
+
+**For operators.** Nothing to do before upgrading.
+
+- **Add a note as you type.** What follows a comma becomes the note: “Milk 2 l, organic”. The amount can come after the comma too: “Milk, organic 2 l” ([D-373]).
+- **Edit what you just added without looking for it.** The message after an add now has "Edit" beside "Undo". It stays above the on-screen keyboard and disappears when you type the next item ([D-373]).
+- **See what is already on the list before you add it.** A suggestion that is there says "On the list" and shows its quantity and note. If what you typed would replace either, you see the old value crossed out and the new one ([D-373]).
+- **“Apples” no longer turns into applesauce.** Typing the plural of an item the app knows now adds what you typed. If the singular is on the list, the suggestion says so ([D-373]).
+
 ## v0.20.0: a display size for each device, and taps that no longer slip through (2026-12)
 
 **For operators.** Nothing to do before upgrading.
@@ -1171,3 +1180,4 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-366]: docs/internals/decisions.md#D-366
 [D-371]: docs/internals/decisions.md#D-371
 [D-372]: docs/internals/decisions.md#D-372
+[D-373]: docs/internals/decisions.md#D-373

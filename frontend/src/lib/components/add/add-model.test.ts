@@ -4,7 +4,15 @@ import { buildCorpus } from '#lib/classify.js';
 import { makeItem } from '#lib/test-kit/db.js';
 import { seedDictionary, seededCategories } from '#lib/test-kit/seed.js';
 import { daysAgo } from '#lib/test-kit/time.js';
-import { addableName, planAdd, resolveSuggestions, withTypedCandidate } from './add-model';
+import type { Item } from '#lib/db.js';
+import {
+	addableName,
+	markOnList,
+	openItemsByKey,
+	planAdd,
+	resolveSuggestions,
+	withTypedCandidate
+} from './add-model';
 
 // The real seed, as every new list gets it (§7.5), so the classifier answers
 // the way it does in the app.
@@ -121,5 +129,38 @@ describe('planAdd', () => {
 			name: 'Kirschjoghurt',
 			categoryKey: 'cat_dairy_eggs'
 		});
+	});
+});
+
+describe('markOnList', () => {
+	const typed = (name: string) => withTypedCandidate([], name, corpus, ctx);
+	const mark = (name: string, ...items: Item[]) =>
+		markOnList(typed(name), openItemsByKey(items), ['n', 'en', 'e', 's'])[0];
+	const item = (name: string, over: Partial<Item> = {}) => makeItem({ list: LIST, name, ...over });
+
+	it('gives an open item’s amount and note, and nothing for a checked or removed one', () => {
+		expect(mark('milch', item('Milch', { quantity: '2 l', note: 'vegan' })).onList).toEqual({
+			quantity: '2 l',
+			note: 'vegan'
+		});
+		expect(mark('Milch', item('Milch', { note: null })).onList?.note).toBe('');
+		expect(mark('Milch', item('Milch', { checked: true })).onList).toBeUndefined();
+		expect(mark('Milch', item('Milch', { deleted_at: daysAgo(1) })).onList).toBeUndefined();
+	});
+
+	it('names the open singular of a plural, unless the plural is there itself', () => {
+		const tomate = item('Tomate');
+		expect(mark('Tomaten', tomate).singularOnList).toBe('Tomate');
+		expect(mark('Tomatensauce', tomate).singularOnList).toBeUndefined();
+		expect(mark('Tomaten', item('Tomate', { checked: true })).singularOnList).toBeUndefined();
+		const both = mark('Tomaten', tomate, item('Tomaten'));
+		expect(both.onList).toBeDefined();
+		expect(both.singularOnList).toBeUndefined();
+	});
+
+	it('takes the row an add would act on when two share a name', () => {
+		const rows = [item('Milch', { checked: true }), item('Milch', { quantity: '2 l' })];
+		expect(planAdd('Milch', null, rows, categories, corpus)).toMatchObject({ item: rows[0] });
+		expect(mark('Milch', ...rows).onList).toBeUndefined();
 	});
 });

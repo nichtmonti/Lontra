@@ -580,7 +580,7 @@ describe('AddBar — dedup "already on the list" jump (§9.1)', () => {
 		// No undo argument: the jump mutates nothing, so there is nothing to
 		// reverse — unlike the checked branch, which reactivate() toasts with one.
 		await waitFor(() =>
-			expect(showToast).toHaveBeenCalledWith(t('add_dedup_active', { name: 'Milch' }))
+			expect(showToast).toHaveBeenCalledWith(t('add_dedup_active', { name: 'Milch' }), undefined)
 		);
 	});
 
@@ -709,7 +709,9 @@ describe('AddBar — an amount typed with the name', () => {
 
 		await openAndType(input, 'Milch 2 l');
 		await waitFor(() =>
-			expect(document.querySelector('[data-ta-name="Milch"] .ta-qty')).not.toBeNull()
+			expect(document.querySelector('[data-ta-name="Milch"] .ta-qty')?.textContent).toContain(
+				'1\u00a0l → 2\u00a0l'
+			)
 		);
 		await fireEvent.keyDown(input, { key: 'Enter' });
 		await waitFor(async () =>
@@ -1159,5 +1161,118 @@ describe('AddBar — a pasted list', () => {
 		expect(paste(input, 'Milch\n')).toBe(true);
 		expect(vi.mocked(goto)).not.toHaveBeenCalled();
 		expect(importHandoff()).toBe('');
+	});
+});
+
+describe('AddBar — a note after a comma, and editing the item just added', () => {
+	it('shows amount and note before the pick, saves both, and the toast opens the item', async () => {
+		await seedList({ listId: LIST_ID });
+		const onopen = vi.fn();
+		render(AddBar, { props: { listId: LIST_ID, onopen } });
+		const input = screen.getByRole<HTMLInputElement>('combobox');
+		await openAndType(input, 'Klebeband, breit, 2 Rollen');
+
+		const addRow = await waitFor(() => {
+			const el = document.querySelector('[data-ta-add="Klebeband"]');
+			expect(el).not.toBeNull();
+			return el as HTMLElement;
+		});
+		expect(addRow.querySelector('.ta-note')?.textContent).toBe('breit');
+		expect(addRow.querySelector('.ta-qty')?.textContent).toBe('2 Rollen');
+		vi.mocked(showToast).mockClear();
+		await userEvent.setup().click(addRow);
+
+		await waitFor(() => expect(showToast).toHaveBeenCalled());
+		const [stored] = await db.items.where('list').equals(LIST_ID).toArray();
+		expect([stored.name, stored.quantity, stored.note]).toEqual(['Klebeband', '2 Rollen', 'breit']);
+		vi.mocked(showToast).mock.calls[0][2]?.();
+		await waitFor(() => expect(onopen).toHaveBeenCalledWith(stored.id));
+	});
+
+	it('hides the add’s toast once the next item is typed, so it covers no suggestion', async () => {
+		await seedList({ listId: LIST_ID });
+		const hide = vi.fn();
+		vi.mocked(showToast).mockClear().mockReturnValueOnce(hide);
+		const { input } = await renderBar();
+		await openAndType(input, 'Klebeband');
+		await enterSelectsTop(input);
+		await waitFor(() => expect(showToast).toHaveBeenCalled());
+		await waitFor(() => expect((input as HTMLInputElement).value).toBe(''));
+		expect(hide).not.toHaveBeenCalled();
+		await openAndType(input, 'M');
+		expect(hide).toHaveBeenCalled();
+	});
+
+	it('adds an unlisted plural as typed, not the longer word it starts', async () => {
+		await seedList({ listId: LIST_ID });
+		await db.item_dictionary.bulkPut([
+			dict({ id: 'd-tomate', names_i18n: { de: ['Tomate'] } }),
+			dict({ id: 'd-sauce', names_i18n: { de: ['Tomatensauce'] } })
+		]);
+		const { input } = await renderBar();
+		// The sauce leads, and holds the highlight, until the plural is whole.
+		await openAndType(input, 'Tomat');
+		await openAndType(input, 'Tomatens');
+		await waitFor(() =>
+			expect(
+				document.querySelector('[data-ta-name="Tomatensauce"][data-highlighted]')
+			).not.toBeNull()
+		);
+		await openAndType(input, 'Tomaten 6');
+		await waitFor(() =>
+			expect(document.querySelector('[data-ta-name="Tomatensauce"]')).not.toBeNull()
+		);
+		await enterSelectsTop(input);
+		await waitFor(async () => {
+			const rows = await db.items.where('list').equals(LIST_ID).toArray();
+			expect(rows.map((r) => [r.name, r.quantity])).toEqual([['Tomaten', '6']]);
+		});
+	});
+});
+
+describe('AddBar — a suggestion the list already has', () => {
+	const statusOf = (name: string) =>
+		document
+			.querySelector(`[data-ta-name="${name}"] .ta-cat, [data-ta-add="${name}"] .ta-cat`)
+			?.textContent.replace(/\s+/g, ' ')
+			.trim();
+
+	it('says so with the amount, and what a typed amount makes of it', async () => {
+		const milch = makeItem({ list: LIST_ID, name: 'Milch', quantity: '2 l' });
+		await seedList({ listId: LIST_ID, items: [milch] });
+		const { input } = await renderBar();
+		await openAndType(input, 'Milch');
+		const chip = () => document.querySelector('[data-ta-name="Milch"] .ta-qty')?.textContent.trim();
+		await waitFor(() => expect(statusOf('Milch')).toBe('Auf der Liste'));
+		expect(chip()).toBe('2 l');
+
+		await openAndType(input, 'Milch 3 l');
+		await waitFor(() => expect(chip()).toBe('2\u00a0l → 3\u00a0l'));
+		expect(document.querySelector('.ta-qty del')?.textContent).toBe('2\u00a0l');
+		expect(document.querySelector('.ta-qty ins')?.textContent).toBe('3\u00a0l');
+	});
+
+	it('shows its note, and what a typed one makes of it', async () => {
+		const milch = makeItem({ list: LIST_ID, name: 'Milch', note: 'vegan' });
+		await seedList({ listId: LIST_ID, items: [milch] });
+		const { input } = await renderBar();
+		const note = () =>
+			document.querySelector('[data-ta-name="Milch"] .ta-note')?.textContent.trim();
+		await openAndType(input, 'Milch');
+		await waitFor(() => expect(note()).toBe('vegan'));
+		await openAndType(input, 'Milch, bio');
+		await waitFor(() => expect(note()).toBe('vegan → bio'));
+	});
+
+	it('names the singular on the list beside its typed plural, which Enter still adds', async () => {
+		await seedList({ listId: LIST_ID, items: [makeItem({ list: LIST_ID, name: 'Tomate' })] });
+		const { input } = await renderBar();
+		await openAndType(input, 'Tomaten');
+		await waitFor(() => expect(statusOf('Tomaten')).toMatch(/^„Tomate“ ist auf der Liste/));
+		await enterSelectsTop(input);
+		await waitFor(async () => {
+			const rows = await db.items.where('list').equals(LIST_ID).toArray();
+			expect(rows.map((r) => r.name).sort()).toEqual(['Tomate', 'Tomaten']);
+		});
 	});
 });

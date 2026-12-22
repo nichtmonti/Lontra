@@ -12,18 +12,27 @@ export const TOAST_TIMEOUT_MS = 7000;
 // The toast in showToast's slot.
 let current: string | number | undefined;
 
-/** Show a toast, replacing the one in this slot (§9.1 newest-wins). */
-export function showToast(message: string, undo?: () => void | Promise<void>): void {
+/** Show a toast, replacing the one in this slot (§9.1 newest-wins). `edit`
+ *  opens what the message is about, before the undo in Sonner's own second
+ *  button. Returns what hides this toast early. */
+export function showToast(
+	message: string,
+	undo?: () => void | Promise<void>,
+	edit?: () => void
+): () => void {
 	if (current !== undefined) toast.dismiss(current);
-	current = toast(message, {
+	const id = toast(message, {
 		duration: TOAST_TIMEOUT_MS,
 		action: undo
 			? {
 					label: t('common_undo'),
 					onClick: () => void undo()
 				}
-			: undefined
+			: undefined,
+		cancel: edit ? { label: t('common_edit'), onClick: edit } : undefined
 	});
+	current = id;
+	return () => void toast.dismiss(id);
 }
 
 /** A failure of what the user asked for: showToast's slot, with the red

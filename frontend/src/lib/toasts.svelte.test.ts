@@ -10,6 +10,7 @@
 // svelte-sonner package's own tests.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
+import { t } from '#lib/i18n/index.js';
 import { showFailure, showNotice, showToast, TOAST_TIMEOUT_MS } from './toasts';
 
 // The adapter calls `toast.dismiss()` (dismiss-all) then `toast(message, opts)`.
@@ -50,6 +51,18 @@ beforeEach(() => {
 });
 
 describe('toast adapter over sonner', () => {
+	it('offers an edit beside the undo, and hides its own toast when asked', () => {
+		toastMock.mockReturnValueOnce('t-1').mockReturnValueOnce('t-2');
+		const edit = vi.fn();
+		const hide = showToast('added', vi.fn(), edit);
+		expect(toastMock.mock.calls[0][1].cancel).toEqual({ label: t('common_edit'), onClick: edit });
+
+		showToast('next');
+		toastMock.dismiss.mockClear();
+		hide();
+		expect(toastMock.dismiss.mock.calls).toEqual([['t-1']]);
+	});
+
 	it('shows the message with the §9.1 timeout and no undo', () => {
 		showToast('first');
 

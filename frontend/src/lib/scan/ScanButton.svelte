@@ -23,7 +23,7 @@
 	import { resolveScannedProduct } from './resolve';
 	import { createItemFromScan } from './create-from-scan';
 	import { ScanSession } from './scan-session.svelte';
-	import { applyDedupHit } from '#lib/actions/items.js';
+	import { applyDedupHit, type TellAdd } from '#lib/actions/items.js';
 	import { Dialog, DialogContent, DialogTitle } from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Camera from '@lucide/svelte/icons/camera';
@@ -32,6 +32,8 @@
 		listId: string;
 		onfallback?: () => void;
 		onadded?: (itemId: string) => void;
+		/** Tells what a scan of an item the list knows did; a toast without it. */
+		tell?: TellAdd;
 	}
 
 	let props: Props = $props();
@@ -51,11 +53,19 @@
 		supported: isCameraScanSupported,
 		start: startCameraScan,
 		onList: async (barcode) => findByBarcode(await rows(), barcode),
-		reuse: (item) => applyDedupHit(item, props.onadded),
+		reuse: (item) => applyDedupHit(item, props.onadded, undefined, props.tell),
 		resolve: (barcode) => resolveScannedProduct(barcode),
 		create: async (barcode, product) =>
-			(await createItemFromScan(props.listId, barcode, product, await rows(), await categories()))
-				.itemId,
+			(
+				await createItemFromScan(
+					props.listId,
+					barcode,
+					product,
+					await rows(),
+					await categories(),
+					props.tell
+				)
+			).itemId,
 		added: (itemId) => props.onadded?.(itemId),
 		isOnline
 	});

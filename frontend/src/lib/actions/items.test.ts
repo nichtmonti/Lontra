@@ -438,12 +438,54 @@ describe('a re-add starts fresh', () => {
 	});
 });
 
+describe('applyDedupHit with a typed note', () => {
+	it('replaces the note of a row on the list, says so, and the undo puts it back', async () => {
+		const item = await seed({ name: 'Brot', quantity: '1', note: 'Vollkorn' });
+
+		await applyDedupHit(item, undefined, { quantity: '', note: 'hell' });
+
+		expect(await db.items.get(item.id)).toMatchObject({ quantity: '1', note: 'hell' });
+		expect(showToast.mock.calls.at(-1)?.[0]).toBe(t('add_dedup_note', { name: 'Brot' }));
+		await lastUndo()();
+		expect((await db.items.get(item.id))?.note).toBe('Vollkorn');
+	});
+
+	it('names both when the quantity changes too, and undoes both', async () => {
+		const item = await seed({ name: 'Brot', quantity: '1', note: null });
+
+		await applyDedupHit(item, undefined, { quantity: '2', note: 'hell' });
+
+		expect(await db.items.get(item.id)).toMatchObject({ quantity: '2', note: 'hell' });
+		expect(showToast.mock.calls.at(-1)?.[0]).toBe(
+			t('add_dedup_quantity_note', { name: 'Brot', quantity: '2' })
+		);
+		await lastUndo()();
+		expect(await db.items.get(item.id)).toMatchObject({ quantity: '1', note: null });
+	});
+
+	it('brings a bought row back with it instead of the old one', async () => {
+		const item = await seed({
+			name: 'Milch',
+			note: 'bio',
+			checked: true,
+			checked_at: BOUGHT,
+			last_bought_at: BOUGHT
+		});
+
+		await applyDedupHit(item, undefined, { quantity: '', note: 'fettarm' });
+
+		expect(await db.items.get(item.id)).toMatchObject({ checked: false, note: 'fettarm' });
+		await lastUndo()();
+		expect((await db.items.get(item.id))?.note).toBe('bio');
+	});
+});
+
 // [D-285] An amount typed with the name is set on the row it finds.
 describe('applyDedupHit with a typed quantity', () => {
 	it('sets it on a row that is on the list, and the undo puts the old one back', async () => {
 		const item = await seed({ name: 'Brot', quantity: '1' });
 
-		await applyDedupHit(item, undefined, '2');
+		await applyDedupHit(item, undefined, { quantity: '2', note: '' });
 
 		expect((await db.items.get(item.id))?.quantity).toBe('2');
 		expect(showToast.mock.calls.at(-1)?.[0]).toBe(
@@ -456,7 +498,7 @@ describe('applyDedupHit with a typed quantity', () => {
 	it('writes nothing when the row already has that quantity', async () => {
 		const item = await seed({ name: 'Brot', quantity: '2' });
 
-		await applyDedupHit(item, undefined, '2');
+		await applyDedupHit(item, undefined, { quantity: '2', note: '' });
 
 		expect(await opFor(item.id)).toHaveLength(0);
 		expect(showToast.mock.calls.at(-1)?.[0]).toBe(t('add_dedup_active', { name: 'Brot' }));
@@ -472,7 +514,7 @@ describe('applyDedupHit with a typed quantity', () => {
 			last_bought_at: BOUGHT
 		});
 
-		await applyDedupHit(item, undefined, '2 l');
+		await applyDedupHit(item, undefined, { quantity: '2 l', note: '' });
 
 		const row = await db.items.get(item.id);
 		expect(row?.checked).toBe(false);
