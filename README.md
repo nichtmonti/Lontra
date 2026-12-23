@@ -44,7 +44,7 @@ memory.
 
 ## What it does
 
-- **Made for the store.** Big tiles grouped by aisle for checking off with one
+- **Made for the store.** Tiles grouped by aisle for checking off with one
   hand, and a separate view for planning. Each list has its own aisle order.
 - **Quick adding.** Suggestions as you type, past items one tap away, and an
   optional barcode scanner backed by [Open Food Facts](https://world.openfoodfacts.org).

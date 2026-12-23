@@ -12,7 +12,8 @@
 	import { listCategories, listCounts, listShopRows } from '#lib/state/data.js';
 	import { templateLookup as templates } from '#lib/state/template-lookup.js';
 	import { recentlyChecked, tripEndsAt } from '#lib/sorting.js';
-	import { toggleChecked } from '#lib/actions/items.js';
+	import { setChecked, toggleChecked } from '#lib/actions/items.js';
+	import { displayName } from '#lib/item-name.js';
 	import { uiDensity, itemSort } from '#lib/state/prefs.js';
 	import { itemSortOrDefault } from '#lib/sorting.js';
 	import { shopFocusRequested } from '#lib/state/add-focus.js';
@@ -27,7 +28,7 @@
 	import PrevItemsLink from '#lib/components/common/PrevItemsLink.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import { SvelteSet } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { createTapGuard, noteMoved, tapPoint } from './tap-guard';
 	import { focusNeighbour, neighbourOf } from '#lib/components/common/focus-neighbour.js';
 
@@ -66,13 +67,14 @@
 	// leaves at once.
 	let holds = $derived(!rows && sort === 'category');
 	// The items seen open on this screen and not put away since: whoever ticks
-	// one, it stays. Leaving the screen lets go of them all.
-	const here = new SvelteSet<string>();
+	// one, it stays. Leaving the screen lets go of them all. Each with the
+	// purchase date it had, which taking a tick back restores ([D-303]).
+	const here = new SvelteMap<string, string | null>();
 	$effect.pre(() => {
 		const open = unchecked;
 		const gone = holds ? [] : done;
 		untrack(() => {
-			for (const item of open) here.add(item.id);
+			for (const item of open) here.set(item.id, item.last_bought_at);
 			for (const item of gone) here.delete(item.id);
 		});
 	});
@@ -91,8 +93,8 @@
 				preventScroll: true
 			});
 		}
-		// What stands below, in its column and under the aisles, slides up, for longer than a tile's own slide: no tap
-		// on it counts meanwhile ([D-213]).
+		// What stands below, in its column and under the aisles, slides up, for
+		// longer than a tile's own slide: no tap on it counts meanwhile ([D-213]).
 		const at = performance.now() + dur(AISLE_FOLD_MS) - ROW_FLIP_MS;
 		for (const el of root?.querySelectorAll('.tile-wrap, .done-row') ?? [])
 			if (
@@ -114,15 +116,28 @@
 		const button = event.currentTarget;
 		const tile = button instanceof HTMLElement ? button.closest('[data-item]') : null;
 		if (!acceptTap(tapPoint(event), tile)) return;
-		// Where a ticked tile leaves the grid, its focus goes to the tile that takes
+		if (holds) {
+			void tickInPlace(item);
+			return;
+		}
+		// The ticked tile leaves the grid: its focus goes to the tile that takes
 		// its place, else the one before, else "edit list".
-		if (!holds)
-			focusNeighbour(event, {
-				within: (row) => row.closest('.shop-items'),
-				rows: '.tile-check',
-				fallback: () => addButton
-			});
+		focusNeighbour(event, {
+			within: (row) => row.closest('.shop-items'),
+			rows: '.tile-check',
+			fallback: () => addButton
+		});
 		void toggleChecked(item);
+	}
+
+	// A tile that keeps its place is its own undo, so no toast covers the ones
+	// below ([D-379]); a screen reader still hears what the tap did.
+	let spoken = $state('');
+	async function tickInPlace(item: Item): Promise<void> {
+		const ticked = !item.checked;
+		await setChecked(item, ticked, { notBought: true, boughtBefore: here.get(item.id) });
+		const name = displayName(item);
+		spoken = ticked ? t('history_toast_checked', { name }) : t('history_toast_restored', { name });
 	}
 
 	let addButton = $state<HTMLElement | null>(null);
@@ -142,6 +157,7 @@
 </script>
 
 <div bind:this={root} tabindex="-1" class="shop-view flex flex-col outline-none">
+	<p class="sr-only" role="status">{spoken}</p>
 	<ShopItems
 		loaded={itemsLoaded}
 		hasAny={hasAnyItems}

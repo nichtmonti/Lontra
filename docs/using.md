@@ -67,8 +67,9 @@ the top of the list.
   quantity, and what follows a comma its note: “milk, organic”. Things you
   bought before are one tap away, and the barcode button scans a product.
 - **Details:** tap an item in "Editing" for its quantity, a note and its aisle.
-- **Undo:** every check-off, removal and add shows an undo arrow for a
-  moment, and an add a pencil beside it, which opens the new item.
+- **Undo:** tap a checked-off tile again. Where an item leaves its place, as
+  when you remove one, an undo arrow shows for a moment; an add has a pencil
+  beside it, which opens the new item.
 - **Previous items:** checked-off items stay under the list while you shop,
   and move to "Previous items" three hours after the last check-off, ready to put back
   on the list next time.

@@ -628,7 +628,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 
 **Empty states.** With every item checked, the list view shows an all-done line above the previous-items door. With no items, it points at the add field. (No lists: [§9.3].)
 
-**Undo toast.** One **ephemeral**, self-dismissing toast (not persisted, not synced, apart from the sync chip, [§12.1]) that reverses the **last** check-off, restore, remove or re-add in one tap ([D-213]). After an add it also opens the item's sheet ([D-373]). A failure of something the user asked for takes the same slot with a red icon ([D-332]).
+**Undo toast.** One **ephemeral**, self-dismissing toast (not persisted, not synced, apart from the sync chip, [§12.1]) that reverses the **last** check-off, restore, remove or re-add in one tap ([D-213]). A tick in category order shows none, since the item keeps its place and a second tap takes it back ([D-379]). After an add it also opens the item's sheet ([D-373]). A failure of something the user asked for takes the same slot with a red icon ([D-332]).
 - Undoing a remove clears the tombstone ([§8.2]). A remove of a remembered purchase says it stays under „Frühere Artikel“ ([D-18]).
 - Undoing a re-add from history tombstones the row, so it returns to „Frühere Artikel“ with its purchase date intact (`checked_at`/`last_bought_at` are server-stamped, [D-26]). Only undoing a restore of this trip's check-off re-checks.
 
@@ -1122,3 +1122,4 @@ The standing rules it set are in [§14].
 [D-374]: decisions.md#D-374
 [D-377]: decisions.md#D-377
 [D-378]: decisions.md#D-378
+[D-379]: decisions.md#D-379

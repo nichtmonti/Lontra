@@ -282,6 +282,7 @@ An entry says what holds now: the rule, why, and what was chosen against. A deci
 | [D-376] | The item sheet's aisle grid picks the row length that leaves its last row fullest |  |
 | [D-377] | The shop's tiles are labels of snapping widths, and a finished aisle counts down before it leaves |  |
 | [D-378] | On a wide screen the shop's aisles are cards side by side |  |
+| [D-379] | A toast follows a tap only when what was tapped goes away, or changed out of sight |  |
 
 <!-- decisions-index:end -->
 
@@ -865,6 +866,8 @@ The `HEALTHCHECK` is `/shoppinglist healthcheck`, since the image has no shell o
 <a id="D-374"></a>**[D-374] The app leads from „Bearbeiten“ to „Einkaufen“ (2026-12).** New users removed what they had bought. Adding needs „Bearbeiten“, the last view stuck, and its tab carried the ticks, so they stood in the shop with rows that open and a trash button. **The tab's icon is a pencil**, as on „Liste bearbeiten“. **The choice of „Bearbeiten“ lapses** once the app was left for a trip's pause (`TRIP_GAP_MS`, three hours): a list with something to buy then opens in „Einkaufen“, an empty one stays where it can be filled. Time spent in the app never ends it, nor does „Einkaufen“ lapse. **„Einkaufen gehen“** stands under the rows as „Liste bearbeiten“ does under the tiles. *Rejected:* „Gekauft“ beside a removal's undo (a second button, and the toast wraps); an intro tour (tapped away); checkboxes in „Bearbeiten“ (blurs the split, and a tap while planning would tick); asking after several removals (late, and a guess). ([§9.1], [D-83], [D-101], [D-213], [D-276], [D-289])
 
 <a id="D-375"></a>**[D-375] The toast has a green edge, icon buttons, and a tick when something was checked off or added (2026-12).** It lay on tiles of its own colour, told apart by a hairline and a faint shadow, and was missed. **The edge is 2px in `--primary-text`**, the line green, which stays bright on the dark theme, over a deeper shadow, the toast's alone. **A failure's edge is `--danger`**, since green would say it worked. **Its buttons are icons**, the undo arrow and the pencil, so „Bearbeiten“ and „Rückgängig“ stand beside the words on one line in German; the words stay their accessible names. **The tick** marks what put something on the list or checked it off; a removal, a hint or a notice has none. Its place is unchanged ([D-213], [D-332]). *Rejected:* one icon beside one word (inconsistent); from a live comparison, the inverted toast (dark on light and the reverse; the most visible, but louder than the app); soft green (means chosen, [D-281], and all but vanishes in the dark theme). ([§9.1], [D-114], [D-213], [D-332])
+
+<a id="D-379"></a>**[D-379] A toast follows a tap only when what was tapped goes away, or changed out of sight (2026-12).** A ticked tile in category order keeps its place, and a second tap takes the tick back ([D-377]), so its toast only covered the lowest tiles for seven seconds an item. **Ticking there, and taking it back, shows none**; a screen reader hears the same words from a status line. Every other undo stays: in „Liste“ and A–Z a ticked item leaves at once, one restored from „Erledigt“ goes to its aisle, often off screen, a removal is gone, an add lands anywhere on a long list and may replace a quantity or note, and a hidden aisle or suggestion comes back only in another screen. *Rejected:* no toast for any tick (in „Liste“ the next row slides under the finger); a toast when a finished aisle folds away (its header said so for five seconds, and the items are a tap away under „Erledigt“). ([§9.1], [D-213], [D-303], [D-375])
 
 <a id="D-378"></a>**[D-378] On a wide screen the shop's aisles are cards side by side (2026-12).** Across a laptop each aisle's header ran the full width over two or three labels, so most of the window was empty bands.
 
@@ -1474,3 +1477,4 @@ The list route writes `local_name` on the caller's own membership, under the sha
 [D-376]: #D-376
 [D-377]: #D-377
 [D-378]: #D-378
+[D-379]: #D-379

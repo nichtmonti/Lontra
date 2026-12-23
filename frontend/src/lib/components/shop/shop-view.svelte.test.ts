@@ -8,6 +8,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toast } from 'svelte-sonner';
 import { db } from '#lib/db.js';
 import { t } from '#lib/i18n/index.js';
 import { itemSort } from '#lib/state/prefs.js';
@@ -791,6 +792,53 @@ describe('ShopView — what a shopper hears and taps ([D-213])', () => {
 		expect(
 			await screen.findByRole('button', { name: t('shop_restore_tile', { name: 'Milch, 1 l' }) })
 		).toBeDefined();
+	});
+
+	it('a tick that keeps its place shows no toast, is spoken, and a second tap takes it back whole ([D-379])', async () => {
+		toast.dismiss();
+		const cat = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 1 });
+		const bought = daysAgo(9);
+		const item = makeItem({
+			list: LIST_ID,
+			name: 'Milch',
+			category_key: cat.id,
+			last_bought_at: bought
+		});
+		await seedList({ listId: LIST_ID, items: [item], categories: [cat] });
+		render(ShopView, { props: { listId: LIST_ID } });
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Milch, abhaken' }));
+		await screen.findByText('„Milch“ abgehakt');
+		expect(toast.getActiveToasts()).toHaveLength(0);
+		expect((await db.items.get(item.id))?.last_bought_at).not.toBe(bought);
+
+		await fireEvent.click(
+			await screen.findByRole('button', { name: 'Milch, wieder auf die Liste' })
+		);
+		await screen.findByText('„Milch“ wieder auf der Liste');
+		expect(toast.getActiveToasts()).toHaveLength(0);
+		expect(await db.items.get(item.id)).toMatchObject({ checked: false, last_bought_at: bought });
+	});
+
+	it.each(['A–Z', '„Liste“'])('%s: a tick leaves at once, so its toast stays', async (mode) => {
+		toast.dismiss();
+		if (mode === 'A–Z') await itemSort.set('az');
+		else await db.meta.put({ key: 'ui_density', value: 'list' });
+		const cat = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 1 });
+		const item = makeItem({ list: LIST_ID, name: 'Milch', category_key: cat.id });
+		await seedList({ listId: LIST_ID, items: [item], categories: [cat] });
+		render(ShopView, { props: { listId: LIST_ID } });
+
+		// The stored setting arrives after the first render. A row's label names
+		// its aisle too ([D-313]).
+		await waitFor(() => {
+			const shape = document.querySelector('[data-testid="tile"]')?.getAttribute('data-shape');
+			expect(shape).toBe(mode === 'A–Z' ? 'label' : 'row');
+		});
+		await fireEvent.click(screen.getByRole('button', { name: /^Milch.*abhaken$/ }));
+		await waitFor(() => expect(toast.getActiveToasts()).toHaveLength(1));
+		toast.dismiss();
+		await itemSort.set('category');
 	});
 
 	it('drops a second tap on the spot a tile just left, and only that one', async () => {
