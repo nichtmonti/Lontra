@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { appServer, basePort, INVITE_PORT, inviteOnlyServer, LOCALE } from './server';
+import { appServer, basePort, INVITE_PORT, inviteOnlyServer, LOCALE, TRACE } from './server';
 
 // The functional E2E suite (docs/internals/design.md §14 layer 4). Chromium only: the passkey
 // ceremonies use Chromium's CDP virtual authenticator (tests/helpers.ts).
@@ -22,7 +22,7 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		locale: LOCALE,
-		trace: 'retain-on-failure'
+		trace: TRACE
 	},
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { appServer, basePort, LOCALE } from '../server';
+import { appServer, basePort, LOCALE, TRACE } from '../server';
 
 // The demo build's harness ([D-234]): a visitor's way in, the example list,
 // a second visitor joining through an invite, sign-out and an expired demo,
@@ -41,7 +41,7 @@ export default defineConfig({
 	],
 	use: {
 		locale: LOCALE,
-		trace: 'retain-on-failure'
+		trace: TRACE
 	},
 	projects: [
 		{

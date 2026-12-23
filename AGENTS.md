@@ -207,7 +207,7 @@ stored.
 
 A failed or timed-out test in the functional, arch, OIDC or demo suite writes
 `page-diagnosis.md` next to Playwright's `error-context.md` ([D-247]); CI
-prints both. The functional, OIDC and demo
+prints both. Outside CI, the functional, OIDC, upgrade and demo
 suites also keep the failed test's `trace.zip` (`npx playwright show-trace`).
 
 **The integration project has two layers, and only one may know the

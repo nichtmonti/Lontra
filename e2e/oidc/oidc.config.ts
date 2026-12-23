@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { appServer as baseAppServer, basePort, LOCALE } from '../server';
+import { appServer as baseAppServer, basePort, LOCALE, TRACE } from '../server';
 import { dexServer } from './dex-server';
 
 // OIDC harness config (§5.9, [D-76], [D-25], [D-154]): the sign-in, link and
@@ -76,7 +76,7 @@ export default defineConfig({
 	],
 	use: {
 		locale: LOCALE,
-		trace: 'retain-on-failure'
+		trace: TRACE
 	},
 	projects: [
 		{

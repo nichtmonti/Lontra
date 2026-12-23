@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { basePort, LOCALE } from '../server';
+import { basePort, LOCALE, TRACE } from '../server';
 
 // The upgrade harness: a device and a database of the previous release are
 // updated to this build, and nothing either was holding is lost.
@@ -25,7 +25,7 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		locale: LOCALE,
-		trace: 'retain-on-failure'
+		trace: TRACE
 	},
 	projects: [{ name: 'upgrade-chromium', use: { ...devices['Desktop Chrome'] } }]
 });

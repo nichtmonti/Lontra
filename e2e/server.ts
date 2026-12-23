@@ -112,3 +112,7 @@ export const SUPERUSER = { email: 'e2e@example.invalid', password: 'e2e-photo-se
 // detection path with a real browser locale. locale.spec.ts overrides it per
 // test to cover English.
 export const LOCALE = 'de-DE';
+
+// Playwright records every test's trace to keep a failed one's. CI's server
+// keeps no artifacts, so there nobody could open it ([D-247]).
+export const TRACE = process.env.CI ? 'off' : 'retain-on-failure';
