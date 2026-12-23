@@ -21,12 +21,12 @@ async function middleOf(target: Locator): Promise<number> {
  *  begun when this resolves; the result reads what it met. */
 async function watchFade(toast: Locator): Promise<() => Promise<string>> {
 	const met = await toast.evaluateHandle((el) => {
-		const box = el.querySelector('[data-button]:not([data-cancel])')!.getBoundingClientRect();
-		const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
 		const seen = { what: '' };
 		new MutationObserver(() => {
 			if (seen.what || el.dataset.removed !== 'true') return;
-			const hit = document.elementFromPoint(...at);
+			// Where the button is now: the toast was still sliding in before.
+			const box = el.querySelector('[data-button]:not([data-cancel])')!.getBoundingClientRect();
+			const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
 			if (hit?.closest('[data-button]')) seen.what = 'its button';
 			else seen.what = hit && el.contains(hit) ? 'the toast' : 'what lies below';
 		}).observe(el, { attributes: true, attributeFilter: ['data-removed'] });
