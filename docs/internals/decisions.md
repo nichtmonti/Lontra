@@ -280,6 +280,7 @@ An entry says what holds now: the rule, why, and what was chosen against. A deci
 | [D-373] | The add field takes a note, shows what the list has, and leads to the item |  |
 | [D-374] | The app leads from „Bearbeiten“ to „Einkaufen“ |  |
 | [D-375] | The toast has a green edge, icon buttons, and a tick when something was checked off or added |  |
+| [D-376] | The item sheet's aisle grid picks the row length that leaves its last row fullest |  |
 
 <!-- decisions-index:end -->
 
@@ -864,6 +865,8 @@ The `HEALTHCHECK` is `/shoppinglist healthcheck`, since the image has no shell o
 <a id="D-374"></a>**[D-374] The app leads from „Bearbeiten“ to „Einkaufen“ (2026-12).** New users removed what they had bought. Adding needs „Bearbeiten“, the last view stuck, and its tab carried the ticks, so they stood in the shop with rows that open and a trash button. **The tab's icon is a pencil**, as on „Liste bearbeiten“. **The choice of „Bearbeiten“ lapses** once the app was left for a trip's pause (`TRIP_GAP_MS`, three hours): a list with something to buy then opens in „Einkaufen“, an empty one stays where it can be filled. Time spent in the app never ends it, nor does „Einkaufen“ lapse. **„Einkaufen gehen“** stands under the rows as „Liste bearbeiten“ does under the tiles. *Rejected:* „Gekauft“ beside a removal's undo (a second button, and the toast wraps); an intro tour (tapped away); checkboxes in „Bearbeiten“ (blurs the split, and a tap while planning would tick); asking after several removals (late, and a guess). ([§9.1], [D-83], [D-101], [D-213], [D-276], [D-289])
 
 <a id="D-375"></a>**[D-375] The toast has a green edge, icon buttons, and a tick when something was checked off or added (2026-12).** It lay on tiles of its own colour, told apart by a hairline and a faint shadow, and was missed. **The edge is 2px in `--primary-text`**, the line green, which stays bright on the dark theme, over a deeper shadow, the toast's alone. **A failure's edge is `--danger`**, since green would say it worked. **Its buttons are icons**, the undo arrow and the pencil, so „Bearbeiten“ and „Rückgängig“ stand beside the words on one line in German; the words stay their accessible names. **The tick** marks what put something on the list or checked it off; a removal, a hint or a notice has none. Its place is unchanged ([D-213], [D-332]). *Rejected:* one icon beside one word (inconsistent); from a live comparison, the inverted toast (dark on light and the reverse; the most visible, but louder than the app); soft green (means chosen, [D-281], and all but vanishes in the dark theme). ([§9.1], [D-114], [D-213], [D-332])
+
+<a id="D-376"></a>**[D-376] The item sheet's aisle grid picks the row length that leaves its last row fullest (2026-12).** It took as many columns as fit, so 18 aisles stood 10 and 8 on a desktop and 6, 6, 6 on a phone. A list's count varies, since aisles can be added and hidden, so no fixed number suits. `evenColumns` tries every number from 70% of what fits up to all of it, takes the one with the fewest gaps in the last row, and the larger of two equals; the tiles share the width. *Rejected:* an even grid at any price (21 aisles stood three to a row on a narrow phone); centring the last row (the icons no longer stand in columns); seven columns everywhere (even for 21 aisles only). ([§9.1], [D-319], [D-351], [D-359])
 
 <a id="D-305"></a>**[D-305] The add field shows an exact name once (2026-10).** The as-typed row leaves the dropdown when a suggestion is the typed name under `normalizeName`, as dedup compares (`typedRowName`): that suggestion adds the same item and is the top match ([§9]), so Enter keeps a candidate. Otherwise „coffee“ offers the dictionary's coffee and „Add “coffee““ in the same aisle, the same item twice. The row exists so a name no suggestion covers can be added by tap, and it still shows for every other text. *Rejected:* hiding the suggestion instead (it carries the dictionary's spelling and aisle, and a list pick its last-bought date).
 
@@ -1456,3 +1459,4 @@ The list route writes `local_name` on the caller's own membership, under the sha
 [D-373]: #D-373
 [D-374]: #D-374
 [D-375]: #D-375
+[D-376]: #D-376

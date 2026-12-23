@@ -837,6 +837,9 @@ html[data-display-size='150'] {
 	font-size: var(--size-meta);
 	inline-size: fit-content;
 	max-inline-size: min(var(--width), calc(100vw - 32px));
+	/* Both insets, or the margins have nothing to centre in: sonner sets them
+	   on a phone alone. */
+	inset-inline: 0;
 	margin-inline: auto;
 	padding: 6px 6px 6px 14px;
 	gap: 8px;

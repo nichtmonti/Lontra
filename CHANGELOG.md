@@ -15,8 +15,9 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 - **See what is already on the list before you add it.** A suggestion that is there says "On the list" and shows its quantity and note. If what you typed would replace either, you see the old value crossed out and the new one ([D-373]).
 - **“Apples” no longer turns into applesauce.** Typing a plural the app does not know now adds what you typed. If the singular is on the list, the suggestion says so ([D-373]).
 - **Pack sizes are one amount.** “4 x 500 g yogurt” gives the quantity “4 x 500 g”, before or after the name and in an imported list ([D-285]).
-- **The message at the bottom is centred on a phone.** It stood a little to the right ([D-213]).
+- **The message at the bottom is centred.** It stood a little to the right on a phone and to the left on a wide screen ([D-213]).
 - **The message at the bottom is easier to see.** It has a green edge, and a tick when something was checked off or added; a failure's edge is red. "Undo" and "Edit" are now icons, so it stays on one line. Its text is in the app's own font ([D-375]).
+- **The category icons stand in even rows.** On a wide screen, an item's last row of icons came out short; the number per row now follows how many there are ([D-376]).
 - **The way to "Shopping" is easier to find.** "Go shopping" stands under the items in "Editing", whose tab now shows a pencil. After three hours away, a list with something to buy opens in "Shopping" ([D-374]).
 - **Updated dictionary.** The add field no longer swaps some names for a similar product: “Rapsöl” was suggested as “Speiseöl”, “ibuprofen” as “pain relievers”. Such names are now items of their own, in German and English, and more items, spellings and frozen goods are recognised ([D-24]).
 
@@ -1189,3 +1190,4 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-373]: docs/internals/decisions.md#D-373
 [D-374]: docs/internals/decisions.md#D-374
 [D-375]: docs/internals/decisions.md#D-375
+[D-376]: docs/internals/decisions.md#D-376

@@ -30,6 +30,7 @@
 	import CategoryIcon from '#lib/components/common/CategoryIcon.svelte';
 	import ProductMedia from '#lib/components/common/ProductMedia.svelte';
 	import { PickerTile } from '#lib/components/ui/picker-tile/index.js';
+	import { evenColumns } from './even-columns.js';
 	import RemoveItemButton from './RemoveItemButton.svelte';
 	import Sheet from '#lib/components/ui/Sheet.svelte';
 	import { Kept } from '#lib/state/kept.svelte.js';
@@ -97,6 +98,14 @@
 
 	// The aisle picker: the list's visible categories, aisle order.
 	let pickerCategories = $derived(sortCategories(visibleCategories(categories), templates));
+	// Even rows at any width and count ([D-376]). A tile is at least 2.75rem
+	// wide, the gap 0.375rem.
+	let pickerWidth = $state(0);
+	let columns = $derived.by(() => {
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		const fit = Math.floor((pickerWidth / rem + 0.375) / 3.125);
+		return evenColumns(pickerCategories.length, fit);
+	});
 	// The grid's tiles are icons; the caption names the one chosen ([D-351]).
 	let chosenCategory = $derived(pickerCategories.find((c) => c.id === drafts.category));
 
@@ -229,28 +238,31 @@
 			{/if}
 			<!-- 24% of the aisle colour, not a chip's 14%: here the colour is half
 			     of what a tile says ([D-251]). -->
-			<RadioGroup.Root
-				value={drafts.category}
-				onValueChange={(v) => {
-					drafts.category = v;
-					if (item) void commit(item);
-				}}
-				aria-label={t('common_category')}
-				class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5"
-			>
-				{#each pickerCategories as cat (cat.id)}
-					{@const name = categoryName(cat, templates)}
-					<PickerTile
-						value={cat.id}
-						aria-label={name}
-						title={name}
-						class="cat-plate-24 grid h-11 place-items-center rounded-control border cat-border-28 hover:cat-border-55"
-						style={categoryStyle(cat.color)}
-					>
-						<CategoryIcon icon={cat.icon} chip={2.75} />
-					</PickerTile>
-				{/each}
-			</RadioGroup.Root>
+			<div bind:clientWidth={pickerWidth}>
+				<RadioGroup.Root
+					value={drafts.category}
+					onValueChange={(v) => {
+						drafts.category = v;
+						if (item) void commit(item);
+					}}
+					aria-label={t('common_category')}
+					class="grid grid-cols-[repeat(var(--columns),minmax(0,1fr))] gap-1.5"
+					style="--columns: {columns}"
+				>
+					{#each pickerCategories as cat (cat.id)}
+						{@const name = categoryName(cat, templates)}
+						<PickerTile
+							value={cat.id}
+							aria-label={name}
+							title={name}
+							class="cat-plate-24 grid h-11 place-items-center rounded-control border cat-border-28 hover:cat-border-55"
+							style={categoryStyle(cat.color)}
+						>
+							<CategoryIcon icon={cat.icon} chip={2.75} />
+						</PickerTile>
+					{/each}
+				</RadioGroup.Root>
+			</div>
 		</div>
 	{/if}
 </Sheet>

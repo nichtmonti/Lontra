@@ -16,3 +16,19 @@ test('„Einkaufen gehen“ leads from the rows to the tiles', async ({ page }) 
 	await expect(shop).toBeFocused();
 	await expect(shop.getByRole('button', { name: 'Brot, abhaken' })).toBeVisible();
 });
+
+test('the message stands in the middle of a wide window too', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await registerAccount(page, 'Nora');
+	await createList(page, 'Neu');
+	await openListView(page);
+	await addItemByTyping(page, 'Brot');
+	const toast = page.locator('[data-sonner-toast]');
+	await expect(toast).toBeVisible();
+	const off = await toast.evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		const list = el.parentElement!.getBoundingClientRect();
+		return Math.abs(box.left + box.width / 2 - (list.left + list.width / 2));
+	});
+	expect(off).toBeLessThan(1);
+});
