@@ -75,8 +75,8 @@
 {#snippet finish()}
 	{@const label = kept ? t('shop_aisle_hide') : t('shop_aisle_keep')}
 	<Button
-		variant="outline"
-		size="sm"
+		variant="category"
+		size="pill"
 		class="ms-auto"
 		aria-label={`${label}, ${title}`}
 		onclick={() => (kept ? putAway() : (kept = true))}

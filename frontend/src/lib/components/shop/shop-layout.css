@@ -81,7 +81,7 @@
 		position: absolute;
 		inset-inline: 0;
 		inset-block-end: 0;
-		block-size: 4px;
+		block-size: 2px;
 		background: var(--c, var(--primary-text));
 		scale: 0 1;
 		transform-origin: left;

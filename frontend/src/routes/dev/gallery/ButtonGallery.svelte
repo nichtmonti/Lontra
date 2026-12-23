@@ -36,12 +36,14 @@
 		ghost: ['Text: für den Rest. Drückt sich grau, denn zartes Grün heißt „gewählt“.', 'D-311'],
 		quiet: ['Leises Symbol: Werkzeug einer Zeile oder eines Blatts, nicht dessen Zweck.', 'D-311'],
 		'ghost-destructive': ['Rotes Wort: selten und wiederholbar.', 'D-280'],
+		category: ['Im Kopf eines Gangs, am Platz und im Aussehen der Anzahl.', 'D-380'],
 		destructive: ['Zartes Rot: lässt sich rückgängig machen oder wiederholen.', 'D-214'],
 		danger: ['Volles Rot: was nichts zurückbringt.', 'D-214']
 	};
 	const SIZES: Partial<Record<Size, string>> = {
 		default: '44px: jede Textschaltfläche, ob volle Breite oder eigene Breite.',
 		sm: '36px gemalt, 44px zum Tippen: nur in einer Zeile oder einem Feld.',
+		pill: '26px gemalt, 44px zum Tippen: Wörter in einem Gangkopf.',
 		icon: '40px gemalt, 48px zum Tippen.',
 		'icon-sm': '30px gemalt, 44px zum Tippen: Symbole in Zeilen.'
 	};

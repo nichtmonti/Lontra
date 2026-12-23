@@ -31,6 +31,10 @@
 				// than either destructive fill.
 				'ghost-destructive':
 					'text-danger hover:bg-danger-soft active:bg-danger-soft disabled:bg-transparent',
+				// In an aisle's header, in the count's place and look ([D-380]). A
+				// press firms its edge: a darker fill takes the words below AA.
+				category:
+					'cat-surface-14 cat-border-28 cat-text-65 hover:cat-border-55 active:cat-border-55',
 				// Two destructive strengths ([D-214]): the soft one for what can be
 				// undone or redone (remove a passkey, leave a shared list, unlink a
 				// login), the solid one for what nothing brings back (deleting the
@@ -48,6 +52,8 @@
 				// row or a field.
 				default: 'h-11 gap-1.5 px-2.5',
 				sm: "h-9 gap-1 px-2.5 text-meta [&_svg:not([class*='size-'])]:size-3.5 relative after:absolute after:inset-[-4px] after:content-['']",
+				// 26px painted, 44px to tap: words in a header band ([D-380]).
+				pill: 'relative h-6.5 rounded-full px-2.5 text-note hit-target',
 				// 40px painted, 48px tappable (WCAG 2.5.5) — the app's tap-target
 				// idiom across the whole scale ([D-56]); 40px painted ≥ 24px rule.
 				icon: "relative size-10 rounded-control after:absolute after:inset-[-4px] after:content-['']",
