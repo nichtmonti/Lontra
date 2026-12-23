@@ -497,10 +497,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/%40floating-ui/core@1.8.0",
+			"bom-ref": "pkg:npm/%40floating-ui/core@1.8.1",
 			"name": "@floating-ui/core",
-			"version": "1.8.0",
-			"purl": "pkg:npm/%40floating-ui/core@1.8.0",
+			"version": "1.8.1",
+			"purl": "pkg:npm/%40floating-ui/core@1.8.1",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -509,10 +509,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/%40floating-ui/dom@1.8.0",
+			"bom-ref": "pkg:npm/%40floating-ui/dom@1.8.1",
 			"name": "@floating-ui/dom",
-			"version": "1.8.0",
-			"purl": "pkg:npm/%40floating-ui/dom@1.8.0",
+			"version": "1.8.1",
+			"purl": "pkg:npm/%40floating-ui/dom@1.8.1",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -521,10 +521,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/%40floating-ui/utils@0.2.12",
+			"bom-ref": "pkg:npm/%40floating-ui/utils@0.2.13",
 			"name": "@floating-ui/utils",
-			"version": "0.2.12",
-			"purl": "pkg:npm/%40floating-ui/utils@0.2.12",
+			"version": "0.2.13",
+			"purl": "pkg:npm/%40floating-ui/utils@0.2.13",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -557,10 +557,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/%40lucide/svelte@1.91.0",
+			"bom-ref": "pkg:npm/%40lucide/svelte@1.94.0",
 			"name": "@lucide/svelte",
-			"version": "1.91.0",
-			"purl": "pkg:npm/%40lucide/svelte@1.91.0",
+			"version": "1.94.0",
+			"purl": "pkg:npm/%40lucide/svelte@1.94.0",
 			"licenses": [
 				{
 					"expression": "ISC AND MIT"
@@ -629,10 +629,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/bits-ui@2.24.1",
+			"bom-ref": "pkg:npm/bits-ui@2.24.3",
 			"name": "bits-ui",
-			"version": "2.24.1",
-			"purl": "pkg:npm/bits-ui@2.24.1",
+			"version": "2.24.3",
+			"purl": "pkg:npm/bits-ui@2.24.3",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -797,10 +797,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/svelte@5.60.2",
+			"bom-ref": "pkg:npm/svelte@5.62.0",
 			"name": "svelte",
-			"version": "5.60.2",
-			"purl": "pkg:npm/svelte@5.60.2",
+			"version": "5.62.0",
+			"purl": "pkg:npm/svelte@5.62.0",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -809,10 +809,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/svelte-dnd-action@0.9.81",
+			"bom-ref": "pkg:npm/svelte-dnd-action@0.9.82",
 			"name": "svelte-dnd-action",
-			"version": "0.9.81",
-			"purl": "pkg:npm/svelte-dnd-action@0.9.81",
+			"version": "0.9.82",
+			"purl": "pkg:npm/svelte-dnd-action@0.9.82",
 			"licenses": [
 				{
 					"expression": "MIT"
@@ -905,10 +905,10 @@
 		},
 		{
 			"type": "library",
-			"bom-ref": "pkg:npm/tw-animate-css@1.4.0",
+			"bom-ref": "pkg:npm/tw-animate-css@1.5.0",
 			"name": "tw-animate-css",
-			"version": "1.4.0",
-			"purl": "pkg:npm/tw-animate-css@1.4.0",
+			"version": "1.5.0",
+			"purl": "pkg:npm/tw-animate-css@1.5.0",
 			"licenses": [
 				{
 					"expression": "MIT"

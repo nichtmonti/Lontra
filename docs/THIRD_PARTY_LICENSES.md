@@ -84,18 +84,18 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 
 | Component | Version | License | Copyright |
 | --- | --- | --- | --- |
-| @floating-ui/core | 1.8.0 | MIT | Copyright (c) 2021-present Floating UI contributors |
-| @floating-ui/dom | 1.8.0 | MIT | Copyright (c) 2021-present Floating UI contributors |
-| @floating-ui/utils | 0.2.12 | MIT | Copyright (c) 2021-present Floating UI contributors |
+| @floating-ui/core | 1.8.1 | MIT | Copyright (c) 2021-present Floating UI contributors |
+| @floating-ui/dom | 1.8.1 | MIT | Copyright (c) 2021-present Floating UI contributors |
+| @floating-ui/utils | 0.2.13 | MIT | Copyright (c) 2021-present Floating UI contributors |
 | @fontsource-variable/readex-pro | 5.3.1 | OFL-1.1 | Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro) |
 | @inlang/paraglide-js | 3.5.1 | MIT | Copyright (c) 2026 General Translation, Inc. |
-| @lucide/svelte | 1.91.0 | ISC AND MIT | Copyright (c) 2026 Lucide Icons and Contributors<br>Copyright (c) 2013-present Cole Bemis |
+| @lucide/svelte | 1.94.0 | ISC AND MIT | Copyright (c) 2026 Lucide Icons and Contributors<br>Copyright (c) 2013-present Cole Bemis |
 | @simplewebauthn/browser | 14.2.0 | MIT | Copyright (c) 2020 Matthew Miller |
 | @sveltejs/kit | 3.5.3 | MIT | Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors) |
 | @use-gesture/core | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
 | @use-gesture/vanilla | 10.3.1 | MIT | Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com> |
 | barcode-detector | 3.2.6 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
-| bits-ui | 2.24.1 | MIT | Copyright (c) 2023 Hunter Johnston |
+| bits-ui | 2.24.3 | MIT | Copyright (c) 2023 Hunter Johnston |
 | clsx | 2.1.1 | MIT | Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com) |
 | devalue | 6.0.4 | MIT | Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors) |
 | dexie | 4.4.7 | Apache-2.0 | Copyright (c) 2014-2017 David Fahlander |
@@ -109,8 +109,8 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | runed | 0.25.0 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | runed | 0.35.1 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | style-to-object | 1.0.14 | MIT | Copyright (c) 2017 Menglin "Mark" Xu <mark@remarkablemark.org> |
-| svelte | 5.60.2 | MIT | Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors) |
-| svelte-dnd-action | 0.9.81 | MIT | Copyright (c) 2020 Isaac Hagoel |
+| svelte | 5.62.0 | MIT | Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors) |
+| svelte-dnd-action | 0.9.82 | MIT | Copyright (c) 2020 Isaac Hagoel |
 | svelte-sonner | 1.2.3 | MIT | Copyright (c) 2024 Robert Soriano |
 | svelte-toolbelt | 0.7.1 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
 | svelte-toolbelt | 0.10.7 | MIT | Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte><br>Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide> |
@@ -118,7 +118,7 @@ Components: 40 Go, 36 npm, 1 embedded in a listed package.
 | tailwind-merge | 3.7.3 | MIT | Copyright (c) 2021 Dany Castillo |
 | tailwind-variants | 4.1.0 | MIT | Copyright (c) 2020 Tailwind Variants |
 | tailwindcss | 4.3.5 | MIT | Copyright (c) Tailwind Labs, Inc. |
-| tw-animate-css | 1.4.0 | MIT | Copyright (c) 2025 Wombosvideo |
+| tw-animate-css | 1.5.0 | MIT | Copyright (c) 2025 Wombosvideo |
 | zxing-wasm | 3.1.9 | MIT | Copyright (c) 2023 Ze-Zheng Wu |
 
 ## Embedded in a listed package
@@ -3319,7 +3319,7 @@ uncontaminated with licensed code from other projects.
 
 Applies to:
 
-- @lucide/svelte 1.91.0 (LICENSE): Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis
+- @lucide/svelte 1.94.0 (LICENSE): Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis
 
 ```text
 ISC License
@@ -3441,26 +3441,26 @@ Applies to:
 - github.com/gabriel-vasile/mimetype v1.4.15 (LICENSE): Copyright (c) 2018 Gabriel Vasile
 - github.com/x448/float16 v0.8.4 (LICENSE): Copyright (c) 2019 Montgomery Edwards⁴⁴⁸ and Faye Amacker
 - modernc.org/sqlite v1.60.1 (LICENSE-SQLITE_VEC): Copyright (c) 2017 The Sqlite Authors. All rights reserved.; Copyright (c) 2005-2008  Dustin Sallings <dustin@spy.net>; Copyright (c) 2009,2014 Google Inc. All rights reserved.; Copyright (c) 2015 The Go Authors. All rights reserved.; Copyright (c) 2012 The Go Authors. All rights reserved.; Copyright (c) 2009 The Go Authors. All rights reserved.; Copyright 2009 The Go Authors.; Copyright (c) 2014 The CC Authors. All rights reserved.; Copyright (c) 2017 The CCGO Authors. All rights reserved.; Copyright (c) 2014 The fileutil Authors. All rights reserved.; Copyright (c) 2017 The Libc Authors. All rights reserved.; Copyright (c) 2014 The mathutil Authors. All rights reserved.; Copyright (c) 2014 The mersenne Authors. All rights reserved.; Copyright (c) 2017 The Memory Authors. All rights reserved.; Copyright (c) 2019 The Opt Authors. All rights reserved.; Copyright (c) 2014 The sortutil Authors. All rights reserved.; Copyright (c) 2014 The strutil Authors. All rights reserved.; Copyright (c) 2011, Evan Shaw <edsrzf@gmail.com>; Copyright (c) 2022 Nuno Cruces; Copyright (c) 2024 Alex Garcia; Copyright 2009-2017 Andrea Leofreddi <a.leofreddi@vleo.net>. All rights reserved.; Copyright (c) 2011 CZ.NIC z.s.p.o. All rights reserved.; Copyright (c) 2015 Chzyer; Copyright (c) 2014 HashiCorp, Inc.; Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>; Copyright (c) 2016 The GC Authors. All rights reserved.; Copyright (c) 2025 The goabi0 Authors. All rights reserved.; Copyright © 2005-2020 Rich Felker, et al.; Copyright © 1993,2004 Sun Microsystems or; Copyright © 2003-2011 David Schultz or; Copyright © 2003-2009 Steven G. Kargl or; Copyright © 2003-2009 Bruce D. Evans or; Copyright © 2008 Stephen L. Moshier or; Copyright © 2017-2018 Arm Limited; Copyright © 1999-2019, Arm Limited.; Copyright © 1994 David Burren. It is licensed under a BSD license.; Copyright (c) 2012 Dominik Honnef; Copyright (c) 2003-2025 Eelco Dolstra and the Nixpkgs/NixOS contributors
-- @floating-ui/core 1.8.0 (LICENSE): Copyright (c) 2021-present Floating UI contributors
-- @floating-ui/dom 1.8.0 (LICENSE): Copyright (c) 2021-present Floating UI contributors
-- @floating-ui/utils 0.2.12 (LICENSE): Copyright (c) 2021-present Floating UI contributors
+- @floating-ui/core 1.8.1 (LICENSE): Copyright (c) 2021-present Floating UI contributors
+- @floating-ui/dom 1.8.1 (LICENSE): Copyright (c) 2021-present Floating UI contributors
+- @floating-ui/utils 0.2.13 (LICENSE): Copyright (c) 2021-present Floating UI contributors
 - @inlang/paraglide-js 3.5.1 (LICENSE): Copyright (c) 2026 General Translation, Inc.
 - @simplewebauthn/browser 14.2.0 (LICENSE.md): Copyright (c) 2020 Matthew Miller
 - barcode-detector 3.2.6 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
-- bits-ui 2.24.1 (LICENSE): Copyright (c) 2023 Hunter Johnston
+- bits-ui 2.24.3 (LICENSE): Copyright (c) 2023 Hunter Johnston
 - clsx 2.1.1 (license): Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 - mode-watcher 1.1.0 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Svecosystem <https://github.com/svecosystem>
 - runed 0.23.4 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - runed 0.25.0 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - runed 0.35.1 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
-- svelte-dnd-action 0.9.81 (LICENSE): Copyright (c) 2020 Isaac Hagoel
+- svelte-dnd-action 0.9.82 (LICENSE): Copyright (c) 2020 Isaac Hagoel
 - svelte-sonner 1.2.3 (LICENSE): Copyright (c) 2024 Robert Soriano
 - svelte-toolbelt 0.7.1 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - svelte-toolbelt 0.10.7 (LICENSE): Copyright (c) 2024 Hunter Johnston <https://github.com/huntabyte>; Copyright (c) 2024 Thomas G. Lopes <https://github.com/tglide>
 - tailwind-merge 3.7.3 (LICENSE.md): Copyright (c) 2021 Dany Castillo
 - tailwind-variants 4.1.0 (LICENSE): Copyright (c) 2020 Tailwind Variants
 - tailwindcss 4.3.5 (LICENSE): Copyright (c) Tailwind Labs, Inc.
-- tw-animate-css 1.4.0 (LICENSE): Copyright (c) 2025 Wombosvideo
+- tw-animate-css 1.5.0 (LICENSE): Copyright (c) 2025 Wombosvideo
 - zxing-wasm 3.1.9 (LICENSE): Copyright (c) 2023 Ze-Zheng Wu
 
 ```text
@@ -3496,7 +3496,7 @@ Applies to:
 - @use-gesture/vanilla 10.3.1 (LICENSE): Copyright (c) 2018-present Paul Henschel <drcmda@gmail.com>
 - devalue 6.0.4 (LICENSE): Copyright (c) 2018-19 [these people](https://github.com/rich-harris/devalue/graphs/contributors)
 - qrcode-generator 2.0.4 (MIT terms): Copyright (c) 2009 Kazuhiko Arase
-- svelte 5.60.2 (LICENSE.md): Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
+- svelte 5.62.0 (LICENSE.md): Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
