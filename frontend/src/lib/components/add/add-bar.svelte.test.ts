@@ -1203,6 +1203,23 @@ describe('AddBar — a note after a comma, and editing the item just added', () 
 		expect(hide).toHaveBeenCalled();
 	});
 
+	it('adds the dictionary’s name for a plural it lists', async () => {
+		await seedList({ listId: LIST_ID });
+		await db.item_dictionary.bulkPut([
+			dict({ id: 'd-sausage', names_i18n: { de: ['Bratwurst', 'Bratwursts'] } })
+		]);
+		const { input } = await renderBar();
+		await openAndType(input, 'Bratwursts');
+		await waitFor(() =>
+			expect(document.querySelector('[data-ta-name="Bratwurst"][data-highlighted]')).not.toBeNull()
+		);
+		await enterSelectsTop(input);
+		await waitFor(async () => {
+			const rows = await db.items.where('list').equals(LIST_ID).toArray();
+			expect(rows.map((r) => r.name)).toEqual(['Bratwurst']);
+		});
+	});
+
 	it('adds an unlisted plural as typed, not the longer word it starts', async () => {
 		await seedList({ listId: LIST_ID });
 		await db.item_dictionary.bulkPut([

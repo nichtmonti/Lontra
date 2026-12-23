@@ -24,6 +24,7 @@ type SonnerToast = ReturnType<typeof vi.fn> & {
 	message: ReturnType<typeof vi.fn>;
 	promise: ReturnType<typeof vi.fn>;
 	custom: ReturnType<typeof vi.fn>;
+	getActiveToasts: ReturnType<typeof vi.fn>;
 };
 
 const { toastMock } = vi.hoisted(() => {
@@ -37,6 +38,7 @@ const { toastMock } = vi.hoisted(() => {
 	toastMock.message = vi.fn();
 	toastMock.promise = vi.fn();
 	toastMock.custom = vi.fn();
+	toastMock.getActiveToasts = vi.fn(() => []);
 	return { toastMock };
 });
 
@@ -58,8 +60,19 @@ describe('toast adapter over sonner', () => {
 		expect(toastMock.mock.calls[0][1].cancel).toEqual({ label: t('common_edit'), onClick: edit });
 
 		showToast('next');
+		toastMock.mockClear();
 		toastMock.dismiss.mockClear();
+		// Gone already: showing it once more would bring it back.
 		hide();
+		expect(toastMock).not.toHaveBeenCalled();
+		expect(toastMock.dismiss).not.toHaveBeenCalled();
+
+		toastMock.getActiveToasts.mockReturnValueOnce([{ id: 't-1' }]);
+		hide();
+		expect(toastMock).toHaveBeenCalledWith('added', {
+			id: 't-1',
+			classes: { toast: 'toast-typed-over' }
+		});
 		expect(toastMock.dismiss.mock.calls).toEqual([['t-1']]);
 	});
 

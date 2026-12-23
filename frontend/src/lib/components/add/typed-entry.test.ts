@@ -15,6 +15,8 @@ describe('typedEntry', () => {
 		['Milch, 2 l bio', 'Milch', '2 l', 'bio'],
 		['Milch, bio, 2 l', 'Milch', '2 l', 'bio'],
 		['Milch, 1,5 l, bio', 'Milch', '1,5 l', 'bio'],
+		['Milch, 4 x 500 ml', 'Milch', '4 x 500 ml', ''],
+		['Milch, bio 4x500 ml', 'Milch', '4x500 ml', 'bio'],
 		['Milch, 3,5 % Fett', 'Milch', '', '3,5 % Fett'],
 		['Mehl, Typ 405', 'Mehl', '', 'Typ 405'],
 		['Milch,', 'Milch', '', ''],
@@ -34,14 +36,18 @@ describe('typedEntry', () => {
 });
 
 describe('isPluralOfKnown', () => {
-	const words = new Set(['apple', 'tomate', 'ei']);
+	const words = new Set(['apple', 'tomate', 'ei', 'rosti', 'rostis']);
+	const listed = [
+		{ display: 'Rösti', key: 'rosti', slug: 'x', popularity: 1, forms: ['rosti', 'rostis'] }
+	];
 	it.each([
 		['Apples', true],
 		['Tomaten', true],
 		['apple', false],
 		['applesa', false],
-		['Eis', false]
+		['Eis', false],
+		['Röstis', false]
 	])('%s: %s', (name, expected) => {
-		expect(isPluralOfKnown(name, words, ['n', 'en', 'e', 's'])).toBe(expected);
+		expect(isPluralOfKnown(name, words, listed, ['n', 'en', 'e', 's'])).toBe(expected);
 	});
 });

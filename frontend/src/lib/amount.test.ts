@@ -17,13 +17,21 @@ describe('readTypedAmount', () => {
 		['Eier 10', 'Eier', '10'],
 		['Eier 10 Stück', 'Eier', '10 Stück'],
 		['Zwiebeln (3)', 'Zwiebeln', '3'],
+		['4 x 500 g Joghurt', 'Joghurt', '4 x 500 g'],
+		['4x500g Joghurt', 'Joghurt', '4x500g'],
+		['Joghurt 4 x 500 g', 'Joghurt', '4 x 500 g'],
+		['Cola 6×1,5 l', 'Cola', '6×1,5 l'],
+		['Joghurt (4 x 500 g)', 'Joghurt', '4 x 500 g'],
+		['4 x Milch', 'Milch', '4 x'],
+		['2 x 7up', '7up', '2 x'],
+		['Eier 1 ½', 'Eier', '1 ½'],
 		['  mil 2  ', 'mil', '2']
 	])('reads %j as %j with %j', (text, name, quantity) => {
 		expect(read(text)).toEqual({ name, quantity });
 	});
 
 	// Typed on the way to "500 g Gouda": no item is called "g" or "kg".
-	it.each(['500 g', '2 kg', '1 l', '3 Stk.', '2 x'])(
+	it.each(['500 g', '2 kg', '1 l', '3 Stk.', '2 x', '4 x 500', '4 x 500 g'])(
 		'leaves %j, an amount without its name, as typed',
 		(text) => {
 			expect(readTypedAmount(text, nothingKnown)).toEqual({ name: text, quantity: '' });
@@ -52,6 +60,10 @@ describe('readTypedAmount', () => {
 });
 
 describe('splitQuantity', () => {
+	it('reads packs as one amount', () => {
+		expect(splitQuantity('4 x 500 g Joghurt')).toEqual({ name: 'Joghurt', quantity: '4 x 500 g' });
+	});
+
 	it('reads no bare amount at the end: a line of an imported list keeps it', () => {
 		expect(splitQuantity('Milch 2 l')).toEqual({ name: 'Milch 2 l', quantity: '' });
 	});

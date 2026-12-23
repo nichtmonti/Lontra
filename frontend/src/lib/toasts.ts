@@ -14,7 +14,8 @@ let current: string | number | undefined;
 
 /** Show a toast, replacing the one in this slot (§9.1 newest-wins). `edit`
  *  opens what the message is about, before the undo in Sonner's own second
- *  button. Returns what hides this toast early. */
+ *  button. Returns what hides this toast once the user types on: it lets taps
+ *  through from then (`app.css`). */
 export function showToast(
 	message: string,
 	undo?: () => void | Promise<void>,
@@ -32,7 +33,12 @@ export function showToast(
 		cancel: edit ? { label: t('common_edit'), onClick: edit } : undefined
 	});
 	current = id;
-	return () => void toast.dismiss(id);
+	return () => {
+		// Sonner would show a toast that is gone anew.
+		if (!toast.getActiveToasts().some((shown) => shown.id === id)) return;
+		toast(message, { id, classes: { toast: 'toast-typed-over' } });
+		toast.dismiss(id);
+	};
 }
 
 /** A failure of what the user asked for: showToast's slot, with the red

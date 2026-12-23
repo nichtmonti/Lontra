@@ -149,14 +149,18 @@ export function withTypedCandidate(
 /**
  * Whether the typed name is the plural of a known one the dictionary does not
  * list ("apples", "Tomaten"). It is a whole word then, not the start of
- * "applesauce" or "Tomatensauce", which would be the top match otherwise.
+ * "applesauce" or "Tomatensauce", which would be the top match otherwise. A
+ * plural the dictionary lists ("Röstis") is its entry's name.
  */
 export function isPluralOfKnown(
 	typedName: string,
 	known: Set<string>,
+	dictIndex: DictIndexEntry[],
 	plurals: readonly string[]
 ): boolean {
-	return singularsOf(typedName, plurals).some((singular) => known.has(singular));
+	if (!singularsOf(typedName, plurals).some((singular) => known.has(singular))) return false;
+	const key = normalizeName(typedName);
+	return !dictIndex.some((entry) => entry.forms.includes(key));
 }
 
 /** The normalized words `name` may be the plural of. */

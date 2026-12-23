@@ -8,19 +8,24 @@ const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|\d+\/\d+|[½�
 // The units a German or English list writes after an amount. Case-insensitive,
 // a whole word, with an optional abbreviation dot.
 const UNIT = String.raw`(?:kg|kilo(?:s|gramm)?|g|gr|gramm|grams?|mg|l|ltr|liter|liters|litre|litres|ml|cl|dl|stk|stck|stück|st|pck|pkg|pkt|packung(?:en)?|päckchen|paket(?:e)?|pack(?:s)?|dose(?:n)?|fl|flasche(?:n)?|glas|gläser|becher|bund|btl|beutel|tüte(?:n)?|netz|kiste(?:n)?|kasten|rolle(?:n)?|tafel(?:n)?|kopf|köpfe|würfel|zehe(?:n)?|schale(?:n)?|scheibe(?:n)?|el|tl|prise(?:n)?|pc|pcs|piece(?:s)?|can(?:s)?|bottle(?:s)?|jar(?:s)?|bag(?:s)?|box(?:es)?|cartons?|heads?|bunch(?:es)?|loaf|loaves|dozen|tbsp|tsp|cup(?:s)?|oz|lb(?:s)?|pounds?|pints?|quarts?|qt|gallons?|x|×)`;
+// How many of the amount after it ("4 x 500 g"): only before one with a unit,
+// so "4 x Milch" and "2 x 7up" stay four and two of an item.
+const PACKS = String.raw`(?:\d+\s*[x×]\s*(?=${NUMBER}\s*${UNIT}(?![\p{L}\d])))?`;
 const LEADING_AMOUNT = new RegExp(
-	String.raw`^(${NUMBER})(?:\s*(${UNIT})(?![\p{L}\d])\.?)?\s+(.+)$`,
+	String.raw`^(${PACKS}${NUMBER})(?:\s*(${UNIT})(?![\p{L}\d])\.?)?\s+(.+)$`,
 	'iu'
 );
 // A unit with nothing after it: "500 g" is an amount still waiting for its
 // name, not 500 of an item called "g".
 const UNIT_ALONE = new RegExp(String.raw`^${UNIT}\.?$`, 'iu');
+// The same for packs, while they are typed: "4 x 500", "4 x 500 g".
+const PACKS_ALONE = new RegExp(String.raw`^\d+\s*[x×]\s*${NUMBER}(?:\s*${UNIT}\.?)?$`, 'iu');
 const BRACKETED_AMOUNT = new RegExp(
-	String.raw`^(.*\S)\s*\((${NUMBER}(?:\s*${UNIT}(?![\p{L}\d])\.?)?)\)$`,
+	String.raw`^(.*\S)\s*\((${PACKS}${NUMBER}(?:\s*${UNIT}(?![\p{L}\d])\.?)?)\)$`,
 	'iu'
 );
 const TRAILING_AMOUNT = new RegExp(
-	String.raw`^(.*\S)\s+(${NUMBER})(?:\s*(${UNIT})(?![\p{L}\d])\.?)?$`,
+	String.raw`^(.*?\S)\s+(${PACKS}${NUMBER})(?:\s*(${UNIT})(?![\p{L}\d])\.?)?$`,
 	'iu'
 );
 
@@ -51,6 +56,7 @@ function amountOk(amount: string, unit: string | undefined): boolean {
  * or start with a percent sign ("1,5 % Milch"), keeps its number.
  */
 export function splitQuantity(line: string): Amounted {
+	if (PACKS_ALONE.test(line)) return { name: line, quantity: '' };
 	const lead = LEADING_AMOUNT.exec(line);
 	if (lead) {
 		const [, amount, unit, rest] = lead;
@@ -80,7 +86,7 @@ export function splitQuantity(line: string): Amounted {
  */
 export function readTypedAmount(text: string, isKnownName: (name: string) => boolean): Amounted {
 	const line = text.trim();
-	if (!line || isKnownName(line)) return { name: line, quantity: '' };
+	if (!line || isKnownName(line) || PACKS_ALONE.test(line)) return { name: line, quantity: '' };
 	const split = splitQuantity(line);
 	if (split.quantity) return split;
 	const trail = TRAILING_AMOUNT.exec(line);

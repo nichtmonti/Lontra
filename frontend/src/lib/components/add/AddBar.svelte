@@ -132,7 +132,7 @@
 				typed.name,
 				corpus,
 				listContext,
-				isPluralOfKnown(typed.name, known, plurals)
+				isPluralOfKnown(typed.name, known, dictIndex, plurals)
 			),
 			openItems,
 			plurals
