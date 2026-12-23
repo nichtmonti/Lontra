@@ -562,12 +562,8 @@ describe('two clients against the real backend', () => {
 			]);
 			await alice.outbox.createRecord('items', listId, raced, { name: 'Butter' });
 			return {
-				items: items.map((r) =>
-					alice.record.normalizeItem(r as unknown as Record<string, unknown>)
-				),
-				categories: categories.map((r) =>
-					alice.record.normalizeCategory(r as unknown as Record<string, unknown>)
-				)
+				items: items.map((r) => alice.record.normalizeItem(r)),
+				categories: categories.map((r) => alice.record.normalizeCategory(r))
 			};
 		});
 
