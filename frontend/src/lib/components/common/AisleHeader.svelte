@@ -8,8 +8,8 @@
 
   Ruled above and below ([D-332]).
 
-  A finished aisle in the shop ([D-377]) wears a tick for its icon, a line
-  under its name and, for the count, its own control.
+  A finished aisle in the shop ([D-377]) wears a tick on its icon's corner
+  ([D-380]), a line under its name and, for the count, its own control.
 
   The count pill is cat-text-65, not -80: it stacks on the row's tint, and at
   80 several palette colours miss 4.5:1. design-tokens.test.ts pins the
@@ -52,16 +52,19 @@
 	)}
 	style={categoryStyle(color)}
 >
-	{#if done}
-		<span
-			class="grid size-6.5 flex-none place-items-center rounded-full bg-primary text-primary-foreground"
-			aria-hidden="true"
-		>
-			<Check class="size-4" strokeWidth={3} />
-		</span>
-	{:else}
+	<span class="relative flex-none">
 		<CategoryPlate {icon} size="head" band class="aisle-emoji" />
-	{/if}
+		{#if done}
+			<!-- Where a tile's ⓘ sits on its picture, ringed in the header's tint. -->
+			<span
+				class="aisle-done corner-mark absolute -inset-e-1 -bottom-1 size-3.5 bg-primary text-primary-foreground"
+				style="--mark-ground: color-mix(in srgb, var(--c, var(--primary-text)) 12%, var(--surface))"
+				aria-hidden="true"
+			>
+				<Check class="size-2.25" strokeWidth={4} />
+			</span>
+		{/if}
+	</span>
 	<!-- A real heading ([D-213]): screen readers jump group to group by it.
 	     Level 2 under the screen's own h1. -->
 	<div class="aisle-head-text min-w-0">

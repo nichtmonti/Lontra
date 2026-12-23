@@ -60,4 +60,13 @@ describe('AisleHeader', () => {
 		expect(head?.classList.contains('sticky')).toBe(false);
 		expect(container.querySelector('.cat-head-count')).toBeNull();
 	});
+
+	it('a finished aisle keeps its icon, with a tick on it ([D-380])', async () => {
+		const props = { title: 'Obst', icon: category.icon, color: category.color, count: 1 };
+		const { container, rerender } = render(AisleHeader, { props });
+		expect(container.querySelector('.aisle-done')).toBeNull();
+		await rerender({ ...props, done: true });
+		expect(container.querySelector('.aisle-done svg')).not.toBeNull();
+		expect(container.querySelector('.aisle-emoji img')).not.toBeNull();
+	});
 });
