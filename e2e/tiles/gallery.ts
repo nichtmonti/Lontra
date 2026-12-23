@@ -13,11 +13,11 @@ export interface GalleryQuery {
 	/** 'none' or a comparison id from comparisons.ts. */
 	compare?: string;
 	content?: 'everyday' | 'stress' | 'photos';
-	state?: 'normal' | 'done' | 'empty' | 'loading';
+	state?: 'normal' | 'ticked' | 'done' | 'empty' | 'loading';
 	kind?: 'mixed' | 'plain' | 'photo' | 'scan' | 'failed';
 	view?: OneOrMany<'shop' | 'list'>;
 	theme?: OneOrMany<'light' | 'dark'>;
-	density?: OneOrMany<'comfortable' | 'compact' | 'list'>;
+	density?: OneOrMany<'tiles' | 'list'>;
 	width?: number;
 	scale?: number;
 	locale?: 'de' | 'en';

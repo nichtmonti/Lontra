@@ -612,11 +612,11 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 **Item visuals.** A category's emoji and colour show on its header, on a list row's chip in A→Z, and on each list-density row ([D-37], [D-313]); emoji are OpenMoji artwork drawn through `CategoryIcon` ([D-180], [D-181]). The shop view shows an item's **product photo** (`image_url`, [§9.2]) or its name; the list view shows no photos. **An item reads in three tiers**, name over quantity over note, with no quantity under 13px and no note under 12px ([D-275]).
 
 **Shop view ([D-83]).**
-- **Tiles** under category headers in category order, or one flat locale-collated grid in A→Z. Two columns on phones, more as the viewport grows, up to the shell's cap — the widest iPad held landscape, 1376px ([D-49], [D-358]). On a tablet, sheets are cards and the view tabs keep a phone's width ([D-359]).
-- A device-local **density**, `meta.ui_density` (comfortable, compact or list, [D-313]), set in the sort menu ([D-271]); it changes neither colours nor check-off targets.
+- **Tiles** ([D-377]) under category headers in category order, or one flat locale-collated grid in A→Z: labels of one height, each as wide as its text needs in steps of a row, in lanes on a wide screen, up to the shell's cap — the widest iPad held landscape, 1376px ([D-49], [D-358]). On a tablet, sheets are cards and the view tabs keep a phone's width ([D-359]).
+- **„Kacheln“ or „Liste“**, `meta.ui_density` (tiles or list, [D-313]), is a device-local choice in the sort menu ([D-271]).
 - **A tile never drops a field**, only truncates it.
-- **The info door shows exactly while the tile hides something** the read-only details sheet would show: a cut name or note, a barcode, or (as a list-density row) a photo. The sheet shows image, barcode, quantity, category, note and attribution.
-- **A tile has one gesture, the tap**, which checks it off. Checked items move to a collapsible **„Erledigt“** section at the bottom (open by default), newest first; a tap there restores one. Each check raises the undo toast.
+- **The info door shows exactly while the tile hides something** the read-only details sheet would show: a cut name or note, a barcode, or a photo, which it shows only small. The sheet shows image, barcode, quantity, category, note and attribution.
+- **A tile has one gesture, the tap**, which checks it off. In category order a checked item keeps its place, struck out, and a second tap restores it; a finished category counts down five seconds, unless told to stay, and folds away. In A→Z and „Liste“ a checked item leaves at once. Checked items end in a collapsible **„Erledigt“** section at the bottom (open by default), newest first, where a tap restores one. Each check raises the undo toast.
 - **No adding or editing here**: „Liste bearbeiten“ opens the list view with the add field focused ([D-213]).
 
 **List view.**
@@ -1120,3 +1120,4 @@ The standing rules it set are in [§14].
 [D-371]: decisions.md#D-371
 [D-373]: decisions.md#D-373
 [D-374]: decisions.md#D-374
+[D-377]: decisions.md#D-377

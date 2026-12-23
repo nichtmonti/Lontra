@@ -272,7 +272,7 @@ describe('in-list shop-grid density', () => {
 		return current;
 	};
 
-	it('offers the three densities in the sort menu, comfortable chosen', async () => {
+	it('offers both displays in the sort menu, tiles chosen', async () => {
 		await renderLayout();
 		await fireEvent.click(await screen.findByTestId('item-sort'));
 
@@ -285,8 +285,7 @@ describe('in-list shop-grid density', () => {
 				.getAllByRole('menuitemradio')
 				.map((r) => [r.textContent?.trim(), r.getAttribute('aria-checked')])
 		).toEqual([
-			['Bequem', 'true'],
-			['Kompakt', 'false'],
+			['Kacheln', 'true'],
 			['Liste', 'false']
 		]);
 	});
@@ -305,7 +304,7 @@ describe('in-list shop-grid density', () => {
 		await fireEvent.click(await screen.findByTestId('item-sort'));
 
 		await screen.findByRole('menuitemradio', { name: 'A–Z' });
-		expect(screen.queryByRole('menuitemradio', { name: 'Kompakt' })).toBeNull();
+		expect(screen.queryByRole('menuitemradio', { name: 'Kacheln' })).toBeNull();
 		// One choice needs no heading.
 		expect(screen.queryByText('Sortierung')).toBeNull();
 	});

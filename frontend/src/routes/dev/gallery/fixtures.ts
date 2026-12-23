@@ -10,8 +10,7 @@ import seed from '../../../../../backend/seed/categories.json';
    the case, not a slice of its text. */
 
 /* A stand-in photo: a gradient plus a glyph, encoded inline. Real product
-   images are proxied through our own origin (§9.2 [D-21]); what matters for
-   layout is only that something opaque and mid-dark sits under the scrim. */
+   images are proxied through our own origin (§9.2 [D-21]). */
 function photo(from: string, to: string, glyph: string): string {
 	const svg =
 		`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">` +
@@ -26,8 +25,7 @@ function packagePhoto(width: number, height: number, background: string): string
 	return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${background}"/><rect x="10%" y="10%" width="80%" height="80%" rx="8" fill="#30744d"/><text x="50%" y="52%" text-anchor="middle" fill="white" font-family="sans-serif" font-size="22">BIO</text></svg>`)}`;
 }
 
-/* One flat colour, the whole picture: the worst packaging under the scrim
-   when white, with no darker shape to flatter the text above it. */
+/* One flat colour, the whole picture: white, it has no edge of its own. */
 function flatPhoto(width: number, height: number, background: string): string {
 	return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${background}"/></svg>`)}`;
 }
@@ -214,8 +212,6 @@ export const TEXT_CASES: readonly Case[] = [
 		item: { name: 'Superkalifragilistischexpialigetisch', quantity: '1 Pkg.' }
 	},
 	{
-		// At 390px a few pixels wider than a comfortable tile's line, which the
-		// padding the name may use ([D-83]) gives back.
 		id: 'near-fit',
 		label: 'knapp zu breit',
 		cat: 'others',
@@ -275,9 +271,6 @@ export const PHOTO_CASES: readonly Case[] = [
 		'photo',
 		packagePhoto(200, 240, 'none')
 	),
-	// A white picture under a name that wraps, at every density (a note
-	// would cut a compact name to one line): the top line is where the scrim
-	// is thinnest (tile-audit.spec.ts measures it).
 	photoCase(
 		'photo-white-wrap',
 		'Weiße Verpackung, zweizeiliger Name',
@@ -285,7 +278,6 @@ export const PHOTO_CASES: readonly Case[] = [
 		flatPhoto(240, 240, '#ffffff'),
 		{ item: { name: 'Weiße Verpackung, zweizeiliger Name', quantity: '1 Pkg.' } }
 	),
-	// Nothing below the name, no ⓘ: the name alone sits on the foot.
 	photoCase('photo-only', 'Nur Foto', 'photo', packagePhoto(240, 240, '#ffffff'), {
 		item: { name: 'Nur Foto' },
 		barcode: false
@@ -297,7 +289,7 @@ export const PHOTO_CASES: readonly Case[] = [
 /** Which cases a preview shows. */
 export type Content = 'everyday' | 'stress' | 'photos';
 /** The list's state around those cases. */
-export type ListState = 'normal' | 'done' | 'empty' | 'loading';
+export type ListState = 'normal' | 'ticked' | 'done' | 'empty' | 'loading';
 /** A kind for every case, or each case's own (`mixed`). */
 export type KindChoice = 'mixed' | Kind;
 
@@ -329,7 +321,8 @@ export type Fixture = { id: string; label: string; item: Item };
 export function fixtures(content: Content, state: ListState, kind: KindChoice): Fixture[] {
 	if (state === 'empty' || state === 'loading') return [];
 	const { cases, kinds } = CONTENT[content];
-	const checkedAt = state === 'done' ? new Date().toISOString() : null;
+	const checked = state === 'done' || state === 'ticked';
+	const checkedAt = checked ? new Date().toISOString() : null;
 	return cases.map((c) => ({
 		id: c.id,
 		label: c.label,
@@ -343,7 +336,7 @@ export function fixtures(content: Content, state: ListState, kind: KindChoice): 
 			quantity: c.item.quantity ?? '',
 			note: c.item.note ?? null,
 			category_key: c.cat,
-			checked: state === 'done',
+			checked,
 			checked_at: checkedAt,
 			last_bought_at: null,
 			...withKind(c, kinds && kind !== 'mixed' ? kind : (c.kind ?? 'plain')),

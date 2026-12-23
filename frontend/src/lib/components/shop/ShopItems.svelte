@@ -1,8 +1,9 @@
 <!--
   The shop view's item area (§9.1): loading and empty states, then the
-  unchecked items as tiles, in aisles or one A–Z grid; or, with `rows`, as
-  one run of rows in aisle order (or A–Z), each led by its category
-  ([D-313]). Shared by ShopView and /dev/gallery ([D-228]). The gallery harnesses find a cell by `data-item`.
+  items as labels of snapping widths ([D-377]), in aisles or one A–Z grid;
+  or, with `rows`, as one run of rows in aisle order (or A–Z), each led by
+  its category ([D-313]). Shared by ShopView and /dev/gallery ([D-228]). The
+  gallery harnesses find a cell by `data-item`.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -14,11 +15,13 @@
 	import { categoryName, categoryOf } from '#lib/categories.js';
 	import type { TileMark } from './tile-model';
 	import { dur, flipNear, ROW_FLIP_MS } from '#lib/state/motion.js';
-	import AisleHeader from '#lib/components/common/AisleHeader.svelte';
 	import EmptyState from '#lib/components/common/EmptyState.svelte';
 	import ViewEmptyState from '#lib/components/common/ViewEmptyState.svelte';
+	import ShopAisle from './ShopAisle.svelte';
 	import ShopTile from './ShopTile.svelte';
+	import { LANE_COLUMNS, lanesFor, snapSpans, textWidth, tileNeed, type TileFonts } from './snap';
 	import { noteMoved } from './tap-guard';
+	import { tileModel } from './tile-model';
 
 	interface Props {
 		/** False until the store has answered: a skeleton, not "empty". */
@@ -26,7 +29,8 @@
 		/** Any living item at all — "no items" and "all done" are different
 		 *  empty states (§9.1). */
 		hasAny: boolean;
-		unchecked: Item[];
+		/** What is still to buy, and what was ticked off and keeps its place. */
+		items: Item[];
 		sort: 'az' | 'category';
 		categories: ListCategory[];
 		templates: Map<string, CategoryTemplate>;
@@ -37,6 +41,10 @@
 		failedPhotos: SvelteSet<string>;
 		oncheck: (item: Item, event: MouseEvent) => void;
 		oninfo: (item: Item) => void;
+		/** Something covers the tiles: no finished aisle leaves meanwhile. */
+		paused?: boolean;
+		/** A finished aisle folds away ([D-377]). */
+		onputaway: (items: Item[], aisle: HTMLElement) => void;
 		/** Rendered under a tile, inside its grid cell. */
 		below?: Snippet<[Item]>;
 	}
@@ -44,7 +52,7 @@
 	let {
 		loaded,
 		hasAny,
-		unchecked,
+		items,
 		sort,
 		categories,
 		templates,
@@ -52,14 +60,16 @@
 		failedPhotos,
 		oncheck,
 		oninfo,
+		paused = false,
+		onputaway,
 		below
 	}: Props = $props();
 
 	// The tiles re-measure whether their text is cut ([D-83]) when the line
-	// they measure against can have changed: the probe has the tile's inline padding, in
-	// rem, so its width follows the shop's width, the text size and the
-	// density; and when a font finishes loading. The probe sits above the
-	// aisles in the tree (.shop-items is display: contents), so a re-measure
+	// they measure against can have changed: the probe has the grid's inline
+	// padding, in rem, so its width follows the shop's width and the text size;
+	// and when a font finishes loading. The probe sits above the aisles in the
+	// tree (.shop-items is display: contents), so a re-measure
 	// inside its notification resizes only deeper boxes, tiles and aisles,
 	// which the browser delivers in the same frame. A size at the probe's depth
 	// or above changing there would be a ResizeObserver loop error.
@@ -73,6 +83,34 @@
 	// A new token whenever either changes; the tiles only watch it.
 	let remeasure = $derived([probeBox, fontsLoaded]);
 
+	// The tiles' widths ([D-377]), from the probe's own type and width. The gap
+	// is .shop-grid's.
+	const GAP = 6;
+	let probe = $state<HTMLElement | null>(null);
+	let type = $derived.by(() => {
+		void remeasure;
+		if (!probe) return null;
+		const [name, note, quantity] = [...probe.children].map((el) => {
+			const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+			return `${fontWeight} ${fontSize} ${fontFamily}`;
+		});
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		return { fonts: { name, note, quantity } satisfies TileFonts, rem };
+	});
+	let width = $derived(probeBox?.width ?? 0);
+	let lanes = $derived(type ? lanesFor(width, GAP, type.rem) : 1);
+
+	function spansOf(items: Item[]): number[] {
+		if (!type) return snapSpans(Array<number>(items.length).fill(0), 0, GAP);
+		const { fonts, rem } = type;
+		const needs = items.map((item) => {
+			const model = tileModel(item, failedPhotos.has(item.id));
+			const lead = model.photo ? 'photo' : model.hidesDetails ? 'info' : null;
+			return tileNeed({ ...model, lead }, fonts, rem, textWidth);
+		});
+		return snapSpans(needs, (width - GAP * (lanes - 1)) / lanes, GAP);
+	}
+
 	// A tile's slide is also what the tap guard keys on ([D-213]): Svelte runs
 	// it only for a tile whose place changed.
 	function slide(
@@ -84,9 +122,9 @@
 		return flipNear(node, positions, params);
 	}
 
-	let alphabetical = $derived(sort === 'az' && !rows ? sortByName(unchecked) : []);
+	let alphabetical = $derived(sort === 'az' && !rows ? sortByName(items) : []);
 	let aisles = $derived(
-		sort === 'category' && !rows ? groupByAisle(unchecked, categories, templates) : []
+		sort === 'category' && !rows ? groupByAisle(items, categories, templates) : []
 	);
 
 	// The marked run: one grid, the aisle order kept without its headers.
@@ -94,8 +132,8 @@
 		if (!rows) return [];
 		const order =
 			sort === 'az'
-				? sortByName(unchecked)
-				: groupByAisle(unchecked, categories, templates).flatMap((aisle) => aisle.items);
+				? sortByName(items)
+				: groupByAisle(items, categories, templates).flatMap((aisle) => aisle.items);
 		return order.map((item) => {
 			const category = categoryOf(item, categories);
 			return { item, category: category?.id ?? '', mark: markOf(category) };
@@ -114,13 +152,14 @@
 </script>
 
 {#snippet tiles(items: Item[])}
-	<!-- Intrinsic columns in rem ([D-83], shop-layout.css). -->
-	<div class="shop-grid grid" class:marked={rows}>
-		{#each items as item (item.id)}
+	{@const spans = rows ? [] : spansOf(items)}
+	<div class="shop-grid grid" class:marked={rows} style="--columns: {LANE_COLUMNS * lanes}">
+		{#each items as item, i (item.id)}
 			{@const row = markFor.get(item.id)}
 			<div
 				class="tile-wrap min-w-0"
 				data-item={item.id}
+				style={rows ? undefined : `--span: ${spans[i]}`}
 				data-cat={row?.category}
 				data-run-start={row && marked[row.i - 1]?.category !== row.category ? '' : undefined}
 				data-run-end={row && marked[row.i + 1]?.category !== row.category ? '' : undefined}
@@ -130,10 +169,12 @@
 					{item}
 					row={rows}
 					mark={row?.mark}
+					color={categoryOf(item, categories)?.color}
 					photoFailed={failedPhotos.has(item.id)}
 					onphotoerror={() => failedPhotos.add(item.id)}
 					oncheck={(event) => oncheck(item, event)}
 					oninfo={() => oninfo(item)}
+					span={spans[i]}
 					{remeasure}
 				/>
 				{@render below?.(item)}
@@ -142,7 +183,12 @@
 	</div>
 {/snippet}
 
-<div class="shop-probe" aria-hidden="true" bind:contentRect={probeBox}></div>
+<!-- The three type sizes of a tile, for its width. -->
+<div class="shop-probe" aria-hidden="true" bind:this={probe} bind:contentRect={probeBox}>
+	<span class="text-base font-demi"></span>
+	<span class="text-note font-book"></span>
+	<span class="text-tile font-bold"></span>
+</div>
 <div class="shop-items">
 	<!-- Unreached when the route preloaded ([D-205]); the fallback for a
 	     read that outlasted the preload's cap. -->
@@ -150,23 +196,27 @@
 		<EmptyState aria-busy="true" />
 	{:else if !hasAny}
 		<ViewEmptyState view="shop" state="empty" />
-	{:else if unchecked.length === 0}
-		<ViewEmptyState view="shop" state="done" />
-	{:else if rows}
+	{:else if rows && items.length > 0}
 		{@render tiles(marked.map((row) => row.item))}
-	{:else if sort === 'az'}
+	{:else if sort === 'az' && items.length > 0}
 		{@render tiles(alphabetical)}
 	{:else}
+		<!-- One block for the aisles and the state after them, so the last
+		     aisle folds away like any other. -->
 		{#each aisles as aisle (aisle.category.id)}
-			<section class="aisle">
-				<AisleHeader
-					title={categoryName(aisle.category, templates)}
-					icon={aisle.category.icon}
-					color={aisle.category.color}
-					count={aisle.items.length}
-				/>
+			<ShopAisle
+				title={categoryName(aisle.category, templates)}
+				icon={aisle.category.icon}
+				color={aisle.category.color}
+				open={aisle.items.filter((item) => !item.checked).length}
+				{paused}
+				onputaway={(el) => onputaway(aisle.items, el)}
+			>
 				{@render tiles(aisle.items)}
-			</section>
+			</ShopAisle>
 		{/each}
+		{#if items.length === 0}
+			<ViewEmptyState view="shop" state="done" />
+		{/if}
 	{/if}
 </div>

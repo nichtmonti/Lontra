@@ -5,7 +5,6 @@
 	import SortMenu from '#lib/components/common/SortMenu.svelte';
 	import { historySort, itemSort, uiDensity } from '#lib/state/prefs.js';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
-	import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
 	import List from '@lucide/svelte/icons/list';
 	import { itemSortOrDefault } from '#lib/sorting.js';
 	import { t } from '#lib/i18n/index.js';
@@ -28,12 +27,11 @@
 					label: t('list_display_heading'),
 					value: $uiDensity,
 					options: [
-						{ value: 'comfortable', label: t('density_comfortable'), icon: LayoutGrid },
-						{ value: 'compact', label: t('density_compact'), icon: Grid3x3 },
+						{ value: 'tiles', label: t('density_tiles'), icon: LayoutGrid },
 						{ value: 'list', label: t('density_list'), icon: List }
 					],
 					onselect: (v: string) => {
-						if (v !== 'comfortable' && v !== 'compact' && v !== 'list') return;
+						if (v !== 'tiles' && v !== 'list') return;
 						// „Liste“ has no aisle headers, so it opens in aisle order;
 						// A–Z stays one choice away ([D-329]).
 						if (v === 'list' && $uiDensity !== 'list') void itemSort.set('category');

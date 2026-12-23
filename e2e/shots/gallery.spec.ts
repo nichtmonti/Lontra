@@ -5,7 +5,7 @@ import { shoot } from './shots';
 // own query string (frontend/src/routes/dev/gallery/axes.ts) — the same URL
 // its toolbar writes — so what you see in the browser is what you name here:
 //
-//   SHOTS_GALLERY='view=shop&density=compact,rows  compare=<id>&theme=light,dark'
+//   SHOTS_GALLERY='view=shop&density=tiles,list  compare=<id>&theme=light,dark'
 //
 // (whitespace-separated; default: both views, both themes.) Each preview is
 // one `.frame[data-view]`, saved whole — the frame's 620px scroll box is

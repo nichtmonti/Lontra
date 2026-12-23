@@ -17,14 +17,17 @@
 		density,
 		sort,
 		loading,
+		ticked,
 		captions,
 		inspect
 	}: {
 		initial: Fixture[];
 		view: 'shop' | 'list';
-		density: 'comfortable' | 'compact' | 'list';
+		density: 'tiles' | 'list';
 		sort: 'az' | 'category';
 		loading: boolean;
+		/** Every item starts ticked off in its place, and no aisle leaves. */
+		ticked: boolean;
 		captions: boolean;
 		inspect: (item: Item, remove?: () => void) => void;
 	} = $props();
@@ -33,12 +36,22 @@
 	const failedPhotos = new SvelteSet<string>();
 	let hasAny = $derived(livingItems(items).length > 0);
 	let active = $derived(activeItems(items));
-	let done = $derived(recentlyChecked(items));
+	// As ShopView holds them ([D-377]): what is ticked off here keeps its place
+	// until its aisle is put away.
+	let holds = $derived(density === 'tiles' && sort === 'category');
+	const away = new SvelteSet(
+		untrack(() =>
+			ticked ? [] : initial.filter(({ item }) => item.checked).map(({ item }) => item.id)
+		)
+	);
+	let done = $derived(recentlyChecked(items).filter((item) => !holds || away.has(item.id)));
+	let shown = $derived(holds ? livingItems(items).filter((item) => !away.has(item.id)) : active);
 
 	function update(id: string, change: Partial<Item>) {
 		items = items.map((item) => (item.id === id ? { ...item, ...change } : item));
 	}
 	function toggle(item: Item) {
+		if (item.checked) away.delete(item.id);
 		update(item.id, {
 			checked: !item.checked,
 			checked_at: item.checked ? null : new Date().toISOString()
@@ -57,7 +70,7 @@
 		<ShopItems
 			loaded={!loading}
 			{hasAny}
-			unchecked={active}
+			items={shown}
 			{sort}
 			categories={CATS}
 			templates={TEMPLATES}
@@ -65,6 +78,8 @@
 			{failedPhotos}
 			oncheck={toggle}
 			oninfo={(item) => inspect(item)}
+			paused={ticked}
+			onputaway={(gone) => gone.forEach((item) => away.add(item.id))}
 			below={caption}
 		/>
 		<DoneItems items={done} categories={CATS} onrestore={toggle} />

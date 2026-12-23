@@ -24,7 +24,7 @@
 	import { resolve } from '$app/paths';
 	import { dev } from '$app/env';
 	import { authState, refreshOnStart } from '#lib/auth/index.js';
-	import { listView, loadLocale, localePref, uiDensity } from '#lib/state/prefs.js';
+	import { listView, loadLocale, localePref } from '#lib/state/prefs.js';
 	import { watchLeaving } from '#lib/state/view-choice.js';
 	import { mountSync, unmountSync } from '#lib/sync/index.js';
 	import { noticeToasts } from '#lib/state/sync-notices.js';
@@ -139,12 +139,6 @@
 	// `app.html` hardcodes lang="en"; screen readers and hyphenation follow this.
 	$effect(() => {
 		document.documentElement.lang = getLocale();
-	});
-
-	// §9.1 [D-83]: the density tokens live on the ROOT so portaled sheets and dialogs
-	// (rendered to <body>, outside .app-shell) follow too.
-	$effect(() => {
-		document.documentElement.dataset.density = $uiDensity;
 	});
 
 	// The browser bar follows the app's light/dark choice, not only the phone's.

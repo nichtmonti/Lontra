@@ -54,12 +54,12 @@ keeps its own choice.
 ## Two views of one list
 
 <p align="center">
-  <img src="screenshots/plan.png" width="440" alt="The shopping view, big tiles under colored aisle headers, beside the editing view, rows grouped by aisle with quantities and notes">
+  <img src="screenshots/plan.png" width="440" alt="The shopping view, tiles under colored aisle headers, beside the editing view, rows grouped by aisle with quantities and notes">
   <br><sub>Shopping, in the store: tap a tile to check it off. Editing, at home: add, change and plan.</sub>
 </p>
 
-"Shopping" is for the store: big tiles in aisle order, and a tap checks one
-off. "Editing" is where you add items and change them. Switch between them at
+"Shopping" is for the store: tiles in aisle order, and a tap checks one off. It
+stays, crossed out, until its aisle is done. "Editing" is where you add items and change them. Switch between them at
 the top of the list.
 
 - **Adding:** type a few letters and pick a suggestion, which also files the

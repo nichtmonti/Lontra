@@ -667,3 +667,33 @@ describe('reloadOnUpgrade()', () => {
 		tab.close();
 	});
 });
+
+describe('the v10 migration', () => {
+	const NAME = 'tiles-migration-test';
+	afterEach(async () => {
+		await Dexie.delete(NAME);
+	});
+
+	it.each([
+		['comfortable', undefined],
+		['compact', undefined],
+		['list', 'list']
+	])('a saved %s display becomes %s ([D-377])', async (saved, now) => {
+		// This build's schema as v9 had it: v10 changes data, no store.
+		const current = new AppDB(NAME);
+		const stores = Object.fromEntries(
+			current.tables.map((table) => [
+				table.name,
+				[table.schema.primKey.src, ...table.schema.indexes.map((index) => index.src)].join(', ')
+			])
+		);
+		const v9 = new Dexie(NAME);
+		v9.version(9).stores(stores);
+		await v9.table('meta').put({ key: 'ui_density', value: saved });
+		v9.close();
+
+		await current.open();
+		expect((await current.meta.get('ui_density'))?.value).toBe(now);
+		current.close();
+	});
+});

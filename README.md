@@ -34,7 +34,7 @@ memory.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/plan.png" width="440" title="In the store: big tiles, in aisle order. At home: plan the list, quantities and notes." alt="The shopping view, big tiles under colored aisle headers, beside the editing view, rows grouped by aisle with quantities and notes">
+  <img src="docs/screenshots/plan.png" width="440" title="In the store: tiles, in aisle order. At home: plan the list, quantities and notes." alt="The shopping view, tiles under colored aisle headers, beside the editing view, rows grouped by aisle with quantities and notes">
   <img src="docs/screenshots/add.png" width="440" title="A few letters suggest the item and its aisle; an amount typed with it is the quantity. Or scan a barcode: the product, with its photo." alt="Typing an amount and a few letters opens suggestions, each with its aisle and the amount, beside a scanned product with its photo from Open Food Facts">
   <img src="docs/screenshots/item.png" width="440" title="Tap an item for its quantity, note and aisle. Invite your household by link or QR code." alt="An item's detail sheet with name, quantity, note and aisle, beside the share sheet with members and an invite as link or QR code">
   <img src="docs/screenshots/lists.png" width="440" title="Several lists, shared or your own. Bought items move to the end. In German or English, light or dark." alt="My lists, with several lists, one shared, beside the end of the shopping view in German and dark mode: the last aisles, such as „Drogerie &amp; Körperpflege“, and the bought items, checked off, under „Erledigt“">

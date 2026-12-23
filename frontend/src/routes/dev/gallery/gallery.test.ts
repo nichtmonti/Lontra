@@ -78,7 +78,7 @@ describe('gallery URL', () => {
 			state: 'done',
 			view: ['shop'],
 			theme: ['light', 'dark'],
-			density: ['compact', 'list'],
+			density: ['tiles', 'list'],
 			width: '320',
 			scale: '200',
 			locale: 'en',
@@ -93,7 +93,7 @@ describe('gallery URL', () => {
 	});
 
 	it('writes a list in the axis order, so one state has one URL', () => {
-		expect(toSearch({ ...defaults, density: ['list', 'compact'] })).toBe('density=compact%2Clist');
+		expect(toSearch({ ...defaults, density: ['list', 'tiles'] })).toBe('density=tiles%2Clist');
 	});
 
 	it('falls back to the default for a value it does not know', () => {

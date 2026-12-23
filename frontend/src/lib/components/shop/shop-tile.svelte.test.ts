@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe('ShopTile measurement', () => {
 	it('re-measures when the shown text changes, not when only the object does', () => {
-		const measure = vi.spyOn(Element.prototype, 'scrollHeight', 'get');
+		const measure = vi.spyOn(Element.prototype, 'scrollWidth', 'get');
 		const item = makeItem({ list: 'list-1', name: 'Milch', note: 'die frische', quantity: '2' });
 		// Mounted on a $state props object, as a parent passes props: assigning
 		// `item` changes that prop alone.
@@ -51,33 +51,17 @@ describe('ShopTile measurement', () => {
 	});
 });
 
-describe('ShopTile photo scrim ([D-83])', () => {
-	it('renders the CSS Grid scrim on a photo tile without measuring layout rects', () => {
-		const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect');
-		const item = makeItem({
-			list: 'list-1',
-			name: 'Bio Vollmilch',
-			barcode: '4000000000001',
-			image_url: 'https://images.example/milch.jpg'
-		});
+describe('ShopTile, ticked off in its place ([D-377])', () => {
+	it('is marked, and its button offers to put it back', () => {
+		const item = makeItem({ list: 'list-1', name: 'Butter', checked: true });
 		const tile = mount(ShopTile, { target: document.body, props: { item } });
 		try {
 			flushSync();
 			const el = document.querySelector<HTMLElement>('[data-testid="tile"]')!;
-			expect(el.querySelector('.scrim')).not.toBeNull();
-			expect(rectSpy).not.toHaveBeenCalled();
-		} finally {
-			void unmount(tile);
-		}
-	});
-
-	it('renders no scrim on a typed tile', () => {
-		const item = makeItem({ list: 'list-1', name: 'Butter' });
-		const tile = mount(ShopTile, { target: document.body, props: { item } });
-		try {
-			flushSync();
-			const el = document.querySelector<HTMLElement>('[data-testid="tile"]')!;
-			expect(el.querySelector('.scrim')).toBeNull();
+			expect(el.hasAttribute('data-checked')).toBe(true);
+			expect(el.querySelector('.tile-check')?.getAttribute('aria-label')).toBe(
+				'Butter, wieder auf die Liste'
+			);
 		} finally {
 			void unmount(tile);
 		}

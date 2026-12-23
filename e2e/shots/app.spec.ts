@@ -480,13 +480,16 @@ for (const locale of LOCALES) {
 				await settle(page);
 				await capture(page, at(9, 'shop'));
 				if (responsive) {
-					for (const density of ['compact', 'list', 'comfortable']) {
+					for (const density of ['list', 'tiles']) {
 						await page.getByTestId('item-sort').click();
 						await page
 							.getByRole('menuitemradio', { name: msg(locale, `density_${density}`), exact: true })
 							.click();
-						await expect(page.locator('html')).toHaveAttribute('data-density', density);
-						if (density !== 'comfortable') {
+						await expect(page.getByTestId('tile').first()).toHaveAttribute(
+							'data-shape',
+							density === 'list' ? 'row' : 'label'
+						);
+						if (density !== 'tiles') {
 							await settle(page);
 							await capture(page, at(9, density));
 						}
@@ -601,8 +604,11 @@ for (const locale of LOCALES) {
 		const input = (p: Page) => p.getByRole('combobox', { name: msg(locale, 'add_label') });
 		const row = (p: Page, name: string) =>
 			p.locator('[data-testid="row"]').filter({ hasText: new RegExp(`^\\s*${name}`) });
+		// Ticked off and still in its place ([D-377]).
 		const done = (p: Page, name: string) =>
-			p.getByTestId('done-row').filter({ hasText: new RegExp(`^\\s*${name}`) });
+			p
+				.locator('[data-testid="tile"][data-checked]')
+				.filter({ hasText: new RegExp(`^\\s*${name}`) });
 		const chipOf = (p: Page) => p.getByRole('status', { name: msg(locale, 'banner_label') });
 		const hold = (ms: number) => page.waitForTimeout(ms);
 		// Every screen stays up at least READ once it has appeared, so its

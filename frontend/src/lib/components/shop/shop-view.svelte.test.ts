@@ -16,7 +16,6 @@ import {
 	makeItem,
 	makeCategory,
 	makeTemplate,
-	putSynced,
 	seedList,
 	updateSynced
 } from '#lib/test-kit/db.js';
@@ -212,7 +211,8 @@ describe('ShopView', () => {
 		await itemSort.set('category');
 	});
 
-	it('tapping a tile checks the item off and moves it into the erledigt section', async () => {
+	it('A–Z: tapping a tile checks the item off and moves it into the erledigt section', async () => {
+		await itemSort.set('az');
 		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
 		const item = makeItem({ list: LIST_ID, name: 'Milch', category_key: cat.id });
 		await seedList({ listId: LIST_ID, items: [item], categories: [cat] });
@@ -238,7 +238,8 @@ describe('ShopView', () => {
 
 	// WCAG 2.4.3: a tile ticked from the keyboard leaves the grid; its focus goes
 	// to the tile that takes its place, not back to the top of the page.
-	it('hands the focus to the next tile when a focused tile is checked off', async () => {
+	it('A–Z: hands the focus to the next tile when a focused tile is checked off', async () => {
+		await itemSort.set('az');
 		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
 		const items = ['Apfel', 'Birne', 'Kiwi'].map((name) =>
 			makeItem({ list: LIST_ID, name, category_key: cat.id })
@@ -355,91 +356,41 @@ describe('ShopView', () => {
 		});
 	});
 
-	it('renders a photo tile for an item with image_url, and a name-prominent tile with no emoji otherwise', async () => {
+	it('leads a label with its photo, a door; a failed photo or a barcode leaves the ⓘ [D-83, D-377]', async () => {
 		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
-		const photoItem = makeItem({
+		const photo = makeItem({
 			list: LIST_ID,
 			name: 'Sonnencreme',
 			category_key: cat.id,
 			image_url: 'https://images.example/sonnencreme.jpg'
 		});
-		const plainItem = makeItem({ list: LIST_ID, name: 'Kartoffeln', category_key: cat.id });
-		await seedList({ listId: LIST_ID, items: [photoItem, plainItem], categories: [cat] });
-
-		render(ShopView, { props: { listId: LIST_ID } });
-
-		const photoTile = tileOf(await screen.findByRole('button', { name: 'Sonnencreme, abhaken' }));
-		const img = photoTile.querySelector('img');
-		expect(img).not.toBeNull();
-		expect(img?.getAttribute('src')).toBe('https://images.example/sonnencreme.jpg');
-
-		const plainTile = tileOf(screen.getByRole('button', { name: 'Kartoffeln, abhaken' }));
-		expect(plainTile.querySelector('img')).toBeNull();
-		// No per-tile category emoji (the aisle header carries it, [D-37]): the
-		// category's icon string must not appear inside the tile itself.
-		expect(within(plainTile).queryByText(cat.icon)).toBeNull();
-		expect(within(plainTile).getByText('Kartoffeln')).toBeDefined();
-	});
-
-	it('keeps a scan product in the photo-variant layout when its photo is missing or failed [D-83]', async () => {
-		// The product-tile invariant: image_url OR barcode ⇒ photo layout, name
-		// on the scrim at the foot (the door at its foot-start, [D-83]). A failed
-		// photo stays in this layout: in the centered plain layout the 2-line
-		// name would run under the door's frosted circle. The plain layout is
-		// exclusively typed items, which never carry a door.
-		const cat = makeCategory({
-			list: LIST_ID,
-			slug: 'dairy',
-			name: 'Milchprodukte',
-			sort_order: 1
-		});
-		const brokenPhoto = makeItem({
-			list: LIST_ID,
-			name: 'Bio Vollmilch 3,5% 1 l',
-			category_key: cat.id,
-			image_url: '/icons/does-not-exist.png',
-			barcode: '4008400402222'
-		});
-		const barcodeOnly = makeItem({
-			list: LIST_ID,
-			name: 'Haferflocken',
-			category_key: cat.id,
-			barcode: '4104420032033'
-		});
-		await seedList({ listId: LIST_ID, items: [brokenPhoto, barcodeOnly], categories: [cat] });
-
-		render(ShopView, { props: { listId: LIST_ID } });
-
-		const tile = tileOf(
-			await screen.findByRole('button', { name: 'Bio Vollmilch 3,5% 1 l, abhaken' })
-		);
-		// The img is in the DOM until its error event fires; happy-dom never loads
-		// images, so dispatch it like the browser would.
-		await fireEvent.error(tile.querySelector('img')!);
-
-		await waitFor(() => {
-			// Photo FAILED: the img is gone, but the tile keeps the photo variant
-			// — dark placeholder instead of the centered plain fallback.
-			expect(tile.classList.contains('photo')).toBe(true);
-			expect(tile.querySelector('img')).toBeNull();
-			expect(tile.querySelector('.tile-photo-fallback')).not.toBeNull();
-			expect(tile.querySelector('.scrim')).not.toBeNull();
-		});
-
-		// Barcode-ONLY (never had a picture): photo variant from the start.
-		const only = tileOf(screen.getByRole('button', { name: 'Haferflocken, abhaken' }));
-		expect(only.classList.contains('photo')).toBe(true);
-		expect(only.querySelector('.tile-photo-fallback')).not.toBeNull();
-		expect(only.querySelector('img')).toBeNull();
-
-		// And the typed control stays plain, doorless.
+		const scan = makeItem({ list: LIST_ID, name: 'Hafer', category_key: cat.id, barcode: '41' });
 		const typed = makeItem({ list: LIST_ID, name: 'Kartoffeln', category_key: cat.id });
-		await putSynced([typed]);
-		await waitFor(() => {
-			const t = tileOf(screen.getByRole('button', { name: 'Kartoffeln, abhaken' }));
-			expect(t.classList.contains('photo')).toBe(false);
-			expect(t.querySelector('.tile-info')).toBeNull();
+		await seedList({ listId: LIST_ID, items: [photo, scan, typed], categories: [cat] });
+
+		render(ShopView, { props: { listId: LIST_ID } });
+
+		const label = tileOf(await screen.findByRole('button', { name: 'Sonnencreme, abhaken' }));
+		expect(label.getAttribute('data-shape')).toBe('label');
+		const door = within(label).getByRole('button', {
+			name: t('shop_product_info', { name: 'Sonnencreme' })
 		});
+		const img = door.querySelector('img')!;
+		expect(img.getAttribute('src')).toBe(photo.image_url);
+		expect(door.querySelector('.tile-badge')).not.toBeNull();
+
+		// happy-dom never loads images, so the error is dispatched as the browser would.
+		await fireEvent.error(img);
+		await waitFor(() => expect(label.querySelector('img')).toBeNull());
+		expect(label.querySelector('button.tile-lead .tile-info-icon')).not.toBeNull();
+
+		const scanned = tileOf(screen.getByRole('button', { name: 'Hafer, abhaken' }));
+		expect(scanned.querySelector('button.tile-lead .tile-info-icon')).not.toBeNull();
+
+		// No door and no per-tile category emoji (the aisle header carries it, [D-37]).
+		const plain = tileOf(screen.getByRole('button', { name: 'Kartoffeln, abhaken' }));
+		expect(plain.querySelector('.tile-lead')).toBeNull();
+		expect(within(plain).queryByText(cat.icon)).toBeNull();
 	});
 
 	it('renders the list density as check-off rows with the note and no photo [D-83, D-313]', async () => {
@@ -528,40 +479,30 @@ describe('ShopView', () => {
 		expect(cells.map((cell) => cell.hasAttribute('data-run-start'))).toEqual([true, false, true]);
 	});
 
-	it('seats the note at compact and never renders a "Zuletzt" badge on a shop tile', async () => {
+	it('shows the note, and never a "Zuletzt" badge, on a label', async () => {
 		const cat = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 1 });
 		const noted = makeItem({
 			list: LIST_ID,
 			name: 'Milch',
 			quantity: '1 l',
 			note: 'nur halbfett',
-			// Bought recently — must still not badge in the shop: 'Zuletzt' is
-			// planning-only.
+			// Bought recently: 'Zuletzt' is planning-only.
 			last_bought_at: daysAgo(2),
 			category_key: cat.id
 		});
 		const bare = makeItem({ list: LIST_ID, name: 'Kartoffeln', category_key: cat.id });
 		await seedList({ listId: LIST_ID, items: [noted, bare], categories: [cat] });
-		await db.meta.put({ key: 'ui_density', value: 'compact' });
 
 		render(ShopView, { props: { listId: LIST_ID } });
 
-		const tile = tileOf(
+		const label = tileOf(
 			await screen.findByRole('button', { name: 'Milch, 1 l, nur halbfett, abhaken' })
 		);
-		await waitFor(() => {
-			// The note seats at compact too.
-			expect(tile.querySelector('.tile-note')?.textContent).toContain('nur halbfett');
-		});
-		// The shop tile never renders the recency badge — it lives on the
-		// planning row (ListRow) only.
-		expect(tile.querySelector('.tile-bought')).toBeNull();
+		expect(label.querySelector('.tile-note')?.textContent).toBe('nur halbfett');
 		expect(document.querySelector('.tile-bought')).toBeNull();
-
-		// An item with no note renders no metadata line, so the name keeps its
-		// two-line clamp (:has(.tile-meta) is false in app.css).
-		const bareTile = tileOf(screen.getByRole('button', { name: 'Kartoffeln, abhaken' }));
-		expect(bareTile.querySelector('.tile-meta')).toBeNull();
+		// No empty line that would take the name's second one.
+		const plain = tileOf(screen.getByRole('button', { name: 'Kartoffeln, abhaken' }));
+		expect(plain.querySelector('.tile-meta')).toBeNull();
 	});
 
 	it('shows the "no items at all" empty state for a fresh list', async () => {
@@ -763,37 +704,7 @@ describe('ShopView — product details sheet', () => {
 		).toBeNull();
 	});
 
-	it('gives a photo tile no door when nothing is hidden, and a barcode one always ([D-83])', async () => {
-		const cat = makeCategory({ list: LIST_ID, slug: 'dairy_eggs', name: 'Milch', sort_order: 1 });
-		const photoOnly = makeItem({
-			list: LIST_ID,
-			name: 'Milch',
-			category_key: cat.id,
-			image_url: 'https://images.openfoodfacts.org/milch.jpg'
-		});
-		const scanned = makeItem({
-			list: LIST_ID,
-			name: 'Butter',
-			category_key: cat.id,
-			barcode: '4000000000001'
-		});
-		await seedList({ listId: LIST_ID, items: [photoOnly, scanned], categories: [cat] });
-
-		render(ShopView, { props: { listId: LIST_ID } });
-
-		await screen.findByRole('button', { name: t('shop_check_tile', { name: 'Milch' }) });
-		// The photo is on the tile and the name fits (happy-dom measures "fits"):
-		// nothing for the door to reveal.
-		expect(
-			screen.queryByRole('button', { name: t('shop_product_info', { name: 'Milch' }) })
-		).toBeNull();
-		// The barcode's number lives only in the sheet.
-		expect(
-			screen.getByRole('button', { name: t('shop_product_info', { name: 'Butter' }) })
-		).toBeDefined();
-	});
-
-	it('grants a typed tile its door while its name is cut, and flips that name start-aligned', async () => {
+	it('grants a typed tile its door while its name is cut', async () => {
 		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
 		const item = makeItem({
 			list: LIST_ID,
@@ -803,7 +714,7 @@ describe('ShopView — product details sheet', () => {
 		await seedList({ listId: LIST_ID, items: [item], categories: [cat] });
 
 		// happy-dom does not lay out, so the clamp is forced the only way the
-		// component can see it: the square shape reads scrollHeight vs
+		// component can see it: a label reads scrollHeight vs
 		// clientHeight on the name span. Stubbed BEFORE render so the mount
 		// measurement itself sees the cut.
 		// Spied where the environment defines them: happy-dom on Element.prototype,
@@ -822,27 +733,18 @@ describe('ShopView — product details sheet', () => {
 
 		render(ShopView, { props: { listId: LIST_ID } });
 
-		const name = tileOf(
-			await screen.findByRole('button', {
-				name: t('shop_check_tile', { name: 'Haselnusscreme mit Vollmilchgeschmack' })
-			})
-		).querySelector('.tile-name') as HTMLElement;
-		// A cut name uses the whole line (.clamped →
-		// text-align: start) instead of centring the cut fragment.
-		await waitFor(() => {
-			expect(name.classList.contains('clamped')).toBe(true);
-		});
-		// …and the cut text has its reader: the door the measurement earned.
+		// The cut text has its reader: the door the measurement earned.
 		expect(
-			screen.queryByRole('button', {
+			await screen.findByRole('button', {
 				name: t('shop_product_info', { name: 'Haselnusscreme mit Vollmilchgeschmack' })
 			})
-		).not.toBeNull();
+		).toBeDefined();
 	});
 
 	// The sheet shows the row as it is now: an edit elsewhere reaches it, and a
 	// row that leaves the grid under it (a co-shopper checked it) closes it.
 	it('follows the live row, and closes when the row leaves the grid', async () => {
+		await itemSort.set('az');
 		const cat = makeCategory({ list: LIST_ID, slug: 'personal_care', name: 'Pflege' });
 		const item = makeItem({
 			list: LIST_ID,
@@ -891,24 +793,6 @@ describe('ShopView — what a shopper hears and taps ([D-213])', () => {
 		).toBeDefined();
 	});
 
-	it('draws no glyph on a grid placeholder, where the name runs', async () => {
-		const cat = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 1 });
-		const scan = makeItem({
-			list: LIST_ID,
-			name: 'Bergkäse',
-			barcode: '4000000000001',
-			category_key: cat.id
-		});
-		await seedList({ listId: LIST_ID, items: [scan], categories: [cat] });
-
-		render(ShopView, { props: { listId: LIST_ID } });
-
-		const tile = tileOf(await screen.findByRole('button', { name: 'Bergkäse, abhaken' }));
-		const fallback = tile.querySelector('.tile-photo-fallback');
-		expect(fallback).not.toBeNull();
-		expect(fallback?.querySelector('svg')).toBeNull();
-	});
-
 	it('drops a second tap on the spot a tile just left, and only that one', async () => {
 		const cat = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 1 });
 		const [a, b, c] = ['Butter', 'Eier', 'Milch'].map((name) =>
@@ -953,5 +837,94 @@ describe('ShopView — what a shopper hears and taps ([D-213])', () => {
 
 		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect((await db.items.get(eier.id))?.checked).toBe(true);
+	});
+});
+
+// [D-377] Under aisle headers a ticked item keeps its place; its aisle leaves
+// when it is finished. The countdown itself is shop-aisle.svelte.test.ts's.
+describe('ShopView — a finished aisle', () => {
+	beforeEach(async () => {
+		await resetDb();
+	});
+
+	async function twoAisles() {
+		const fruit = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
+		const dairy = makeCategory({ list: LIST_ID, slug: 'dairy', name: 'Molkerei', sort_order: 2 });
+		const [apple, pear, milk] = [
+			makeItem({ list: LIST_ID, name: 'Apfel', category_key: fruit.id }),
+			makeItem({ list: LIST_ID, name: 'Birne', category_key: fruit.id }),
+			makeItem({ list: LIST_ID, name: 'Milch', category_key: dairy.id })
+		];
+		await seedList({ listId: LIST_ID, items: [apple, pear, milk], categories: [fruit, dairy] });
+		render(ShopView, { props: { listId: LIST_ID } });
+		await screen.findByRole('button', { name: 'Apfel, abhaken' });
+		return { apple, pear, milk };
+	}
+	const ticked = (name: string) =>
+		screen.findByRole('button', { name: `${name}, wieder auf die Liste` });
+	const done = () =>
+		screen.queryAllByTestId('done-row').map((row) => row.getAttribute('aria-label'));
+
+	it('keeps a ticked item in its place, whoever ticked it, until its aisle is put away', async () => {
+		const { apple, pear } = await twoAisles();
+
+		const button = screen.getByRole('button', { name: 'Apfel, abhaken' });
+		button.focus();
+		await fireEvent.click(button, { detail: 0 });
+		expect(tileOf(await ticked('Apfel')).hasAttribute('data-checked')).toBe(true);
+		expect(done()).toEqual([]);
+		// It stays, so it keeps the focus.
+		expect(document.activeElement).toBe(button);
+		expect(screen.queryByRole('button', { name: 'Nicht ausblenden, Obst' })).toBeNull();
+
+		// A co-shopper's tick finishes the aisle just the same.
+		await updateSynced(pear.id, { checked: true, checked_at: new Date().toISOString() });
+		const keep = await screen.findByRole('button', { name: 'Nicht ausblenden, Obst' });
+		expect(done()).toEqual([]);
+
+		await fireEvent.click(keep);
+		const hide = screen.getByRole('button', { name: 'Ausblenden, Obst' });
+		hide.focus();
+		await fireEvent.click(hide);
+		await waitFor(() => expect(done()).toHaveLength(2));
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Milch, abhaken' }));
+		await waitFor(() => expect(screen.queryByText('Obst')).toBeNull());
+
+		// Put back, it stands in its aisle again.
+		await fireEvent.click(screen.getAllByTestId('done-row')[0]);
+		await screen.findByText('Obst');
+		expect((await db.items.get(apple.id))?.checked).toBeDefined();
+	});
+
+	it('a second tap puts a ticked item back', async () => {
+		const { milk } = await twoAisles();
+		await fireEvent.click(screen.getByRole('button', { name: 'Milch, abhaken' }), { detail: 0 });
+		await screen.findByRole('button', { name: 'Nicht ausblenden, Molkerei' });
+		await fireEvent.click(await ticked('Milch'), { detail: 0 });
+		await waitFor(async () => expect((await db.items.get(milk.id))?.checked).toBe(false));
+		await waitFor(() =>
+			expect(screen.queryByRole('button', { name: 'Nicht ausblenden, Molkerei' })).toBeNull()
+		);
+	});
+
+	it('puts what was ticked off before under „Erledigt“ from the start', async () => {
+		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
+		const at = new Date().toISOString();
+		await seedList({
+			listId: LIST_ID,
+			items: [
+				makeItem({
+					list: LIST_ID,
+					name: 'Kiwi',
+					category_key: cat.id,
+					checked: true,
+					checked_at: at
+				})
+			],
+			categories: [cat]
+		});
+		render(ShopView, { props: { listId: LIST_ID } });
+		await waitFor(() => expect(done()).toEqual(['Kiwi, wieder auf die Liste']));
+		expect(screen.queryAllByTestId('tile')).toHaveLength(0);
 	});
 });

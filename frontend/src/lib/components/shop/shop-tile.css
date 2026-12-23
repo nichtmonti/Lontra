@@ -1,15 +1,14 @@
 /* ---- shop tile template (§9.1, [D-86], [D-83]) ----------------------------
  *
- * ShopTile's whole styling, keyed on data-shape (grid | row), data-kind
- * (typed | product) and data-door. Density sizes are tokens in
- * shop-layout.css; --tile-gap is in app.css.
+ * ShopTile's whole styling, keyed on data-shape (label | row), data-checked
+ * and data-marked. --tile-h and --tile-gap are in app.css.
  *
- * Name, chip and door are grid items in named areas, never positioned by
- * arithmetic; only the full-bleed layers are absolute. Spacing is margin on
+ * Name, quantity and lead are grid items in named areas, never positioned by
+ * arithmetic; only the check button is absolute. Spacing is margin on
  * the part, not grid gap, so an absent part leaves a zero-width track.
  *
- * Stacking, bottom to top: media and scrim (0), check button (1), text and
- * chip (2, click-through), door and a row's lead (3), sealed inside the tile
+ * Stacking, bottom to top: check button (1), text and quantity (2,
+ * click-through), lead (3), sealed inside the tile
  * ([D-317]).
  *
  * The @layer is load-bearing: a utility outranks it, so the chip's and icons'
@@ -18,18 +17,13 @@
  */
 @layer components {
 	.tile {
-		/* The door's box: the chip's line height, so it never makes the foot
-		   line taller. The hit target is 44px below ([D-56]). */
-		--tile-door: 1.25rem;
 		position: relative;
 		isolation: isolate;
 		display: grid;
 		box-sizing: border-box;
 		inline-size: 100%;
 		min-block-size: var(--tile-h);
-		padding: var(--tile-p);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-card);
 		background-color: var(--surface-2);
 		color: var(--foreground);
 		text-align: start;
@@ -77,64 +71,6 @@
 		pointer-events: none;
 	}
 
-	/* ---- media ------------------------------------------------------------ */
-
-	.tile > .tile-media,
-	.tile > .scrim {
-		pointer-events: none;
-	}
-	/* Grid: full-bleed. Rounded to the tile's inner edge, since the tile
-	   does not clip (a clipping tile would clip the door's hit target). */
-	.tile[data-shape='grid'] > .tile-media {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-		inline-size: 100%;
-		block-size: 100%;
-		border-radius: calc(var(--radius-card) - 1px);
-	}
-	/* object-fit: contain keeps a portrait shot legible; the letterbox falls
-	   on the placeholder's dark surface. */
-	.tile[data-shape='grid'][data-kind='product'] {
-		grid-template-rows: 1fr auto auto;
-		grid-template-areas:
-			'. . .'
-			'text text text'
-			'door qty .';
-		background-image: var(--tile-photo-fallback);
-	}
-	.tile[data-shape='grid'] > .tile-photo {
-		object-fit: contain;
-	}
-	.tile > .tile-photo-fallback {
-		background-image: var(--tile-photo-fallback);
-	}
-	.tile > .scrim {
-		grid-column: 1 / -1;
-		grid-row: 2 / -1;
-		z-index: 0;
-		align-self: stretch;
-		margin-inline: calc(-1 * var(--tile-px));
-		margin-block-end: calc(-1 * var(--tile-py));
-		margin-block-start: calc(-1 * var(--tile-py));
-		/* All four corners: the scrim can reach the top of a short tile. */
-		border-radius: calc(var(--radius-card) - 1px);
-		/* Anchored to the text row ([D-83]) by spanning grid-row 2 / -1: the
-		   block-start margin equals the tile's top padding so the fade stays
-		   inside the tile's border even on the tightest compact tile while
-		   placing --tile-scrim-text 4px above .tile-text. No minimum height:
-		   it would size the auto rows it spans and lift a lone name off the
-		   foot. The chip stop stops at the text's top instead, which keeps the
-		   stops in order on a one-line name with nothing below it. */
-		background-image: linear-gradient(
-			to top,
-			var(--tile-scrim-foot) 0,
-			var(--tile-scrim-chip) min(2.25rem, calc(100% - var(--tile-py))),
-			var(--tile-scrim-text) calc(100% - var(--tile-py) + 4px),
-			transparent 100%
-		);
-	}
-
 	/* ---- text ------------------------------------------------------------- */
 
 	.tile > .tile-text {
@@ -150,10 +86,6 @@
 		font-weight: var(--font-weight-demi);
 		line-height: var(--leading-flush);
 		text-wrap: balance;
-	}
-	.tile[data-kind='typed'] .tile-name {
-		font-size: var(--tile-name-size);
-		font-weight: 700;
 	}
 	/* The note, ellipsized as the last resort (the sheet reads it all). */
 	.tile .tile-meta {
@@ -174,7 +106,7 @@
 		color: var(--muted-foreground);
 	}
 
-	/* ---- the chip and the door -------------------------------------------- */
+	/* ---- the quantity and the bare ⓘ -------------------------------------- */
 
 	.tile > .qty {
 		grid-area: qty;
@@ -183,111 +115,73 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.tile > .tile-info {
-		grid-area: door;
-		position: relative;
-		z-index: 3;
-		display: grid;
-		place-items: center;
-		align-self: center;
-		inline-size: var(--tile-door);
-		block-size: var(--tile-door);
-		margin: 0;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--muted-foreground);
-		cursor: pointer;
-	}
-	/* The hover needs a device that can hover ([D-350]). */
-	@media (hover: hover) {
-		.tile > .tile-info:hover {
-			color: var(--foreground);
-		}
-	}
-	/* 44px effective target around whatever the box is ([D-56]). */
-	.tile > .tile-info::after {
-		content: '';
-		position: absolute;
-		inset: min(0px, calc((var(--tile-door) - 44px) / 2));
-	}
 	.tile .tile-info-icon {
 		display: block;
 		flex-shrink: 0;
-		inline-size: 0.9375rem;
-		block-size: 0.9375rem;
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
 	}
 
-	/* ---- grid shape ------------------------------------------------------- *
+	/* ---- label shape ([D-377]) -------------------------------------------- *
 	 *
-	 * The text, then the foot line: door, chip. `1fr chip 1fr` is the whole
-	 * centring rule ([D-83]): a short chip sits centred, a longer one moves
-	 * off centre past the door, and one longer than the line ellipsizes. */
-	.tile[data-shape='grid'] {
-		grid-template-columns: 1fr minmax(0, max-content) 1fr;
-		grid-template-rows: 1fr auto;
-		grid-template-areas:
-			'text text text'
-			'door qty .';
+	 * Lead, text, quantity, like a shelf label: one height, a frame in the
+	 * aisle's colour, the quantity large at the end. ShopItems sets how wide
+	 * it is from the same measures (snap.ts: padding, lead, the quantity's
+	 * half), so a change here goes there too. */
+	.tile[data-shape='label'] {
+		--tile-ink: color-mix(in srgb, var(--c, var(--primary-text)) 65%, var(--foreground));
+		grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+		grid-template-areas: 'cat text qty';
+		align-items: center;
+		padding: 0.25rem 0.6875rem;
+		border-color: color-mix(in srgb, var(--c, var(--primary-text)) 26%, var(--border));
+		border-radius: var(--radius-control);
 	}
-	.tile[data-shape='grid'] > .qty,
-	.tile[data-shape='grid'] > .tile-info {
-		margin-block-start: var(--tile-gap);
-	}
-	.tile[data-shape='grid'] > .tile-info {
-		justify-self: start;
-		margin-inline-end: 0.25rem;
-	}
-	.tile[data-shape='grid'] .tile-name {
+	.tile[data-shape='label'] .tile-name {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		overflow: hidden;
+		font-size: var(--text-base);
 		hyphens: auto;
 		overflow-wrap: anywhere;
 	}
-
-	/* Product: the text sits on the scrim at the foot, white over the photo. */
-	.tile[data-shape='grid'][data-kind='product'] > .tile-text {
-		align-self: end;
+	/* Every label is one height, so the note takes the name's second line. */
+	.tile[data-shape='label'] .tile-text:has(.tile-meta) .tile-name {
+		display: block;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
-	.tile[data-shape='grid'][data-kind='product'] .tile-name {
-		color: var(--tile-photo-ink);
-		text-shadow: var(--tile-photo-shadow);
+	.tile[data-shape='label'] > .qty {
+		margin-inline-start: 0.5rem;
+		color: var(--tile-ink);
 	}
-	.tile[data-shape='grid'][data-kind='product'] .tile-note {
-		color: var(--tile-photo-note);
-		text-shadow: var(--tile-photo-shadow);
+	/* The bare ⓘ; a photo in its place is a tall thumbnail. */
+	.tile[data-shape='label'] > .tile-lead {
+		inline-size: 1.25rem;
+		margin-inline: -0.1875rem 0.375rem;
 	}
-	.tile[data-shape='grid'][data-kind='product'] > .tile-info {
-		color: var(--tile-photo-note);
+	.tile[data-shape='label'] > .tile-lead:has(.tile-cat) {
+		--mark-ground: var(--surface-2);
+		inline-size: 2.25rem;
+		block-size: 2.625rem;
+		margin-inline: -0.375rem 0.625rem;
 	}
-	@media (hover: hover) {
-		.tile[data-shape='grid'][data-kind='product'] > .tile-info:hover {
-			color: var(--tile-photo-ink);
-		}
+	/* Ticked off, and still in its place until its aisle is put away. */
+	.tile[data-checked] {
+		background-color: var(--background);
+		border-color: var(--border);
 	}
-
-	/* Typed: name, note and chip centre as one label ([D-147]); a cut name
-	   starts at the edge. With the door, the foot line is the tile's last. */
-	.tile[data-shape='grid'][data-kind='typed'] {
-		grid-template-rows: auto auto;
-		align-content: center;
-		text-align: center;
+	.tile[data-checked] .tile-name {
+		color: var(--muted-foreground);
+		text-decoration: line-through;
 	}
-	.tile[data-shape='grid'][data-kind='typed'][data-door] {
-		grid-template-rows: 1fr auto;
-		align-content: normal;
+	.tile[data-shape='label'][data-checked] > .qty {
+		color: var(--muted-foreground);
+		font-weight: var(--font-weight-demi);
 	}
-	/* A centred name may use a little of the padding ([D-83]), so a word
-	   that only just misses the line keeps it; the note shares the edge. */
-	.tile[data-shape='grid'][data-kind='typed'] > .tile-text {
-		align-self: center;
-		align-items: center;
-		margin-inline: -0.25rem;
-	}
-	.tile[data-shape='grid'][data-kind='typed'] .tile-name.clamped {
-		text-align: start;
+	.tile[data-checked] .tile-cat {
+		filter: grayscale(0.6);
 	}
 
 	/* ---- row shape: the list density ([D-83], [D-313]) ------------------ *
@@ -360,11 +254,11 @@
 		cursor: pointer;
 		pointer-events: auto;
 	}
-	/* 44px effective target around the 34px lead ([D-56]). */
+	/* 44px effective target around the lead, whatever its box ([D-56]). */
 	.tile > button.tile-lead::after {
 		content: '';
 		position: absolute;
-		inset: min(0px, calc((2.125rem - 44px) / 2));
+		inset: min(0px, calc((100% - 44px) / 2));
 	}
 	.tile > button.tile-lead:focus-visible {
 		outline: 2px solid var(--primary-text);
@@ -402,8 +296,8 @@
 		block-size: 0.9375rem;
 		border-radius: 50%;
 		background-color: color-mix(in srgb, var(--c, var(--muted-foreground)) 65%, var(--foreground));
-		/* corner-mark's ring (app.css), in the page's ground. */
-		box-shadow: 0 0 0 2px var(--background);
+		/* corner-mark's ring (app.css), in the ground the lead sits on. */
+		box-shadow: 0 0 0 2px var(--mark-ground, var(--background));
 		color: var(--background);
 		font-size: 0.6875rem;
 		font-weight: 700;
@@ -441,10 +335,5 @@
 			margin-inline-start: 0;
 			margin-block-start: var(--tile-gap);
 		}
-	}
-
-	/* Compact: the name yields its second line only when a note is there. */
-	[data-density='compact'] .tile[data-shape='grid'] .tile-text:has(.tile-meta) .tile-name {
-		-webkit-line-clamp: 1;
 	}
 }

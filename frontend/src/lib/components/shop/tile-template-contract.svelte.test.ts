@@ -85,21 +85,15 @@ function longhands(prop: string): string[] {
 const ROLES = [
 	'tile-check',
 	'tile-info-icon',
-	'tile-info',
 	'tile-lead',
 	'tile-cat',
 	'tile-thumb',
 	'tile-badge',
-	'tile-fallback-icon',
-	'tile-media',
-	'tile-photo-fallback',
-	'tile-photo',
 	'tile-text',
 	'tile-name',
 	'tile-meta',
 	'tile-note',
-	'qty',
-	'scrim'
+	'qty'
 ];
 
 /** Which part a selector targets: its LAST compound's part class, else the
@@ -261,8 +255,8 @@ describe('tile template contract', () => {
 			rules.some((r) => roleOf(r.selector) === role && r.props.includes(prop));
 		// A parse that silently found nothing would pass everything below.
 		expect(owns('tile', 'grid-template-areas')).toBe(true);
-		expect(owns('tile-info', 'grid-area')).toBe(true);
-		expect(owns('qty', 'align-self')).toBe(true);
+		expect(owns('tile-lead', 'grid-area')).toBe(true);
+		expect(owns('qty', 'grid-area')).toBe(true);
 		expect(owns('tile-meta', 'display')).toBe(true);
 	});
 

@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import sharp from 'sharp';
 import { openGallery } from './gallery';
 
 // The tile audit (§9.1, [D-166]). The design gallery's "Alle Textfälle"
@@ -21,7 +20,7 @@ import { openGallery } from './gallery';
 // part changes, which is why it runs as its own harness ([D-83]).
 
 const KINDS = ['plain', 'photo', 'scan', 'failed'] as const;
-const DENSITIES = ['comfortable', 'compact', 'list'] as const;
+const DENSITIES = ['tiles', 'list'] as const;
 const SCALES = [100, 150, 200] as const;
 // 320 and 390 are phones; 1376 is the widest supported screen, a 13" iPad
 // held landscape ([D-358]) — the most columns the grid ever lays out.
@@ -96,7 +95,7 @@ function audit(page: Page) {
 			const t = tile.getBoundingClientRect();
 			const name = tile.querySelector('.tile-name')!;
 			const qty = tile.querySelector<HTMLElement>('.qty');
-			const door = wrap.querySelector('.tile-info svg');
+			const door = wrap.querySelector('button.tile-lead');
 			const parts: Record<string, Box[]> = {
 				name: visible(name),
 				note: visible(tile.querySelector('.tile-note')),
@@ -129,19 +128,19 @@ function audit(page: Page) {
 				issues.push('quantity cut without an ellipsis');
 			// The door shows while the tile hides something ([D-83]): any cut
 			// text opens it, the quantity's as much as the name's or note's.
-			// A row's name is one line, so only its width cuts it: an emoji's
+			// A name on one line, a row's or one with a note, is cut by its width only: an emoji's
 			// line box may stand taller than the line with every glyph drawn.
 			const note = tile.querySelector('.tile-note');
 			const row = tile.dataset.shape === 'row';
 			const cut =
-				(!row && name.scrollHeight > name.clientHeight + 1) ||
+				(!row && !note && name.scrollHeight > name.clientHeight + 1) ||
 				name.scrollWidth > name.clientWidth + 1 ||
 				(note !== null && note.scrollWidth > note.clientWidth + 1) ||
 				(qty !== null && qty.scrollWidth > qty.clientWidth + 1);
 			if (cut && !tile.hasAttribute('data-door')) issues.push('text cut without a door');
 			if (issues.length)
 				findings.push(
-					`${wrap.dataset.item} (${tile.dataset.kind}${door ? '+door' : ''}): ${issues.join(', ')}`
+					`${wrap.dataset.item} (${tile.dataset.shape}${door ? '+door' : ''}): ${issues.join(', ')}`
 				);
 		}
 		return findings;
@@ -179,8 +178,8 @@ for (const kind of KINDS)
 					const shop = current.locator('.frame[data-view="shop"]');
 					await expect(shop).toHaveCSS('width', `${width}px`);
 					await expect(shop.locator('.tile').first()).toHaveAttribute(
-						'data-kind',
-						kind === 'plain' ? 'typed' : 'product'
+						'data-shape',
+						density === 'list' ? 'row' : 'label'
 					);
 					await settle(sharedPage);
 					for (const f of await audit(sharedPage)) findings.push(`${scale}% ${width}px  ${f}`);
@@ -188,126 +187,49 @@ for (const kind of KINDS)
 			expect(findings, findings.join('\n')).toEqual([]);
 		});
 
-// ---- the photo scrim, as drawn ([D-83], [D-213]) ---------------------------
-//
-// design-tokens.test.ts checks the scrim's colours give white text 4.5:1 over
-// a white photo; these check the gradient lands where the text is, on the
-// rendered tile, whatever CSS draws it.
-
-const SCRIM_DENSITIES = ['comfortable', 'compact'] as const;
-
-async function photoTile(density: (typeof SCRIM_DENSITIES)[number], id: string) {
-	const current = await openGallery(sharedPage, {
-		content: 'photos',
-		view: 'shop',
-		theme: 'light',
-		density,
-		width: 390
-	});
-	const tile = current.locator(`.frame[data-view="shop"] [data-item="${id}"] .tile`);
-	await tile.scrollIntoViewIfNeeded();
-	await settle(sharedPage);
-	// The photo itself, not the dark placeholder a failed one leaves.
-	expect(
-		await tile
-			.locator('img.tile-photo')
-			.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-		`${density}: the photo loaded`
-	).toBe(true);
-	return tile;
-}
-
-/** WCAG's relative luminance of one 8-bit sRGB pixel. */
-function luminance(r: number, g: number, b: number): number {
-	const lin = (c: number) => {
-		const v = c / 255;
-		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	};
-	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
-for (const density of SCRIM_DENSITIES)
-	test(`photo tile, ${density}: the scrim shades the wrapped name and quantity on a white photo`, async () => {
-		const tile = await photoTile(density, 'photo-white-wrap');
-		await expect(tile.locator('.qty')).toHaveCSS('color', 'rgb(255, 255, 255)');
-		const { lines, nameArea, quantityArea } = await tile.evaluate((el) => {
-			const textRects = (selector: string) => {
-				const range = document.createRange();
-				range.selectNodeContents(el.querySelector(selector)!);
-				return [...range.getClientRects()].filter((r) => r.width > 0);
-			};
-			const rects = textRects('.tile-name');
-			const tops = [...new Set(rects.map((r) => Math.round(r.top)))];
-			const top = Math.min(...rects.map((r) => r.top));
-			const first = rects.filter((r) => Math.abs(r.top - top) < 2);
-			// The contained photo can leave the placeholder showing at the sides.
-			const img = el.querySelector<HTMLImageElement>('img.tile-photo')!;
-			const box = img.getBoundingClientRect();
-			const fit = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
-			const w = img.naturalWidth * fit;
-			const h = img.naturalHeight * fit;
-			const pic = {
-				left: box.left + (box.width - w) / 2,
-				right: box.left + (box.width + w) / 2,
-				top: box.top + (box.height - h) / 2,
-				bottom: box.top + (box.height + h) / 2
-			};
-			const overPhoto = (text: DOMRect[]) => {
-				const x = Math.ceil(Math.max(Math.min(...text.map((r) => r.left)), pic.left) + 1);
-				const y = Math.ceil(Math.max(Math.min(...text.map((r) => r.top)), pic.top) + 1);
-				const right = Math.floor(Math.min(Math.max(...text.map((r) => r.right)), pic.right) - 1);
-				const bottom = Math.floor(Math.min(Math.max(...text.map((r) => r.bottom)), pic.bottom) - 1);
-				return { x, y, width: right - x, height: bottom - y };
-			};
-			return {
-				lines: tops.length,
-				nameArea: overPhoto(first),
-				quantityArea: overPhoto(textRects('.qty'))
-			};
-		});
-		expect(lines, `${density}: the premise, a name that wraps`).toBeGreaterThanOrEqual(2);
-		for (const [text, clip] of [
-			['name’s top line', nameArea],
-			['quantity', quantityArea]
-		] as const) {
-			expect(clip.width, `${density}: the ${text} crosses the photo`).toBeGreaterThanOrEqual(20);
-			expect(
-				clip.height,
-				`${density}: height of the ${text} over the photo`
-			).toBeGreaterThanOrEqual(6);
-			// Hide the ink and the name’s shadow, keeping the translucent chip fill.
-			const shot = await sharedPage.screenshot({
-				clip,
-				animations: 'disabled',
-				style: `
-					.tile > :is(.tile-text, .tile-info) { visibility: hidden !important; }
-					.tile > .qty { color: transparent !important; text-shadow: none !important; }
-				`
+// Labels snap to shared widths ([D-377]): every row is full, edge to edge, and
+// every label is one height, so nothing is ragged whatever the texts.
+for (const width of [...WIDTHS, 768])
+	test(`labels fill their rows at one height, ${width}px`, async () => {
+		for (const scale of SCALES) {
+			const current = await openGallery(sharedPage, {
+				content: 'stress',
+				view: 'shop',
+				density: 'tiles',
+				order: 'az',
+				width,
+				scale
 			});
-			const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
-			let lightest = 0;
-			for (let i = 0; i < data.length; i += info.channels)
-				lightest = Math.max(lightest, luminance(data[i], data[i + 1], data[i + 2]));
-			const ratio = 1.05 / (lightest + 0.05);
-			expect(ratio, `${density}: white on the ${text}’s lightest ground`).toBeGreaterThanOrEqual(
-				4.5
-			);
+			const shop = current.locator('.frame[data-view="shop"]');
+			await expect(shop).toHaveCSS('width', `${width}px`);
+			await settle(sharedPage);
+			const { heights, ragged } = await shop.locator('.shop-grid').evaluate((grid) => {
+				const boxes = [...grid.querySelectorAll('.tile')].map((el) => el.getBoundingClientRect());
+				const rows = new Map<number, DOMRect[]>();
+				for (const box of boxes) {
+					const top = Math.round(box.top);
+					rows.set(top, [...(rows.get(top) ?? []), box]);
+				}
+				const style = getComputedStyle(grid);
+				const inner = grid.getBoundingClientRect();
+				const left = inner.left + parseFloat(style.paddingLeft);
+				const right = inner.right - parseFloat(style.paddingRight);
+				// The last row of several lanes may leave a lane empty, never part of one.
+				const lanes = style.gridTemplateColumns.split(' ').length / 6;
+				const lane = (right - left + 6) / lanes;
+				const ends = [...rows.values()].map((row) => ({
+					start: Math.min(...row.map((b) => b.left)) - left,
+					end: Math.max(...row.map((b) => b.right)) - left + 6
+				}));
+				return {
+					heights: [...new Set(boxes.map((b) => Math.round(b.height)))],
+					ragged: ends.filter(({ start, end }, i) => {
+						const full = i < ends.length - 1 ? lanes : Math.round(end / lane);
+						return Math.abs(start) > 1 || Math.abs(end - full * lane) > 1;
+					})
+				};
+			});
+			expect(heights, `${scale}%`).toHaveLength(1);
+			expect(ragged, `${scale}%`).toEqual([]);
 		}
-	});
-
-// A name with nothing under it (no chip, no ⓘ) sits on the foot like any
-// other: the scrim is a layer under the text and never sizes its rows.
-for (const density of SCRIM_DENSITIES)
-	test(`photo tile, ${density}: a lone name sits on the foot`, async () => {
-		const tile = await photoTile(density, 'photo-only');
-		await expect(tile.locator('.qty, .tile-info'), 'the premise: nothing below').toHaveCount(0);
-		const gap = await tile.evaluate((el) => {
-			const s = getComputedStyle(el);
-			const foot =
-				el.getBoundingClientRect().bottom -
-				parseFloat(s.borderBottomWidth) -
-				parseFloat(s.paddingBottom);
-			return foot - el.querySelector('.tile-text')!.getBoundingClientRect().bottom;
-		});
-		expect(Math.abs(gap), `${density}: the name's foot to the tile's`).toBeLessThanOrEqual(1);
 	});

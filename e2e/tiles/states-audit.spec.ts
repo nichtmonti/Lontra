@@ -7,17 +7,18 @@ import { openGallery, type GalleryQuery } from './gallery';
 // functional suite's a11y scan (e2e/tests/a11y.spec.ts) walks the real app,
 // but a real list holds the few items a spec creates; only the gallery has
 // every text case, item kind, density and list state at once, in both
-// themes, at enlarged text. Each page below renders all four densities and
+// themes, at enlarged text. Each page below renders both densities and
 // both themes side by side, so one load is eight panels.
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ALL: GalleryQuery = {
 	theme: ['light', 'dark'],
-	density: ['comfortable', 'compact', 'list']
+	density: ['tiles', 'list']
 };
 const PAGES: { name: string; query: GalleryQuery }[] = [
 	{ name: 'every text case', query: { content: 'stress' } },
 	{ name: 'every photo case', query: { content: 'photos' } },
+	{ name: 'finished aisles', query: { content: 'stress', state: 'ticked' } },
 	{ name: 'all done', query: { content: 'everyday', state: 'done' } },
 	{ name: 'empty list', query: { state: 'empty' } },
 	{ name: 'A–Z order', query: { content: 'everyday', order: 'az' } }

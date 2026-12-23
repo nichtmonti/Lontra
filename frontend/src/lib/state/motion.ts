@@ -55,3 +55,6 @@ export const DND_FLIP_MS = 120;
 
 /** The reflow beat when a row or tile moves, through `dur()` too. */
 export const ROW_FLIP_MS = 240;
+
+/** A finished aisle folding out of the shop ([D-377]), through `dur()` too. */
+export const AISLE_FOLD_MS = 320;

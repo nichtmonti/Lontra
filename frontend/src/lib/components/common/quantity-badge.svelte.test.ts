@@ -1,7 +1,6 @@
-// [D-86]: the display-only quantity badge — one type treatment for the
-// plain tile chip, the photo tile chip and the done-row text ([D-20]: free
-// text, never parsed). The empty-quantity case must render NOTHING (a
-// glyphless pill once read as a rendering artifact).
+// [D-86]: the display-only quantity badge, for the shop's label and row and the
+// done row ([D-20]: free text, never parsed). The empty-quantity case must
+// render NOTHING (a glyphless pill once read as a rendering artifact).
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 
@@ -25,14 +24,14 @@ describe('QuantityBadge', () => {
 		expect(qty?.className).not.toMatch(/\bself-/);
 	});
 
-	it('photo variant: white text over the scrim', () => {
+	it('label variant: large and bold with no chip, its colour left to the label', () => {
 		const { container } = render(QuantityBadge, {
-			props: { quantity: '2', variant: 'tile-photo' }
+			props: { quantity: '2', variant: 'label' }
 		});
 		const qty = container.querySelector('.qty');
-		expect(qty?.className).toContain('text-(--tile-photo-ink)');
-		// Stacking it above the photo is the tile template's ([D-83]).
-		expect(qty?.className).not.toContain('relative');
+		expect(qty?.className).toContain('text-tile');
+		expect(qty?.className).toContain('font-bold');
+		expect(qty?.className).not.toMatch(/\bbg-|text-muted|cat-text/);
 	});
 
 	it('passes aria-hidden through, for the tile whose button names the item', () => {

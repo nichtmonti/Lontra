@@ -10,7 +10,7 @@ beforeEach(async () => {
 	await resetDb();
 	await itemSort.set('category');
 	await historySort.set('recent');
-	await uiDensity.set('comfortable');
+	await uiDensity.set('tiles');
 });
 
 describe('ItemSort — previous items', () => {
@@ -62,12 +62,13 @@ describe('ItemSort — the shop density', () => {
 		await waitFor(async () => expect((await db.meta.get('list_row_sort'))?.value).toBe('az'));
 	});
 
-	it('leaves the order alone for the grid densities', async () => {
+	it('leaves the order alone for the tiles', async () => {
 		await itemSort.set('az');
 		render(ItemSort, { props: { density: true } });
 
-		await choose('Kompakt');
-		await waitFor(async () => expect((await db.meta.get('ui_density'))?.value).toBe('compact'));
+		await uiDensity.set('list');
+		await choose('Kacheln');
+		await waitFor(async () => expect((await db.meta.get('ui_density'))?.value).toBe('tiles'));
 		expect((await db.meta.get('list_row_sort'))?.value).toBe('az');
 	});
 });

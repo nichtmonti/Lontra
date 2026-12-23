@@ -2,7 +2,7 @@
 // tile groups and the list view's by-category rows. The contract that made
 // the extraction necessary: the vertical padding MUST come from --aisle-py
 // (the list view's copy had hardcoded py-2.25 and silently ignored the
-// [D-83] density tokens), and the tint ratios are the WCAG-pinned pair
+// shared token), and the tint ratios are the WCAG-pinned pair
 // (cat-text-65 count pill on cat-surface-14 over the row's cat-surface-12).
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -35,13 +35,11 @@ describe('AisleHeader', () => {
 		expect(head?.getAttribute('style')).toContain('--c:'); // categoryStyle's tint input
 	});
 
-	it('takes its vertical padding from the density token, not a hard value', () => {
+	it('takes its vertical padding from its token, not a hard value', () => {
 		const { container } = render(AisleHeader, {
 			props: { title: 'Obst', icon: category.icon, color: category.color, count: 1 }
 		});
 		const head = container.querySelector('.cat-head');
-		// [D-83]: compact retunes --aisle-py on the root; the header must follow
-		// the token rather than hardcode a padding.
 		expect(head?.className).toContain('py-(--aisle-py)');
 	});
 

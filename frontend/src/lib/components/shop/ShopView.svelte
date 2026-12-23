@@ -1,13 +1,15 @@
 <!--
   §9.1 shop view (tile grid), in the shared item order ([D-115]); category
   emoji and colour belong to the aisle headers ([D-37]). A tap checks an item
-  off (with the undo toast); items checked on the current trip ([D-18]) sit in
-  "Erledigt (N)", where a tap restores them. No adding or editing here: the
-  pencil button hands off to the list view's add box (startAdding).
+  off (with the undo toast). It keeps its place, crossed out, until its aisle
+  is finished and put away ([D-377]); the rest of the current trip ([D-18])
+  sits in "Erledigt (N)". A tap restores it in either place. No adding or
+  editing here: the pencil button hands off to the list view's add box (startAdding).
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { Item } from '#lib/db.js';
-	import { listCategories, listCheckOffs, listCounts, listOpenItems } from '#lib/state/data.js';
+	import { listCategories, listCounts, listShopRows } from '#lib/state/data.js';
 	import { templateLookup as templates } from '#lib/state/template-lookup.js';
 	import { recentlyChecked, tripEndsAt } from '#lib/sorting.js';
 	import { toggleChecked } from '#lib/actions/items.js';
@@ -15,6 +17,7 @@
 	import { itemSortOrDefault } from '#lib/sorting.js';
 	import { shopFocusRequested } from '#lib/state/add-focus.js';
 	import { startAdding } from '#lib/components/list/start-adding.js';
+	import { AISLE_FOLD_MS, dur, ROW_FLIP_MS } from '#lib/state/motion.js';
 	import { Now } from '#lib/state/clock.svelte.js';
 	import { t } from '#lib/i18n/index.js';
 	import DoneItems from './DoneItems.svelte';
@@ -25,8 +28,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { createTapGuard, tapPoint } from './tap-guard';
-	import { focusNeighbour } from '#lib/components/common/focus-neighbour.js';
+	import { createTapGuard, noteMoved, tapPoint } from './tap-guard';
+	import { focusNeighbour, neighbourOf } from '#lib/components/common/focus-neighbour.js';
 
 	interface Props {
 		listId: string;
@@ -35,16 +38,14 @@
 	let { listId }: Props = $props();
 
 	// The rows this screen shows, never the list's whole history ([D-308]).
-	let openStore = $derived(listOpenItems(listId));
-	let checkOffsStore = $derived(listCheckOffs(listId));
+	let rowsStore = $derived(listShopRows(listId));
 	let countsStore = $derived(listCounts(listId));
 	// "Nothing on this list" vs "Dexie has not answered yet".
-	// All three, so no frame shows one without the others.
-	let openLoaded = $derived(openStore.loaded);
-	let checkOffsLoaded = $derived(checkOffsStore.loaded);
+	// Both, so no frame shows one without the other.
+	let rowsLoaded = $derived(rowsStore.loaded);
 	let countsLoaded = $derived(countsStore.loaded);
-	let itemsLoaded = $derived($openLoaded && $checkOffsLoaded && $countsLoaded);
-	let checkOffs = $derived($checkOffsStore);
+	let itemsLoaded = $derived($rowsLoaded && $countsLoaded);
+	let checkOffs = $derived($rowsStore.checkOffs);
 	let counts = $derived($countsStore);
 	let categoriesStore = $derived(listCategories(listId));
 	let categories = $derived($categoriesStore);
@@ -52,16 +53,53 @@
 
 	// §9.1's two empty states: no living row at all, or every row checked.
 	let hasAnyItems = $derived(counts.open + counts.done > 0);
-	let unchecked = $derived($openStore);
+	let unchecked = $derived($rowsStore.open);
 	let sort = $derived(itemSortOrDefault($itemSort));
 	// The done pile empties when the trip ends ([D-18]), even on an idle screen.
 	const now = new Now((at) => tripEndsAt(checkOffs, at));
 	let done = $derived(recentlyChecked(checkOffs, now.value));
+
+	// The list density ([D-313]).
+	let rows = $derived($uiDensity === 'list');
+	// Under aisle headers a ticked item keeps its place until its aisle is put
+	// away ([D-377]); „Liste“ and A–Z have no aisle to finish, so there it
+	// leaves at once.
+	let holds = $derived(!rows && sort === 'category');
+	// The items seen open on this screen and not put away since: whoever ticks
+	// one, it stays. Leaving the screen lets go of them all.
+	const here = new SvelteSet<string>();
+	$effect.pre(() => {
+		const open = unchecked;
+		const gone = holds ? [] : done;
+		untrack(() => {
+			for (const item of open) here.add(item.id);
+			for (const item of gone) here.delete(item.id);
+		});
+	});
+	let held = $derived(holds ? done.filter((item) => here.has(item.id)) : []);
+	let settled = $derived(held.length > 0 ? done.filter((item) => !held.includes(item)) : done);
+	let shown = $derived(held.length > 0 ? [...unchecked, ...held] : unchecked);
+
+	function putAway(items: Item[], aisle: HTMLElement): void {
+		// Its focus goes to the next aisle, else the one before, else "edit list".
+		if (aisle.contains(document.activeElement)) {
+			const next = neighbourOf(aisle, { within: (el) => el.parentElement, rows: '.aisle' });
+			(next?.querySelector<HTMLElement>('.tile-check') ?? addButton)?.focus({
+				preventScroll: true
+			});
+		}
+		// What stands below slides up, for longer than a tile's own slide: no tap
+		// on it counts meanwhile ([D-213]).
+		const at = performance.now() + dur(AISLE_FOLD_MS) - ROW_FLIP_MS;
+		for (const el of root?.querySelectorAll('.tile-wrap, .done-row') ?? [])
+			if (aisle.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) noteMoved(el, at);
+		for (const item of items) here.delete(item.id);
+	}
 	// The history less the trip's rows, which are in the done pile.
 	let previousCount = $derived(counts.done + counts.kept - done.length);
 
 	// A row that leaves the grid (a co-shopper checked it) closes its sheet.
-	const detail = new LiveSelection(() => unchecked);
+	const detail = new LiveSelection(() => shown);
 
 	// [D-213], see tap-guard.ts.
 	const acceptTap = createTapGuard();
@@ -69,13 +107,14 @@
 		const button = event.currentTarget;
 		const tile = button instanceof HTMLElement ? button.closest('[data-item]') : null;
 		if (!acceptTap(tapPoint(event), tile)) return;
-		// A ticked tile leaves the grid: its focus goes to the tile that takes
+		// Where a ticked tile leaves the grid, its focus goes to the tile that takes
 		// its place, else the one before, else "edit list".
-		focusNeighbour(event, {
-			within: (row) => row.closest('.shop-items'),
-			rows: '.tile-check',
-			fallback: () => addButton
-		});
+		if (!holds)
+			focusNeighbour(event, {
+				within: (row) => row.closest('.shop-items'),
+				rows: '.tile-check',
+				fallback: () => addButton
+			});
 		void toggleChecked(item);
 	}
 
@@ -90,10 +129,6 @@
 		shopFocusRequested.set(false);
 	});
 
-	// The list density ([D-313]). The one place density becomes structure;
-	// every size arrives through the root [data-density] tokens.
-	let rows = $derived($uiDensity === 'list');
-
 	// Failed photos by item id, shared by the tiles and the sheet, so neither
 	// shows a broken image (§9.2).
 	let failedPhotos = new SvelteSet<string>();
@@ -103,7 +138,7 @@
 	<ShopItems
 		loaded={itemsLoaded}
 		hasAny={hasAnyItems}
-		{unchecked}
+		items={shown}
 		{sort}
 		{categories}
 		templates={templateLookup}
@@ -111,6 +146,8 @@
 		{failedPhotos}
 		oncheck={check}
 		oninfo={(item) => detail.open(item.id)}
+		paused={detail.id !== null}
+		onputaway={putAway}
 	/>
 
 	<!-- Above the done section: "edit list" acts on what is still to buy. -->
@@ -122,7 +159,7 @@
 		</Button>
 	</div>
 
-	<DoneItems items={done} {categories} onrestore={toggleChecked} />
+	<DoneItems items={settled} {categories} onrestore={toggleChecked} />
 
 	{#if previousCount > 0}
 		<PrevItemsLink {listId} count={previousCount} />

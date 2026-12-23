@@ -236,7 +236,7 @@ describe('design tokens meet WCAG AA where they are used as text', () => {
 			expect(contrast(hex(t['--danger']), soft)).toBeGreaterThanOrEqual(4.5);
 		});
 
-		it(`${theme}: shop tile quantity (muted-foreground on its 12% chip over surface-2) ≥ 4.5`, () => {
+		it(`${theme}: shop row quantity (muted-foreground on its 12% chip over surface-2) ≥ 4.5`, () => {
 			const mf = hex(t['--muted-foreground']);
 			const bg = mix(mf, surface2, 0.12);
 			expect(contrast(mf, bg)).toBeGreaterThanOrEqual(4.5);
@@ -280,56 +280,6 @@ describe('--faint stays a glyph colour ([D-213])', () => {
 	});
 });
 
-// ---- photo-tile text over its scrim ([D-213], [D-83]) ---------------------
-//
-// Axe reports text over a gradient as "incomplete", so the photo tile's white
-// name, its note and its quantity chip were never checked. The scrim is
-// anchored to the text: darkest at the foot (--tile-scrim-foot), then
-// --tile-scrim-chip at the chip line's top (2.25rem, every density), then
-// --tile-scrim-text 4px above the text row, fading out above it
-// (shop-tile.css). Each band is checked where its scrim is thinnest, over a
-// white photo, the worst packaging there is. The text shadow helps further
-// but is not counted. Where the gradient lands is checked on the rendered
-// tile (e2e/tiles/tile-audit.spec.ts), not here.
-describe('photo-tile text stays legible on a white photo ([D-213], [D-83])', () => {
-	const alphaOf = (name: string, rgb: string): number =>
-		Number(css.match(new RegExp(`${name}:\\s*rgba\\(${rgb}, ([\\d.]+)\\)`))?.[1]);
-	const chipAlpha = alphaOf('--tile-scrim-chip', '0, 0, 0');
-	const textAlpha = alphaOf('--tile-scrim-text', '0, 0, 0');
-	const white = hex('#ffffff');
-	const black = hex('#000000');
-	const shaded = (alpha: number): RGB => mix(black, white, alpha);
-	const CHIP_TOP = 2.25; // rem: the stop in shop-tile.css
-
-	it('reads the scrim alphas from app.css', () => {
-		expect(chipAlpha).toBeGreaterThan(0);
-		expect(textAlpha).toBeGreaterThan(0);
-		expect(chipAlpha).toBeGreaterThanOrEqual(textAlpha);
-	});
-
-	it('the name (white) at the top of the text block ≥ 4.5', () => {
-		expect(contrast(white, shaded(textAlpha))).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it('the note (--tile-photo-note) at its top, with the least text above it ≥ 4.5', () => {
-		// The note's top is ≥ 3rem up; the scrim there is thinnest when the
-		// text block above it is as short as it gets — one 14px name line
-		// (1.05rem) — so the text stop sits closest above the note.
-		const noteTop = 3;
-		const textTop = noteTop + 1.05;
-		const alpha =
-			chipAlpha + ((textAlpha - chipAlpha) * (noteTop - CHIP_TOP)) / (textTop - CHIP_TOP);
-		const bg = shaded(alpha);
-		const note = mix(white, bg, alphaOf('--tile-photo-note', '255, 255, 255'));
-		expect(contrast(note, bg)).toBeGreaterThanOrEqual(4.5);
-	});
-
-	it('the quantity chip (white on --tile-photo-chip-bg) at the chip line’s top ≥ 4.5', () => {
-		const chip = mix(white, shaded(chipAlpha), alphaOf('--tile-photo-chip-bg', '255, 255, 255'));
-		expect(contrast(white, chip)).toBeGreaterThanOrEqual(4.5);
-	});
-});
-
 /** The whole opening tag a class token sits in. Brace-aware, because a
  *  handler's `=>` would end a naive `[^>]*` match mid-tag. */
 function openingTagAround(src: string, at: number): string {
@@ -343,72 +293,6 @@ function openingTagAround(src: string, at: number): string {
 	}
 	return src.slice(start);
 }
-
-// ---- density blocks: one complete token set per density --------------------
-//
-// [D-83] delivers density as root-level custom-property overrides, with
-// attribute-only selectors (`[data-density='x']`, not
-// `:root[data-density='x']`) so a SUBTREE can opt in — that is how
-// /dev/gallery renders the densities side by side. Opting in only works
-// for a density that HAS a block: a density whose values sat only in the plain
-// `:root` block would match no rule in a subtree and inherit whatever the ROOT
-// carried, so with the app's own preference on compact the gallery's panels
-// would render identically. The invariant: the blocks declare the SAME
-// set of tokens, so no density can fall through to another's value.
-const DENSITIES = ['comfortable', 'compact', 'list'] as const;
-
-// The density blocks live beside the shop grid they size (shop-layout.css).
-// Comments are stripped first: several carry a `--token` name in prose, and one
-// carries a `;`, both of which would otherwise land in the declaration match.
-const cssBare = readFileSync(
-	new URL('./components/shop/shop-layout.css', import.meta.url),
-	'utf8'
-).replace(/\/\*[\s\S]*?\*\//g, '');
-
-// Returns {} when the density has no block at all, so that shows up as a
-// failing assertion, not a collection error.
-function densityBlock(density: string): Record<string, string> {
-	const at = cssBare.indexOf(`[data-density='${density}']`);
-	if (at < 0) return {};
-	const open = cssBare.indexOf('{', at);
-	const body = cssBare.slice(open + 1, cssBare.indexOf('}', open));
-	return Object.fromEntries(
-		[...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
-	);
-}
-
-describe('shop-grid density ([D-83])', () => {
-	const blocks = Object.fromEntries(DENSITIES.map((d) => [d, densityBlock(d)]));
-	const switched = [...new Set(DENSITIES.flatMap((d) => Object.keys(blocks[d])))].sort();
-
-	for (const d of DENSITIES) {
-		it(`${d} has a [data-density] block of its own`, () => {
-			// Every density, comfortable included, needs a selector of its own.
-			expect(Object.keys(blocks[d]).length).toBeGreaterThan(0);
-		});
-	}
-
-	for (const d of DENSITIES) {
-		it(`${d} declares every density-switched token, so no subtree inherits another density`, () => {
-			expect(Object.keys(blocks[d]).sort()).toEqual(switched);
-		});
-	}
-
-	it('the comfortable block is shared with :root, not duplicated', () => {
-		// :root stays the no-attribute fallback (first paint, before the shell's
-		// $effect stamps the attribute) — as the SAME rule, so the two can never
-		// disagree about what comfortable is.
-		expect(cssBare).toMatch(/:root,\s*\[data-density='comfortable'\]\s*{/);
-	});
-
-	// A 104 → 76 → 52 ladder at the default root size, expressed in rem
-	// since [D-83] so the tile FOLLOWS the user's font size instead of
-	// shrinking its text to fit a fixed box.
-	it('the tile height steps 104 → 76 → 52 ([D-83]: floor; [D-313]: row)', () => {
-		expect(DENSITIES.map((d) => blocks[d]['--tile-h'])).toEqual(['6.5rem', '4.75rem', '3.25rem']);
-		expect(DENSITIES.map((d) => parseFloat(blocks[d]['--tile-h']) * 16)).toEqual([104, 76, 52]);
-	});
-});
 
 // ---- hover rules: a device that can hover ([D-350]) ------------------------
 //

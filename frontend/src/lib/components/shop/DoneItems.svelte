@@ -36,7 +36,7 @@
 	// A restored row leaves this section: its focus goes to the next row, else
 	// the one before, else the section's head.
 	function restore(item: Item, event: MouseEvent): void {
-		if (!acceptTap(tapPoint(event))) return;
+		if (!acceptTap(tapPoint(event), event.currentTarget as Element)) return;
 		focusNeighbour(event, {
 			within: (row) => row.parentElement,
 			rows: '.done-row',

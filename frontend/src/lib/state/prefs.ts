@@ -9,7 +9,7 @@ export type ListView = 'shop' | 'list';
 export type ItemSort = 'az' | 'category';
 export type HistorySort = 'recent' | ItemSort;
 export type ListSort = 'activity' | 'alphabetical' | 'custom';
-export type UiDensity = 'comfortable' | 'compact' | 'list';
+export type UiDensity = 'tiles' | 'list';
 
 /** A `meta`-backed preference: a live store (with its `loaded` flag) plus a setter. */
 function pref<K extends MetaKey>(key: K, fallback: MetaValues[K]) {
@@ -21,9 +21,10 @@ function pref<K extends MetaKey>(key: K, fallback: MetaValues[K]) {
  * `chooseView` (./view-choice) only; no settings surface ([D-101], [D-374]). */
 export const listView = pref('list_view', 'shop');
 
-/** §9.1: shop-grid density, per device ([D-83]); `list` is full-width
+/** §9.1: how the shop shows items, per device ([D-83]): `tiles` are labels
+ *  under aisle headers ([D-377]), `list` is full-width
  *  check-off rows without aisle headers, each led by its category ([D-313]). */
-export const uiDensity = pref('ui_density', 'comfortable');
+export const uiDensity = pref('ui_density', 'tiles');
 
 /** §9.1 [D-115]: an explicit choice applies to both views; null keeps the
  * defaults (both views by category, [D-115]). The legacy key keeps saved choices

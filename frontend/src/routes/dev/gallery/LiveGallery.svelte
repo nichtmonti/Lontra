@@ -64,8 +64,7 @@
 	const viewLabels = { shop: 'Einkaufen', list: 'Bearbeiten' };
 	const themeLabels = { light: 'Hell', dark: 'Dunkel' };
 	const densityLabels = {
-		comfortable: 'Komfortabel',
-		compact: 'Kompakt',
+		tiles: 'Kacheln',
 		list: 'Liste'
 	};
 	let examples = $derived(fixtures(s.content, s.state, s.kind));
@@ -206,6 +205,7 @@
 													density={panelDensity}
 													sort={itemSortOrDefault(s.order === 'default' ? null : s.order)}
 													loading={s.state === 'loading'}
+													ticked={s.state === 'ticked'}
 													captions={s.captions}
 													inspect={(item, remove) => (selected = { item, remove })}
 												/>
@@ -410,7 +410,6 @@
 		outline: 1px dashed var(--primary);
 	}
 	.outlines :global(.qty),
-	.outlines :global(.tile-info),
 	.outlines :global(.tile-lead) {
 		outline: 1px dashed var(--danger);
 	}

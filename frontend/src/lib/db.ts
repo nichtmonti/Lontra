@@ -319,6 +319,15 @@ export class AppDB extends Dexie {
 		// v9: a home card names the list's newest change, one row read through
 		// this index ([D-362]). Index-only, no data migration.
 		this.version(9).stores({ items: 'id, list, [list+shelf+shelf_at], [list+updated]' });
+		// v10: the comfortable and compact grids became one ([D-377]), the default.
+		this.version(10).upgrade((tx) =>
+			tx
+				.table('meta')
+				.where('key')
+				.equals('ui_density')
+				.filter((row: MetaRow) => row.value !== 'list')
+				.delete()
+		);
 	}
 }
 

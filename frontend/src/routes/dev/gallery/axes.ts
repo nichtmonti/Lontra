@@ -8,7 +8,7 @@ import { COMPARISONS } from './comparisons';
 import type { Content, KindChoice, ListState } from './fixtures';
 
 export type Theme = 'light' | 'dark';
-type Density = 'comfortable' | 'compact' | 'list';
+type Density = 'tiles' | 'list';
 type View = 'shop' | 'list';
 
 type Page = 'list' | 'buttons' | 'design' | 'overlays';
@@ -89,6 +89,7 @@ export const AXES = {
 		group: 'main',
 		choices: [
 			['normal', 'Offen'],
+			['ticked', 'Abgehakt, noch am Platz'],
 			['done', 'Alles erledigt'],
 			['empty', 'Leere Liste'],
 			['loading', 'Laden']
@@ -122,11 +123,10 @@ export const AXES = {
 		label: 'Dichte',
 		group: 'main',
 		choices: [
-			['comfortable', 'Komfortabel'],
-			['compact', 'Kompakt'],
+			['tiles', 'Kacheln'],
 			['list', 'Liste']
 		],
-		default: ['comfortable'],
+		default: ['tiles'],
 		disabled: listOnly
 	},
 	width: {

@@ -294,9 +294,9 @@
 	 *
 	 * An item reads in three tiers, name over quantity over note, about 2px
 	 * apart, with no quantity under 13px and no note under 12px ([D-275]):
-	 * `name` is an item's name where space is tight (shop rows, compact and
-	 * photo tiles), `tile` the comfortable tile's, `text-base` the planning
-	 * row's; `sm` a candidate that is not on the list (a previous item, a
+	 * `name` is an item's name on a shop row, `text-base` on a shop label and
+	 * the planning row; `tile` is the label's quantity, read like a price
+	 * ([D-377]); `sm` a candidate that is not on the list (a previous item, a
 	 * suggestion) and an entry's label in a menu, sheet or settings ([D-322],
 	 * [D-326]). `qty` is an item's quantity, the planning row's and the shop
 	 * chip's; `note` is an item's note. Other small print stays on micro;
@@ -314,11 +314,10 @@
 	--text-hero: var(--size-hero); /* the auth screen's h1 */
 }
 
-/* .panel:not(.dark) rides along for the same reason [data-density='comfortable']
-   does below: /dev/gallery renders a light AND a dark panel side by side, and a
-   plain `.dark` ancestor rule cannot un-apply itself for the light one — custom
-   properties inherit, so under a globally dark app a light panel would render
-   dark too. The panel needs its own light declaration to win over the
+/* .panel:not(.dark) rides along because /dev/gallery renders a light AND a dark
+   panel side by side, and a plain `.dark` ancestor rule cannot un-apply itself
+   for the light one — custom properties inherit, so under a globally dark app a
+   light panel would render dark too. The panel needs its own light declaration to win over the
    inherited one. */
 .panel:not(.dark),
 :root {
@@ -503,39 +502,12 @@
 	   narrower caps. */
 	--app-max: 1376px;
 
-	/* Shop-grid geometry that does NOT switch with density ([D-83]). Everything
-	   that DOES switch lives in the three [data-density] blocks in
-	   ./lib/components/shop/shop-layout.css — comfortable's included, which is
-	   why none of it is here.
-
-	   --tile-gap is one value for all three densities: 4px leaves
-	   comfortable's note stack real slack under its 104px budget (any less
-	   and font metrics can overflow it) and gives the template a single
-	   value. */
+	/* The shop's tiles: one height, label or row ([D-377], [D-313]), in rem so
+	   it follows the text; a row that wraps grows. --tile-gap stands between a
+	   wrapped row's lines, --aisle-py over and under an aisle's name. */
+	--tile-h: 3.25rem; /* 52px */
 	--tile-gap: 4px;
-
-	/* Photo-tile overlays ([D-86]). Static per theme ON PURPOSE: they sit on
-	   an image, so light/dark must not flip them — white text over a photo
-	   keeps its scrim and shadow in both themes. --tile-photo-fallback is the
-	   stand-in for a scan product whose photo is missing or failed ([D-83]'s
-	   product-tile invariant: such a tile keeps the photo-variant layout —
-	   name on the scrim at the foot, door at top-end — so the placeholder
-	   must be dark in both themes, exactly like the scrim it sits under). */
-	/* The photo tile's scrim follows its text ([D-213], [D-83]). Three
-	   alphas, each the darkness at the top of a text band, dark enough there
-	   for its text on a WHITE photo (design-tokens.test.ts recomputes all
-	   three): the foot, the chip line's top (2.25rem up at every density),
-	   and 4px above the text row (spanning grid-row 2 / -1 in shop-tile.css),
-	   fading to transparent over the rest of the tile's top padding so the
-	   photo keeps its brightness wherever there is no text. */
-	--tile-scrim-foot: rgba(0, 0, 0, 0.8);
-	--tile-scrim-chip: rgba(0, 0, 0, 0.72);
-	--tile-scrim-text: rgba(0, 0, 0, 0.56);
-	--tile-photo-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 8px rgba(0, 0, 0, 0.6);
-	--tile-photo-ink: #ffffff;
-	--tile-photo-note: rgba(255, 255, 255, 0.85);
-	--tile-photo-chip-bg: rgba(255, 255, 255, 0.22);
-	--tile-photo-fallback: linear-gradient(165deg, #484844 0%, #272723 100%);
+	--aisle-py: 8px;
 
 	/* The row quantity's width ([D-86]): the edit input and both button
 	   states share --qty-w so opening the editor never reflows the row.

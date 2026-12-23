@@ -146,6 +146,22 @@ export function listCheckOffs(listId: string): LiveStore<Item[]> {
 	return live(() => queryLatestCheckOffs(listId, TRIP_GAP_MS), [], `checkoffs:${listId}`);
 }
 
+/** The shop's rows, open and lately ticked off, read together: a tick moves a
+ *  row from one to the other, and no frame may show it in neither ([D-377]). */
+export function listShopRows(listId: string): LiveStore<{ open: Item[]; checkOffs: Item[] }> {
+	return live(
+		async () => {
+			const [open, checkOffs] = await Promise.all([
+				queryOpenRows(listId),
+				queryLatestCheckOffs(listId, TRIP_GAP_MS)
+			]);
+			return { open, checkOffs };
+		},
+		{ open: [], checkOffs: [] },
+		`shop:${listId}`
+	);
+}
+
 /** Living and remembered rows: what the add box, the import and the history read. */
 export function listRememberedItems(listId: string): LiveStore<Item[]> {
 	return live(() => queryRememberedRows(listId), [], `remembered:${listId}`);
@@ -218,6 +234,7 @@ export async function preloadList(listId: string): Promise<void> {
 		listCounts(listId),
 		listOpenItems(listId),
 		listCheckOffs(listId),
+		listShopRows(listId),
 		listCategories(listId),
 		outbox(listId),
 		listView,
