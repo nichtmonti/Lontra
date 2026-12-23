@@ -17,8 +17,8 @@ function pref<K extends MetaKey>(key: K, fallback: MetaValues[K]) {
 	return Object.assign(store, { set: (value: MetaValues[K]) => setMeta(key, value) });
 }
 
-/** §9.1: the view a list opens in, the last used one, written only by the
- * in-list Einkaufen/Bearbeiten control; no settings surface ([D-101]). */
+/** §9.1: the view a list opens in, the last used one, written through
+ * `chooseView` (./view-choice) only; no settings surface ([D-101], [D-374]). */
 export const listView = pref('list_view', 'shop');
 
 /** §9.1: shop-grid density, per device ([D-83]); `list` is full-width

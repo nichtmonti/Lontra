@@ -292,7 +292,7 @@
 					return;
 				}
 				const count = await addImported(target, chosen);
-				showToast(t('import_added', { count }));
+				showToast(t('import_added', { count }), undefined, undefined, true);
 				await leaveFor(target);
 			}
 		} finally {

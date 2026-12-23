@@ -25,6 +25,7 @@
 	import { dev } from '$app/env';
 	import { authState, refreshOnStart } from '#lib/auth/index.js';
 	import { listView, loadLocale, localePref, uiDensity } from '#lib/state/prefs.js';
+	import { watchLeaving } from '#lib/state/view-choice.js';
 	import { mountSync, unmountSync } from '#lib/sync/index.js';
 	import { noticeToasts } from '#lib/state/sync-notices.js';
 	import { requestPersistentStorage } from '#lib/storage.js';
@@ -90,6 +91,7 @@
 		// Read the list-view pref from boot, so opening a list from the home
 		// finds it already answered rather than waiting a frame on it ([D-196]).
 		const unsubscribeView = listView.subscribe(() => {});
+		const stopWatching = watchLeaving();
 
 		// Chromium offers installation once per page load, usually right away ([D-231]).
 		const stopInstall = listenForInstall();
@@ -121,6 +123,7 @@
 		})();
 		return () => {
 			unsubscribeView();
+			stopWatching();
 			stopInstall();
 		};
 	});

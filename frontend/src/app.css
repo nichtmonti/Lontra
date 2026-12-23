@@ -822,21 +822,27 @@ html[data-display-size='150'] {
    row under the thumb, mid check-off. Hugging, it covers only its own
    width; the tiles either side stay tappable (the toaster list itself is
    empty of in-flow content, so it takes no taps). It is a floating surface
-   like the others: their edge, shadow and card radius, which holds the
-   Undo button's control radius concentric at 6px; the label size
-   ([D-332]). Specificity beats sonner's mobile rule,
+   like the others, with their card radius, but it lies on tiles of its own
+   colour, so a firm green edge and a deeper shadow set it off ([D-375]).
+   The radius holds the Undo button's control radius concentric at 6px; the
+   label size ([D-332]). Specificity beats sonner's mobile rule,
    `[data-sonner-toaster] [data-sonner-toast]`, which it injects after this
    file. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
-	border-color: var(--line-strong);
+	border: 2px solid var(--primary-text);
 	border-radius: var(--radius-card);
-	box-shadow: var(--shadow-pop);
+	box-shadow: 0 8px 28px -4px rgb(var(--shadow) / 0.6);
+	/* Sonner names the system's. */
+	font-family: var(--font-ui);
 	font-size: var(--size-meta);
 	inline-size: fit-content;
 	max-inline-size: min(var(--width), calc(100vw - 32px));
 	margin-inline: auto;
 	padding: 6px 6px 6px 14px;
-	gap: 12px;
+	gap: 8px;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'][data-type='error'] {
+	border-color: var(--danger);
 }
 
 /* Up to 600px sonner makes the list the screen's width and moves it in by its
@@ -844,20 +850,6 @@ html[data-display-size='150'] {
 @media (max-width: 600px) {
 	[data-sonner-toaster].toaster {
 		inline-size: auto;
-	}
-}
-
-/* Two buttons stand under the words on a phone, where the three do not fit on
-   one line in German. */
-[data-sonner-toaster] [data-sonner-toast][data-styled='true']:has(> [data-cancel]) {
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	gap: 4px 8px;
-}
-@media (max-width: 600px) {
-	[data-sonner-toaster] [data-sonner-toast]:has(> [data-cancel]) > [data-content] {
-		flex: 1 0 100%;
-		padding-block-start: 6px;
 	}
 }
 
@@ -875,10 +867,13 @@ html[data-display-size='150'] {
 	pointer-events: none;
 }
 
-/* A failure's red icon sits close to its words ([D-332]); sonner's own
+/* The tick or the red icon sits close to its words ([D-332]); sonner's own
    icon margin makes up the rest. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true']:has(> [data-icon]) {
 	gap: 4px;
+}
+[data-sonner-toaster] [data-sonner-toast]:has(> [data-icon]) > [data-content] {
+	padding-inline-end: 8px;
 }
 
 /* Sonner's action pill ships as an inverted near-black 24px button — the
@@ -894,16 +889,31 @@ html[data-display-size='150'] {
 	margin-inline: 0;
 	height: auto;
 	min-height: 36px;
-	padding: 6px 12px;
+	inline-size: 44px;
+	padding: 0;
+	justify-content: center;
 	border: 1px solid var(--faint);
 	border-radius: var(--radius-control);
 	background: var(--surface-2);
 	/* The press tint (tint-strong) over the button's own ground. */
 	--action-press: color-mix(in oklab, var(--muted-foreground) 12%, var(--surface-2));
 	color: var(--foreground);
-	/* A `sm` button's label ([D-312]). */
-	font-size: var(--size-meta);
-	font-weight: var(--font-weight-demi);
+	/* The label is the accessible name; the icon is what shows ([D-375]). */
+	font-size: 0;
+}
+
+/* Lucide's undo-2 and pencil. As a mask, since sonner prints a label as text
+   and takes no icon there. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]::before {
+	--glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E");
+	content: '';
+	block-size: 18px;
+	inline-size: 18px;
+	background: currentColor;
+	mask: var(--glyph) center / contain no-repeat;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-cancel]::before {
+	--glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E");
 }
 
 /* The press fires on touch too, the hover only where a device can hover

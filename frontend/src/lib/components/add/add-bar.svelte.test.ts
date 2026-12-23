@@ -580,7 +580,12 @@ describe('AddBar — dedup "already on the list" jump (§9.1)', () => {
 		// No undo argument: the jump mutates nothing, so there is nothing to
 		// reverse — unlike the checked branch, which reactivate() toasts with one.
 		await waitFor(() =>
-			expect(showToast).toHaveBeenCalledWith(t('add_dedup_active', { name: 'Milch' }), undefined)
+			expect(showToast).toHaveBeenCalledWith(
+				t('add_dedup_active', { name: 'Milch' }),
+				undefined,
+				undefined,
+				false
+			)
 		);
 	});
 
@@ -719,7 +724,9 @@ describe('AddBar — an amount typed with the name', () => {
 		);
 		expect(showToast).toHaveBeenCalledWith(
 			t('add_dedup_quantity', { name: 'Milch', quantity: '2 l' }),
-			expect.any(Function)
+			expect.any(Function),
+			undefined,
+			true
 		);
 		expect(await db.items.where('list').equals(LIST_ID).count()).toBe(1);
 	});

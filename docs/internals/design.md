@@ -606,7 +606,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 **Live preview ([D-117], [D-228]).** `/dev/gallery` renders every state of a list's contents with the production `ShopItems`/`ListItems` over fixtures.
 
 **Two views, separate jobs.** The **shop view is only for checking off**; the **list view is only for building and editing**. Both are client-side presentations over the same Dexie `items`.
-- **View choice:** `meta.list_view`, device-local and last-used; its only writer is the „Einkaufen“/„Bearbeiten“ switch in the app bar ([D-101], [D-276]). A list's sub-screens (previous items, category editor, text import) show no switch ([D-323]).
+- **View choice:** `meta.list_view`, device-local and last-used, written by the „Einkaufen“/„Bearbeiten“ switch in the app bar and the button at the foot of each view ([D-101], [D-276]). After three hours away, a list with something to buy opens in „Einkaufen“ ([D-374]). A list's sub-screens (previous items, category editor, text import) show no switch ([D-323]).
 - **Item order ([D-115]):** both views share one order, **by category** (`sort_order` → name, Others last; the default) or **A→Z**, chosen from the app bar's sort menu and kept device-local in `meta.list_row_sort`, never synced. Checked items are newest-checked first.
 
 **Item visuals.** A category's emoji and colour show on its header, on a list row's chip in A→Z, and on each list-density row ([D-37], [D-313]); emoji are OpenMoji artwork drawn through `CategoryIcon` ([D-180], [D-181]). The shop view shows an item's **product photo** (`image_url`, [§9.2]) or its name; the list view shows no photos. **An item reads in three tiers**, name over quantity over note, with no quantity under 13px and no note under 12px ([D-275]).
@@ -623,7 +623,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 - The **active (unchecked)** items in the shared order, collated with `Intl.Collator(locale, { sensitivity: "base", numeric: true })`.
 - This is the **only** place items are added and edited, and it has **no check-off controls**.
 - **Quantity** is free text, edited inline (Enter or a tap elsewhere saves, Esc drops) or in the item sheet ([D-20], [D-268]).
-- **The detail sheet** (rename, aisle, note, remove) opens from the row's name or its category chip ([D-134]). **Removal** is a tombstone with an undo toast, from the sheet ([D-119]) or by swiping the row to the left ([D-289]).
+- **The detail sheet** (rename, aisle, note, remove) opens from the row's name or its category chip ([D-134]). **Removal** is a tombstone with an undo toast, from the sheet ([D-119]) or by swiping the row to the left ([D-289]). „Einkaufen gehen“ under the rows leads to the shop view ([D-374]).
 - The previous-items door below the rows is always shown and is the only route to that screen.
 
 **Empty states.** With every item checked, the list view shows an all-done line above the previous-items door. With no items, it points at the add field. (No lists: [§9.3].)
@@ -1119,3 +1119,4 @@ The standing rules it set are in [§14].
 [D-362]: decisions.md#D-362
 [D-371]: decisions.md#D-371
 [D-373]: decisions.md#D-373
+[D-374]: decisions.md#D-374

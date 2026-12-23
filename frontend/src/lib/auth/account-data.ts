@@ -28,6 +28,7 @@ const ACCOUNT_BOUND: Record<MetaKey, boolean> = {
 	sync_health: true,
 	seed_version: false,
 	list_view: false,
+	left_at: false,
 	ui_density: false,
 	list_row_sort: false,
 	history_sort: false,

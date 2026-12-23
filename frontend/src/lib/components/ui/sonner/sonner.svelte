@@ -2,6 +2,7 @@
 	import { on } from 'svelte/events';
 	import { mode } from 'mode-watcher';
 	import { Toaster as Sonner, type ToasterProps as SonnerProps } from 'svelte-sonner';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
 
 	let { ...restProps }: SonnerProps = $props();
@@ -31,7 +32,10 @@
 	mobileOffset={{ bottom: covered + 16 }}
 	{...restProps}
 >
-	<!-- The app sends plain toasts and errors only (#lib/toasts). A failure's one mark ([D-332]); the toast itself stays neutral. -->
+	<!-- The app sends plain, done and failed toasts only (#lib/toasts); app.css gives a failure a red edge ([D-375]). -->
+	{#snippet successIcon()}
+		<CheckIcon class="size-4 text-primary-text" strokeWidth={2.5} />
+	{/snippet}
 	{#snippet errorIcon()}
 		<CircleAlertIcon class="size-4 text-danger" />
 	{/snippet}

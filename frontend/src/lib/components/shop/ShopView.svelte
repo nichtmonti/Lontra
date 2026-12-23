@@ -13,6 +13,7 @@
 	import { toggleChecked } from '#lib/actions/items.js';
 	import { uiDensity, itemSort } from '#lib/state/prefs.js';
 	import { itemSortOrDefault } from '#lib/sorting.js';
+	import { shopFocusRequested } from '#lib/state/add-focus.js';
 	import { startAdding } from '#lib/components/list/start-adding.js';
 	import { Now } from '#lib/state/clock.svelte.js';
 	import { t } from '#lib/i18n/index.js';
@@ -80,6 +81,15 @@
 
 	let addButton = $state<HTMLElement | null>(null);
 
+	// Come here by the list view's "Einkaufen gehen", at the foot of its rows.
+	let root = $state<HTMLElement | null>(null);
+	$effect(() => {
+		if (!root || !$shopFocusRequested) return;
+		root.focus({ preventScroll: true });
+		scrollTo(0, 0);
+		shopFocusRequested.set(false);
+	});
+
 	// The list density ([D-313]). The one place density becomes structure;
 	// every size arrives through the root [data-density] tokens.
 	let rows = $derived($uiDensity === 'list');
@@ -89,7 +99,7 @@
 	let failedPhotos = new SvelteSet<string>();
 </script>
 
-<div class="shop-view flex flex-col">
+<div bind:this={root} tabindex="-1" class="shop-view flex flex-col outline-none">
 	<ShopItems
 		loaded={itemsLoaded}
 		hasAny={hasAnyItems}

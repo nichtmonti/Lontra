@@ -76,6 +76,18 @@ describe('toast adapter over sonner', () => {
 		expect(toastMock.dismiss.mock.calls).toEqual([['t-1']]);
 	});
 
+	it('gives a done toast its tick, and keeps it while the toast is hidden', () => {
+		toastMock.success.mockReturnValueOnce('t-1');
+		const hide = showToast('added', undefined, undefined, true);
+		expect(toastMock.success).toHaveBeenCalledOnce();
+		expect(toastMock).not.toHaveBeenCalled();
+
+		toastMock.getActiveToasts.mockReturnValueOnce([{ id: 't-1' }]);
+		hide();
+		expect(toastMock.success).toHaveBeenCalledTimes(2);
+		expect(toastMock).not.toHaveBeenCalled();
+	});
+
 	it('shows the message with the §9.1 timeout and no undo', () => {
 		showToast('first');
 

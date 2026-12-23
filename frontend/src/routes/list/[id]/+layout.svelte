@@ -12,7 +12,9 @@
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n/index.js';
 	import { listMembership, listRoster, memberships, membershipsSyncedAt } from '#lib/state/data.js';
+	import { on } from 'svelte/events';
 	import { listView } from '#lib/state/prefs.js';
+	import { chooseView, settleView } from '#lib/state/view-choice.js';
 	import { setActiveList } from '#lib/sync/index.js';
 	import BackButton from '#lib/components/common/BackButton.svelte';
 	import { subScreen } from '#lib/components/common/sub-screen.svelte.js';
@@ -30,7 +32,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
 	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
-	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import { Segmented } from '#lib/components/ui/segmented/index.js';
 
 	let { children } = $props();
@@ -80,8 +82,16 @@
 
 	// The switch flips the device preference (§9.1).
 	function selectView(view: 'shop' | 'list') {
-		void listView.set(view);
+		void chooseView(view);
 	}
+
+	// Come back to with the list still open ([D-374]).
+	$effect(() => {
+		const id = listId;
+		return on(document, 'visibilitychange', () => {
+			if (document.visibilityState === 'visible') void settleView(id).catch(() => {});
+		});
+	});
 </script>
 
 <svelte:head>
@@ -159,7 +169,7 @@
 				value={viewValue}
 				options={[
 					{ value: 'shop', label: t('list_view_shop'), icon: ShoppingCart },
-					{ value: 'list', label: t('list_view_list'), icon: ListChecks }
+					{ value: 'list', label: t('list_view_list'), icon: Pencil }
 				]}
 				onchange={selectView}
 				label={t('list_view_shop') + ' / ' + t('list_view_list')}

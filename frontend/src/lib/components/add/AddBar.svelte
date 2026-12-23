@@ -148,14 +148,16 @@
 	function tellAdd({ itemId, name, message, undo }: AddReport): void {
 		const open = props.onopen;
 		if (!open) {
-			hideToast = showToast(message, undo);
+			hideToast = showToast(message, undo, undefined, undo !== undefined);
 			return;
 		}
-		hideToast = showToast(message, undo, () => {
+		const edit = () => {
 			// The server may have merged the new id into another row ([D-29]).
 			const row = items.find((i) => i.id === itemId) ?? findByName(items, name);
 			if (row) open(row.id);
-		});
+		};
+		// Without an undo nothing was added: it was on the list.
+		hideToast = showToast(message, undo, edit, undo !== undefined);
 	}
 
 	function focusInput(): void {

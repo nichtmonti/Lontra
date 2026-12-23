@@ -169,6 +169,7 @@ export interface MetaValues {
 	suppressed_names: string[]; // §6.11
 	suppressed_pending: PendingSuppression; // [D-137]
 	list_view: ListView;
+	left_at: number | null; // ms, [D-374]
 	ui_density: UiDensity;
 	list_row_sort: ItemSort | null;
 	history_sort: HistorySort;

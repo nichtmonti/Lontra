@@ -108,7 +108,9 @@ export async function toggleChecked(item: Item): Promise<void> {
 			if (!current) return;
 			// The undo of a tick puts back the date it had before the tick.
 			await setChecked(current, !next, { notBought: true, boughtBefore: item.last_bought_at });
-		}
+		},
+		undefined,
+		next
 	);
 }
 
@@ -133,7 +135,8 @@ export interface AddReport {
 /** Tells the user what an add did: a toast, by default without a way to edit the item. */
 export type TellAdd = (report: AddReport) => void;
 
-const toastAdd: TellAdd = ({ message, undo }) => showToast(message, undo);
+const toastAdd: TellAdd = ({ message, undo }) =>
+	showToast(message, undo, undefined, undo !== undefined);
 
 /** The typed details the row does not have yet. */
 function missingFrom(item: Item, typed: TypedDetails): Partial<Pick<Item, ResetField>> {

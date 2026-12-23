@@ -5,3 +5,6 @@
 import { writable } from 'svelte/store';
 
 export const addFocusRequested = writable(false);
+
+/** The same the other way: the list view's "Einkaufen gehen" ([D-374]). */
+export const shopFocusRequested = writable(false);

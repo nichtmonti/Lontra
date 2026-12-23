@@ -16,6 +16,10 @@
 	import { itemSortOrDefault, livingItems, recentlyChecked, tripEndsAt } from '#lib/sorting.js';
 	import { LiveSelection } from '#lib/state/live-selection.svelte.js';
 	import AddBar from '#lib/components/add/AddBar.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
+	import { t } from '#lib/i18n/index.js';
+	import { startShopping } from './start-shopping';
 	import ListItems from './ListItems.svelte';
 	import ItemDetailSheet from './ItemDetailSheet.svelte';
 	import PrevItemsLink from '#lib/components/common/PrevItemsLink.svelte';
@@ -114,6 +118,16 @@
 		onopen={(item) => detail.open(item.id)}
 		onremove={(item) => void removeItem(item)}
 	/>
+
+	{#if active.length > 0}
+		<!-- The way to checking off, as the shop view has its "edit list" ([D-374]). -->
+		<div class="flex justify-center py-3.5">
+			<Button variant="outline" class="gap-2 px-5" onclick={startShopping}>
+				<ShoppingCart />
+				{t('list_go_shopping')}
+			</Button>
+		</div>
+	{/if}
 
 	<!-- Always shown: this is the only route to the screen, which has its own
 	     empty state for a list with nothing aged out yet ([D-18]). -->

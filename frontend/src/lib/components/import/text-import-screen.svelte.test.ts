@@ -261,7 +261,7 @@ describe('TextImportScreen', () => {
 			['Paprika, rot', 'a-produce'],
 			['Erbsenmilch', 'a-dairy_eggs']
 		]);
-		expect(showToast).toHaveBeenCalledWith('3 Artikel hinzugefügt');
+		expect(showToast).toHaveBeenCalledWith('3 Artikel hinzugefügt', undefined, undefined, true);
 	});
 
 	// Rows written into a list that is gone are refused after the toast said

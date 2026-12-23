@@ -16,6 +16,8 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 - **“Apples” no longer turns into applesauce.** Typing a plural the app does not know now adds what you typed. If the singular is on the list, the suggestion says so ([D-373]).
 - **Pack sizes are one amount.** “4 x 500 g yogurt” gives the quantity “4 x 500 g”, before or after the name and in an imported list ([D-285]).
 - **The message at the bottom is centred on a phone.** It stood a little to the right ([D-213]).
+- **The message at the bottom is easier to see.** It has a green edge, and a tick when something was checked off or added; a failure's edge is red. "Undo" and "Edit" are now icons, so it stays on one line. Its text is in the app's own font ([D-375]).
+- **The way to "Shopping" is easier to find.** "Go shopping" stands under the items in "Editing", whose tab now shows a pencil. After three hours away, a list with something to buy opens in "Shopping" ([D-374]).
 - **Updated dictionary.** The add field no longer swaps some names for a similar product: “Rapsöl” was suggested as “Speiseöl”, “ibuprofen” as “pain relievers”. Such names are now items of their own, in German and English, and more items, spellings and frozen goods are recognised ([D-24]).
 
 ## v0.20.0: a display size for each device, and taps that no longer slip through (2026-12)
@@ -1185,3 +1187,5 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-371]: docs/internals/decisions.md#D-371
 [D-372]: docs/internals/decisions.md#D-372
 [D-373]: docs/internals/decisions.md#D-373
+[D-374]: docs/internals/decisions.md#D-374
+[D-375]: docs/internals/decisions.md#D-375
