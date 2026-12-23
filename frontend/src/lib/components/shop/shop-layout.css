@@ -33,6 +33,29 @@
 	.shop-grid > .tile-wrap {
 		grid-column: span var(--span);
 	}
+	/* Aisles side by side ([D-378]): cards in columns, each about a phone wide.
+	   snap.ts counts with the same gap and padding. No scroll anchoring: a card
+	   that folds away moves its own column, not the page. */
+	.aisle-cards {
+		display: grid;
+		grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+		align-items: start;
+		gap: 1rem;
+		padding: 1rem 1rem 0;
+		overflow-anchor: none;
+	}
+	/* The space under a card is its own, so it folds away with it. */
+	.aisle-cards .aisle {
+		margin-block-end: 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-card);
+		/* Not hidden, which would keep the header from sticking. */
+		overflow: clip;
+	}
+	/* Its rule above would double the card's edge. */
+	.aisle-cards .cat-head {
+		margin-block-start: -1px;
+	}
 	/* The list density ([D-313]): one column, and rows of one category
 	   touch, so their colour bar runs unbroken; a gap and a rule open where
 	   the next one begins. */

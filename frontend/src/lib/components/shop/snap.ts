@@ -2,12 +2,20 @@
 // the narrowest step its text fits on one line: a third, a half, two thirds or
 // the whole row. Rows are filled in the list's own order and stretched to their
 // full width, so edges line up and no row ends in a hole. A wide screen sets
-// several such rows side by side, as lanes.
+// whole aisles side by side, as cards about a phone wide ([D-378]), and the A–Z
+// grid's rows, as lanes.
 
 export const LANE_COLUMNS = 6;
 const STEPS = [2, 3, 4, LANE_COLUMNS] as const;
 /** The narrowest a lane gets beside another; under twice this there is one. */
 const MIN_LANE_REM = 20;
+
+/** The narrowest card; under two of them the aisles span the shop. */
+const MIN_CARD_REM = 21.25;
+/** Between the cards and around them, and a card's own inline padding, both
+ *  .aisle-cards' and .shop-grid's in shop-layout.css. */
+const CARD_GAP_REM = 1;
+const GRID_PAD_REM = 0.625;
 
 /** The type sizes a tile is set in, as canvas `font` strings. */
 export interface TileFonts {
@@ -30,6 +38,43 @@ const LEAD_REM = { photo: 2.5, info: 1.4375 } as const;
 /** How many lanes fit `width`, both in px. */
 export function lanesFor(width: number, gap: number, rem: number): number {
 	return Math.max(1, Math.floor((width + gap) / (MIN_LANE_REM * rem + gap)));
+}
+
+/** How many columns of aisle cards fit a shop whose grid is `width` wide
+ *  inside its padding, and the width a card leaves its labels, in px. */
+export function cardsFor(width: number, rem: number): { columns: number; lane: number } {
+	const gap = CARD_GAP_REM * rem;
+	const pads = 2 * GRID_PAD_REM * rem;
+	const inner = width + pads - 2 * gap;
+	const columns = Math.floor((inner + gap) / (MIN_CARD_REM * rem + gap));
+	if (columns < 2) return { columns: 1, lane: width };
+	return { columns, lane: (inner - gap * (columns - 1)) / columns - pads - 2 };
+}
+
+/** A card's height beyond its rows of labels, counted in such rows. */
+const CARD_HEAD_ROWS = 1.4;
+
+/** The column of each aisle: the shortest so far, in the list's order. One that
+ *  has its place in `before` keeps it, so nothing changes columns mid-shop. */
+export function placeAisles(
+	aisles: readonly { id: string; rows: number }[],
+	columns: number,
+	before: ReadonlyMap<string, number>
+): Map<string, number> {
+	const placed = new Map(before);
+	const heights = Array<number>(columns).fill(0);
+	const put = (column: number, rows: number) => (heights[column] += rows + CARD_HEAD_ROWS);
+	for (const { id, rows } of aisles) {
+		const column = before.get(id);
+		if (column !== undefined) put(column, rows);
+	}
+	for (const { id, rows } of aisles) {
+		if (placed.has(id)) continue;
+		const column = heights.indexOf(Math.min(...heights));
+		placed.set(id, column);
+		put(column, rows);
+	}
+	return placed;
 }
 
 /** The width a tile needs to show its text on one line, in px. Its parts are

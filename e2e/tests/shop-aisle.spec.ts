@@ -52,3 +52,59 @@ test('a finished aisle counts down, can be kept, and goes to „Erledigt“', as
 	await expect(aisle).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Brot, abhaken' })).toBeVisible();
 });
+
+// [D-378] On a wide window the aisles stand side by side. One that folds away
+// moves the cards under it and no others.
+test.describe('on a laptop', () => {
+	test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false });
+
+	test('a finished aisle leaves the other columns where they are', async ({ page }) => {
+		await registerAccount(page, 'Runa');
+		await createList(page, 'Markt');
+		await openListView(page);
+		for (const name of ['Banane', 'Brot', 'Milch', 'Reis']) await addItemByTyping(page, name);
+		await openShopView(page);
+
+		const aisles = page.locator('.aisle');
+		await expect(aisles).toHaveCount(4);
+		const box = async (name: string) => (await aisles.filter({ hasText: name }).boundingBox())!;
+		const [banana, bread, milk, rice] = [
+			await box('Banane'),
+			await box('Brot'),
+			await box('Milch'),
+			await box('Reis')
+		];
+		expect(bread.y).toBe(banana.y);
+		expect(milk.y).toBe(banana.y);
+		expect(bread.x).toBeGreaterThanOrEqual(banana.x + banana.width);
+		expect(milk.x).toBeGreaterThanOrEqual(bread.x + bread.width);
+		// The fourth starts the next round, under the first.
+		expect(rice.x).toBe(banana.x);
+		expect(rice.y).toBeGreaterThanOrEqual(banana.y + banana.height);
+
+		await page.getByRole('button', { name: 'Banane, abhaken' }).click();
+		await expect(aisles).toHaveCount(3);
+		// Its column closes up; the others have not moved.
+		await expect.poll(async () => (await box('Reis')).y).toBe(banana.y);
+		expect((await box('Reis')).x).toBe(banana.x);
+		expect(await box('Brot')).toEqual(bread);
+		expect(await box('Milch')).toEqual(milk);
+	});
+
+	test('an aisle told to stay still does after the window changes its columns', async ({
+		page
+	}) => {
+		await registerAccount(page, 'Runa');
+		await createList(page, 'Markt');
+		await openListView(page);
+		for (const name of ['Banane', 'Brot']) await addItemByTyping(page, name);
+		await openShopView(page);
+
+		await page.getByRole('button', { name: 'Banane, abhaken' }).click();
+		await page.getByRole('button', { name: /^Nicht ausblenden/ }).click();
+		await page.setViewportSize({ width: 768, height: 1024 });
+		await expect(page.locator('.aisle-column')).toHaveCount(2);
+		await expect(page.locator('.aisle')).toHaveCount(2);
+		await expect(page.getByRole('button', { name: /^Ausblenden/ })).toBeVisible();
+	});
+});

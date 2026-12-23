@@ -11,6 +11,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 **For operators.** Nothing to do before upgrading.
 
 - **The shopping view has new tiles.** Each is one low label, as wide as its text needs, with the quantity large at the right, so far more fits on a screen. A photo stands small at the left; tap it, or the ⓘ, for everything a label cannot show. "Tiles" replaces “Comfortable” and “Compact”; "List" stays ([D-377]).
+- **On a tablet or laptop, the aisles stand side by side.** Each is a card about as wide as a phone, two or three to a row, so a whole list often fits without scrolling. A finished aisle moves only the cards below it ([D-378]).
 - **An aisle no longer disappears item by item.** What you check off stays in place, crossed out, and a second tap brings it back. Once the whole aisle is done, it says "Moving to “Done”" and folds away after five seconds; "Don't hide" keeps it there. In "A–Z" and "List", an item still leaves at once ([D-377]).
 - **Add a note as you type.** What follows a comma becomes the note: “Milk 2 l, organic”. The amount can come after the comma too: “Milk, organic 2 l” ([D-373]).
 - **Edit what you just added without looking for it.** The message after an add now has "Edit" beside "Undo". It stays above the on-screen keyboard and disappears when you type the next item ([D-373]).
@@ -1193,3 +1194,4 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-375]: docs/internals/decisions.md#D-375
 [D-376]: docs/internals/decisions.md#D-376
 [D-377]: docs/internals/decisions.md#D-377
+[D-378]: docs/internals/decisions.md#D-378

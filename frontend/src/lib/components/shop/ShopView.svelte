@@ -83,16 +83,23 @@
 	function putAway(items: Item[], aisle: HTMLElement): void {
 		// Its focus goes to the next aisle, else the one before, else "edit list".
 		if (aisle.contains(document.activeElement)) {
-			const next = neighbourOf(aisle, { within: (el) => el.parentElement, rows: '.aisle' });
+			const next = neighbourOf(aisle, {
+				within: (el) => el.closest('.shop-items'),
+				rows: '.aisle'
+			});
 			(next?.querySelector<HTMLElement>('.tile-check') ?? addButton)?.focus({
 				preventScroll: true
 			});
 		}
-		// What stands below slides up, for longer than a tile's own slide: no tap
+		// What stands below, in its column and under the aisles, slides up, for longer than a tile's own slide: no tap
 		// on it counts meanwhile ([D-213]).
 		const at = performance.now() + dur(AISLE_FOLD_MS) - ROW_FLIP_MS;
 		for (const el of root?.querySelectorAll('.tile-wrap, .done-row') ?? [])
-			if (aisle.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) noteMoved(el, at);
+			if (
+				aisle.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING &&
+				(aisle.parentElement?.contains(el) || !el.closest('.shop-items'))
+			)
+				noteMoved(el, at);
 		for (const item of items) here.delete(item.id);
 	}
 	// The history less the trip's rows, which are in the done pile.

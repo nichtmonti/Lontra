@@ -281,6 +281,7 @@ An entry says what holds now: the rule, why, and what was chosen against. A deci
 | [D-375] | The toast has a green edge, icon buttons, and a tick when something was checked off or added |  |
 | [D-376] | The item sheet's aisle grid picks the row length that leaves its last row fullest |  |
 | [D-377] | The shop's tiles are labels of snapping widths, and a finished aisle counts down before it leaves |  |
+| [D-378] | On a wide screen the shop's aisles are cards side by side |  |
 
 <!-- decisions-index:end -->
 
@@ -865,9 +866,17 @@ The `HEALTHCHECK` is `/shoppinglist healthcheck`, since the image has no shell o
 
 <a id="D-375"></a>**[D-375] The toast has a green edge, icon buttons, and a tick when something was checked off or added (2026-12).** It lay on tiles of its own colour, told apart by a hairline and a faint shadow, and was missed. **The edge is 2px in `--primary-text`**, the line green, which stays bright on the dark theme, over a deeper shadow, the toast's alone. **A failure's edge is `--danger`**, since green would say it worked. **Its buttons are icons**, the undo arrow and the pencil, so „Bearbeiten“ and „Rückgängig“ stand beside the words on one line in German; the words stay their accessible names. **The tick** marks what put something on the list or checked it off; a removal, a hint or a notice has none. Its place is unchanged ([D-213], [D-332]). *Rejected:* one icon beside one word (inconsistent); from a live comparison, the inverted toast (dark on light and the reverse; the most visible, but louder than the app); soft green (means chosen, [D-281], and all but vanishes in the dark theme). ([§9.1], [D-114], [D-213], [D-332])
 
+<a id="D-378"></a>**[D-378] On a wide screen the shop's aisles are cards side by side (2026-12).** Across a laptop each aisle's header ran the full width over two or three labels, so most of the window was empty bands.
+
+- **As many columns as fit cards of 21.25rem**, about a phone wide: two on an upright tablet, three on a laptop, one (today's phone layout) below that or with very large text. A card's labels snap to its own width ([D-377]).
+- **An aisle goes to the shortest column**, in the list's order, so the walk reads left to right, then down. It then keeps its column until their number changes: a finished aisle moves only the cards under it, and one that comes back finds its place. „Nicht ausblenden“ outlives a turned tablet.
+- **Cards always slide, with scroll anchoring off**: scrolling the page to hold one column still would move the others.
+
+„Liste“ and A–Z have no aisles and stay as they are. *Rejected:* aisle names in a left column beside equal labels (strict order, but small aisles leave the right side empty); balancing the columns anew as aisles go (cards jump sideways mid-shop); CSS columns (they break an aisle in two and rebalance). ([§9.1], [D-358])
+
 <a id="D-377"></a>**[D-377] The shop's tiles are labels of snapping widths, and a finished aisle counts down before it leaves (2026-12).** Square tiles spent most of their height on air.
 
-- **One height, four widths.** A label is 52px tall, name left, quantity large at the right. It takes the narrowest of a third, a half, two thirds or a whole row that shows its text on one line (`snap.ts`, measured on a canvas); rows fill in the list's order and stretch, so no edge is ragged. A wide screen sets lanes of such rows side by side. Text that misses a whole row wraps to a second line, then ends in „…“ with the ⓘ ([D-83]). A photo leads its label as a thumbnail and is the door ([D-331]).
+- **One height, four widths.** A label is 52px tall, name left, quantity large at the right. It takes the narrowest of a third, a half, two thirds or a whole row that shows its text on one line (`snap.ts`, measured on a canvas); rows fill in the list's order and stretch, so no edge is ragged. On a wide screen aisles stand side by side ([D-378]), and the A–Z grid sets lanes of such rows. Text that misses a whole row wraps to a second line, then ends in „…“ with the ⓘ ([D-83]). A photo leads its label as a thumbnail and is the door ([D-331]).
 - **A ticked item keeps its place**, struck out; a second tap puts it back.
 - **A finished aisle says what happens:** a tick, „Geht zu ‚Erledigt‘“ and a line that runs out in five seconds, then it folds away. „Nicht ausblenden“ stops that and becomes „Ausblenden“. An item put back or an open sheet stops the clock. In A–Z and in „Liste“, with no aisle to finish, a ticked item leaves at once.
 
@@ -1464,3 +1473,4 @@ The list route writes `local_name` on the caller's own membership, under the sha
 [D-375]: #D-375
 [D-376]: #D-376
 [D-377]: #D-377
+[D-378]: #D-378

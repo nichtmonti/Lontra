@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lanesFor, snapSpans, tileNeed } from './snap';
+import { cardsFor, lanesFor, placeAisles, snapSpans, tileNeed } from './snap';
 
 // A 390px phone's lane: a third is 114px, a half 174, two thirds 234, all 354.
 const spans = (...needs: number[]) => snapSpans(needs, 354, 6);
@@ -44,6 +44,52 @@ describe('lanesFor', () => {
 		[0, 16, 1]
 	])('%ipx at %ipx text: %i', (width, rem, lanes) => {
 		expect(lanesFor(width, 6, rem)).toBe(lanes);
+	});
+});
+
+describe('cardsFor ([D-378])', () => {
+	it.each([
+		['a phone', 370, 16, 1],
+		['a large phone on its side', 640, 16, 1],
+		['a tablet upright', 748, 16, 2],
+		['an iPad mini on its side', 1113, 16, 3],
+		['a laptop', 1356, 16, 3],
+		['a laptop at 200% text', 1336, 32, 1]
+	])('%s: %ipx at %ipx text, %i', (_, width, rem, columns) => {
+		expect(cardsFor(width, rem).columns).toBe(columns);
+	});
+
+	it('leaves the labels what the gaps, edges and padding do not take', () => {
+		// 1376 less 4 gaps of 16, a third each, less 2 edges and 2 pads of 10.
+		expect(cardsFor(1356, 16).lane).toBeCloseTo((1376 - 64) / 3 - 22);
+		expect(cardsFor(370, 16).lane).toBe(370);
+	});
+});
+
+describe('placeAisles ([D-378])', () => {
+	const aisles = (rows: Record<string, number>) =>
+		Object.entries(rows).map(([id, count]) => ({ id, rows: count }));
+
+	it('starts left to right, then takes the shortest column', () => {
+		const placed = placeAisles(aisles({ a: 3, b: 1, c: 2, d: 1, e: 1 }), 3, new Map());
+		expect([...placed]).toEqual([
+			['a', 0],
+			['b', 1],
+			['c', 2],
+			['d', 1],
+			['e', 2]
+		]);
+	});
+
+	it('keeps an aisle in its column when others go, grow or come back', () => {
+		const before = placeAisles(aisles({ a: 1, b: 1, c: 1, d: 1 }), 2, new Map());
+		const without = placeAisles(aisles({ b: 9, c: 1, d: 1 }), 2, before);
+		expect(placeAisles(aisles({ a: 1, b: 1, c: 1, d: 1 }), 2, without)).toEqual(before);
+	});
+
+	it('gives a new aisle the shortest column, whatever stands after it', () => {
+		const before = placeAisles(aisles({ b: 1, c: 5 }), 2, new Map());
+		expect(placeAisles(aisles({ a: 1, b: 1, c: 5 }), 2, before).get('a')).toBe(0);
 	});
 });
 

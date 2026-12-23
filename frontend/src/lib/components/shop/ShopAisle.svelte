@@ -21,17 +21,30 @@
 		color: string | null | undefined;
 		/** How many items are still to buy; at 0 the aisle is finished. */
 		open: number;
+		/** One of the cards side by side ([D-378]). */
+		card?: boolean;
+		/** Told to stay, once finished. */
+		kept?: boolean;
 		/** Something covers the aisle: the countdown waits and starts afresh. */
 		paused?: boolean;
 		onputaway: (aisle: HTMLElement) => void;
 		children: Snippet;
 	}
 
-	let { title, icon, color, open, paused = false, onputaway, children }: Props = $props();
+	let {
+		title,
+		icon,
+		color,
+		open,
+		card = false,
+		kept = $bindable(false),
+		paused = false,
+		onputaway,
+		children
+	}: Props = $props();
 
 	let section = $state<HTMLElement | null>(null);
 	let finished = $derived(open === 0);
-	let kept = $state(false);
 	let counting = $derived(finished && !kept && !paused);
 
 	function putAway(): void {
@@ -39,10 +52,11 @@
 	}
 
 	// An aisle already scrolled past goes at once, and what is on screen stays
-	// put: WebKit has no scroll anchoring to see to that.
+	// put: WebKit has no scroll anchoring to see to that. Not a card: scrolling for
+	// one column would move the others, so it slides ([D-378]).
 	function fold(node: HTMLElement): TransitionConfig {
 		const { bottom, height } = node.getBoundingClientRect();
-		if (bottom >= 0) return slide(node, { duration: dur(AISLE_FOLD_MS) });
+		if (card || bottom >= 0) return slide(node, { duration: dur(AISLE_FOLD_MS) });
 		if (!CSS.supports('overflow-anchor', 'auto')) scrollBy(0, -height);
 		return { duration: 0 };
 	}
@@ -54,7 +68,7 @@
 	});
 	// Kept is about this finish; the next one counts down again.
 	$effect(() => {
-		if (!finished) kept = false;
+		if (!finished && kept) kept = false;
 	});
 </script>
 

@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { SvelteSet } from 'svelte/reactivity';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { cubicOut } from 'svelte/easing';
 	import { on } from 'svelte/events';
 	import type { CategoryTemplate, Item, ListCategory } from '#lib/db.js';
@@ -19,7 +19,16 @@
 	import ViewEmptyState from '#lib/components/common/ViewEmptyState.svelte';
 	import ShopAisle from './ShopAisle.svelte';
 	import ShopTile from './ShopTile.svelte';
-	import { LANE_COLUMNS, lanesFor, snapSpans, textWidth, tileNeed, type TileFonts } from './snap';
+	import {
+		cardsFor,
+		LANE_COLUMNS,
+		lanesFor,
+		placeAisles,
+		snapSpans,
+		textWidth,
+		tileNeed,
+		type TileFonts
+	} from './snap';
 	import { noteMoved } from './tap-guard';
 	import { tileModel } from './tile-model';
 
@@ -100,7 +109,7 @@
 	let width = $derived(probeBox?.width ?? 0);
 	let lanes = $derived(type ? lanesFor(width, GAP, type.rem) : 1);
 
-	function spansOf(items: Item[]): number[] {
+	function spansOf(items: Item[], lane: number): number[] {
 		if (!type) return snapSpans(Array<number>(items.length).fill(0), 0, GAP);
 		const { fonts, rem } = type;
 		const needs = items.map((item) => {
@@ -108,7 +117,7 @@
 			const lead = model.photo ? 'photo' : model.hidesDetails ? 'info' : null;
 			return tileNeed({ ...model, lead }, fonts, rem, textWidth);
 		});
-		return snapSpans(needs, (width - GAP * (lanes - 1)) / lanes, GAP);
+		return snapSpans(needs, lane, GAP);
 	}
 
 	// A tile's slide is also what the tap guard keys on ([D-213]): Svelte runs
@@ -122,10 +131,38 @@
 		return flipNear(node, positions, params);
 	}
 
-	let alphabetical = $derived(sort === 'az' && !rows ? sortByName(items) : []);
+	let alphabetical = $derived.by(() => {
+		if (sort !== 'az' || rows) return { items: [], spans: [] };
+		const sorted = sortByName(items);
+		return { items: sorted, spans: spansOf(sorted, (width - GAP * (lanes - 1)) / lanes) };
+	});
 	let aisles = $derived(
 		sort === 'category' && !rows ? groupByAisle(items, categories, templates) : []
 	);
+
+	// The aisles as cards in columns, where two or more fit ([D-378]). An aisle
+	// keeps its column until their number changes; one that comes back, too.
+	let cards = $derived(type ? cardsFor(width, type.rem) : { columns: 1, lane: 0 });
+	let placed: { columns: number; at: Map<string, number> } = { columns: 0, at: new Map() };
+	let columns = $derived.by(() => {
+		const { columns: count, lane } = cards;
+		const fitted = aisles.map((aisle) => ({ aisle, spans: spansOf(aisle.items, lane) }));
+		const at = placeAisles(
+			fitted.map(({ aisle, spans }) => ({
+				id: aisle.category.id,
+				rows: spans.reduce((sum, span) => sum + span, 0) / LANE_COLUMNS
+			})),
+			count,
+			placed.columns === count ? placed.at : new Map()
+		);
+		placed = { columns: count, at };
+		return Array.from({ length: count }, (_, column) =>
+			fitted.filter(({ aisle }) => at.get(aisle.category.id) === column)
+		);
+	});
+	// The finished aisles told to stay; here, because a turned tablet sets the
+	// columns anew.
+	const kept = new SvelteSet<string>();
 
 	// The marked run: one grid, the aisle order kept without its headers.
 	let marked = $derived.by(() => {
@@ -151,8 +188,7 @@
 	}
 </script>
 
-{#snippet tiles(items: Item[])}
-	{@const spans = rows ? [] : spansOf(items)}
+{#snippet tiles(items: Item[], spans: number[], lanes: number)}
 	<div class="shop-grid grid" class:marked={rows} style="--columns: {LANE_COLUMNS * lanes}">
 		{#each items as item, i (item.id)}
 			{@const row = markFor.get(item.id)}
@@ -197,24 +233,42 @@
 	{:else if !hasAny}
 		<ViewEmptyState view="shop" state="empty" />
 	{:else if rows && items.length > 0}
-		{@render tiles(marked.map((row) => row.item))}
+		{@render tiles(
+			marked.map((row) => row.item),
+			[],
+			1
+		)}
 	{:else if sort === 'az' && items.length > 0}
-		{@render tiles(alphabetical)}
+		{@render tiles(alphabetical.items, alphabetical.spans, lanes)}
 	{:else}
 		<!-- One block for the aisles and the state after them, so the last
-		     aisle folds away like any other. -->
-		{#each aisles as aisle (aisle.category.id)}
-			<ShopAisle
-				title={categoryName(aisle.category, templates)}
-				icon={aisle.category.icon}
-				color={aisle.category.color}
-				open={aisle.items.filter((item) => !item.checked).length}
-				{paused}
-				onputaway={(el) => onputaway(aisle.items, el)}
-			>
-				{@render tiles(aisle.items)}
-			</ShopAisle>
-		{/each}
+		     aisle folds away like any other. The key: a new number of columns
+		     sets the aisles anew, without folding the old ones away. -->
+		{#key columns.length}
+			<div class:aisle-cards={columns.length > 1} style="--cards: {columns.length}">
+				{#each columns as column, i (i)}
+					<div class="aisle-column">
+						{#each column as { aisle, spans } (aisle.category.id)}
+							{@const id = aisle.category.id}
+							<ShopAisle
+								title={categoryName(aisle.category, templates)}
+								icon={aisle.category.icon}
+								color={aisle.category.color}
+								open={aisle.items.filter((item) => !item.checked).length}
+								card={columns.length > 1}
+								bind:kept={
+									() => kept.has(id), (keep) => void (keep ? kept.add(id) : kept.delete(id))
+								}
+								{paused}
+								onputaway={(el) => onputaway(aisle.items, el)}
+							>
+								{@render tiles(aisle.items, spans, 1)}
+							</ShopAisle>
+						{/each}
+					</div>
+				{/each}
+			</div>
+		{/key}
 		{#if items.length === 0}
 			<ViewEmptyState view="shop" state="done" />
 		{/if}

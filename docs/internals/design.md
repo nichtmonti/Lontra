@@ -612,7 +612,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 **Item visuals.** A category's emoji and colour show on its header, on a list row's chip in A→Z, and on each list-density row ([D-37], [D-313]); emoji are OpenMoji artwork drawn through `CategoryIcon` ([D-180], [D-181]). The shop view shows an item's **product photo** (`image_url`, [§9.2]) or its name; the list view shows no photos. **An item reads in three tiers**, name over quantity over note, with no quantity under 13px and no note under 12px ([D-275]).
 
 **Shop view ([D-83]).**
-- **Tiles** ([D-377]) under category headers in category order, or one flat locale-collated grid in A→Z: labels of one height, each as wide as its text needs in steps of a row, in lanes on a wide screen, up to the shell's cap — the widest iPad held landscape, 1376px ([D-49], [D-358]). On a tablet, sheets are cards and the view tabs keep a phone's width ([D-359]).
+- **Tiles** ([D-377]) under category headers in category order, or one flat locale-collated grid in A→Z: labels of one height, each as wide as its text needs in steps of a row, aisles side by side as cards on a wide screen ([D-378]), up to the shell's cap — the widest iPad held landscape, 1376px ([D-49], [D-358]). On a tablet, sheets are cards and the view tabs keep a phone's width ([D-359]).
 - **„Kacheln“ or „Liste“**, `meta.ui_density` (tiles or list, [D-313]), is a device-local choice in the sort menu ([D-271]).
 - **A tile never drops a field**, only truncates it.
 - **The info door shows exactly while the tile hides something** the read-only details sheet would show: a cut name or note, a barcode, or a photo, which it shows only small. The sheet shows image, barcode, quantity, category, note and attribution.
@@ -1121,3 +1121,4 @@ The standing rules it set are in [§14].
 [D-373]: decisions.md#D-373
 [D-374]: decisions.md#D-374
 [D-377]: decisions.md#D-377
+[D-378]: decisions.md#D-378
