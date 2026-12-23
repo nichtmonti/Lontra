@@ -34,8 +34,9 @@
 #      isolation but does NOT remove the Trusted requirement (Woodpecker gates
 #      privileged behind trust).
 #
-# The PUBLISH steps carry no caches: tag-triggered, rare, and meant to mirror
-# a cold production build cell (contrast the push workflows' warm mounts).
+# The one cache here is the Go build cache of the `release` step, a host
+# directory of the release's own ([D-60]): no push or pull request mounts it.
+# e2e.yaml's header says what a fork does about the volume.
 
 when:
   - event: tag
@@ -159,7 +160,10 @@ steps:
     # readiness wait below bridges the daemon-startup race instead — and
     # doubles as the assertion that the (failure-ignored) daemon actually
     # started.
+    volumes:
+      - /var/lib/woodpecker-cache/release-go-build:/root/.cache/go-build
     environment:
+      GOCACHE: /root/.cache/go-build
       DOCKER_HOST: tcp://dind:2375
       # TWO tokens, because Codeberg scopes the two publish targets
       # differently and no single restricted token can cover both:
