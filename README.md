@@ -29,7 +29,7 @@ with a SQLite database: the image is about 50 MB and idles at about 20 MB of
 memory.
 
 <p align="center">
-  <img src="docs/screenshots/clip.webp" width="560" alt="Two phones: Alice starts an empty list and shares it, Bob joins with the invite and appears in her share sheet; both switch to the editing view, Alice types 3 liter milk and Bob coffee, each appearing on the other phone, the milk with 3 liter as its quantity; back in the shopping view each checks one off and the other phone follows; Bob's last check-off waits in a dead spot, counted in yellow, and arrives once the signal is back">
+  <img src="docs/screenshots/clip.webp" width="560" alt="Two phones: Alice starts an empty list and shares it, Bob joins with the invite and appears in her share sheet; both switch to the editing view, Alice types milk with 3 liter and a note, Bob adds butter and coffee, each appearing on the other phone; in the shopping view Alice checks off the milk, which stays crossed out on both phones, and with Bob's butter the aisle is finished, counts down and moves to the done items; Bob's last check-off waits in a dead spot, counted in yellow, and arrives once the signal is back">
   <br><sub>Two phones, one list: share it, add to it, shop it. Every change shows up on the other phone at once, or as soon as the signal is back.</sub>
 </p>
 

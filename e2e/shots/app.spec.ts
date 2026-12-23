@@ -74,13 +74,27 @@ interface Household {
 	 *  app, in the shape „Die Einkaufsliste“ shares it. */
 	pasted: string;
 	/** The two-phone clip: its two people (labels and nicknames), what each
-	 *  adds and later takes, Alice's typed with an amount to show it read off
-	 *  as the quantity ([D-285]), and its subtitles in order. */
+	 *  adds and later takes, and its subtitles in order. Alice's is typed with
+	 *  an amount and a note to show both read off ([D-285], [D-373]). Bob's
+	 *  first stands in her item's aisle, which the two of them then finish
+	 *  ([D-377]); his second, found by its first letters, in another. */
 	clip: {
 		labels: [string, string];
-		alice: { name: string; amount: string };
-		bob: string;
-		captions: [string, string, string, string, string, string, string, string, string, string];
+		alice: { name: string; amount: string; note: string };
+		bob: [string, { name: string; typed: string }];
+		captions: [
+			string,
+			string,
+			string,
+			string,
+			string,
+			string,
+			string,
+			string,
+			string,
+			string,
+			string
+		];
 	};
 }
 
@@ -127,17 +141,18 @@ const HOUSEHOLDS: Record<Locale, Household> = {
 			'Weekend\n\n[Fruit - Vegetables]\nmango\n2 red peppers\n1 kg potatoes\n\n[Bakery]\nbagels\n\n[Dairy]\n1 l oat milk\nfeta\n\n[Breakfast]\nmaple syrup\nchia seeds\n',
 		clip: {
 			labels: ['Alice', 'Bob'],
-			alice: { name: 'milk', amount: '3 liter' },
-			bob: 'coffee',
+			alice: { name: 'milk', amount: '3 liter', note: 'organic' },
+			bob: ['butter', { name: 'coffee', typed: 'coff' }],
 			captions: [
 				'Alice starts a list. Bob has none yet.',
 				'She shares it by link or QR code.',
 				'Bob opens the invite and joins, and Alice sees him arrive.',
 				'To plan, Alice switches to “Editing”.',
-				'She types “3 liter milk”: milk, 3 liter, appears on Bob’s phone.',
-				'Bob switches to “Editing” too, and adds coffee.',
-				'In the store, both switch to “Shopping”.',
-				'Alice takes the milk, and it’s checked off on Bob’s phone.',
+				'She types milk with an amount and a note. It appears on Bob’s phone.',
+				'Bob switches to “Editing” too, and adds butter and coffee.',
+				'In the store, both tap “Go shopping”.',
+				'Alice takes the milk. It’s crossed out on Bob’s phone too.',
+				'Bob takes the butter. That finishes the aisle, and it moves to “Done”.',
 				'No signal for Bob: his tick waits, counted in yellow at the top.',
 				'The signal is back: the tick goes through. All done.'
 			]
@@ -183,17 +198,18 @@ const HOUSEHOLDS: Record<Locale, Household> = {
 			'Hamburg\n\n[Obst - Gemüse - Nüsse]\nMango\nPaprika, rot\n1 kg Kartoffeln\n\n[Backwaren]\nBrot\n\n[Kühltheke - Milchprodukte]\n1 l Erbsenmilch\nFeta\n\n[Müsli - Cornflakes - Cerealien]\nAhornsirup\nChiasamen\n',
 		clip: {
 			labels: ['Alice', 'Bob'],
-			alice: { name: 'Milch', amount: '3 Liter' },
-			bob: 'Kaffee',
+			alice: { name: 'Milch', amount: '3 Liter', note: 'bio' },
+			bob: ['Butter', { name: 'Kaffee', typed: 'Kaff' }],
 			captions: [
 				'Alice legt eine Liste an. Bob hat noch keine.',
 				'Sie teilt sie per Link oder QR-Code.',
 				'Bob tritt per Einladung bei, und Alice sieht ihn dazukommen.',
 				'Zum Planen wechselt Alice zu „Bearbeiten“.',
-				'Sie tippt „3 Liter Milch“: Milch, 3 Liter, erscheint bei Bob.',
-				'Bob wechselt auch zu „Bearbeiten“ und trägt Kaffee ein.',
-				'Im Laden wechseln beide zu „Einkaufen“.',
-				'Alice nimmt die Milch, und bei Bob ist sie abgehakt.',
+				'Sie tippt Milch mit Menge und Notiz ein. Bei Bob erscheint sie auch.',
+				'Bob wechselt auch zu „Bearbeiten“ und trägt Butter und Kaffee ein.',
+				'Im Laden tippen beide auf „Einkaufen gehen“.',
+				'Alice nimmt die Milch. Auch bei Bob ist sie durchgestrichen.',
+				'Bob nimmt die Butter. Der Gang ist fertig und geht zu „Erledigt“.',
 				'Bob hat kein Netz: Sein Haken wartet, oben gelb gezählt.',
 				'Das Netz ist zurück: Der Haken kommt an. Alles erledigt.'
 			]
@@ -583,8 +599,15 @@ for (const locale of LOCALES) {
 			responsive || (!!WANT && !WANT.includes(`${locale}/clip`)),
 			`the ${locale} clip is not wanted`
 		);
+		// Over a minute of story in real time, then every frame drawn and encoded.
+		test.setTimeout(900_000);
 		const h = HOUSEHOLDS[locale];
-		const { labels, alice: alices, bob: bobs, captions } = h.clip;
+		const {
+			labels,
+			alice: alices,
+			bob: [bobs, late],
+			captions
+		} = h.clip;
 		const alice = await device(browser, locale, 'light');
 		const bob = await device(browser, locale, 'light');
 
@@ -617,6 +640,9 @@ for (const locale of LOCALES) {
 		const READ = 2500;
 		const AIM = 700;
 		const TYPE = 480;
+		// A longer text, and the beat before and after each of several picks.
+		const TYPE_LONG = 220;
+		const PICK = 1500;
 		// The beat between focusing the add field and the first letter.
 		const FOCUS = 1000;
 
@@ -667,13 +693,17 @@ for (const locale of LOCALES) {
 			await hold(AIM);
 			await tap(0, input(page));
 			await hold(FOCUS);
-			await input(page).pressSequentially(`${alices.amount} ${alices.name}`, { delay: TYPE });
+			await input(page).pressSequentially(`${alices.amount} ${alices.name}, ${alices.note}`, {
+				delay: TYPE_LONG
+			});
 			const pickA = page.locator(`[data-ta-name="${alices.name}"]`).first();
 			await expect(pickA).toBeVisible();
 			await hold(READ);
 			await tap(0, pickA);
-			await input(page).blur();
 			await expect(tile(bob.page, alices.name)).toContainText(alices.amount);
+			// Only now: the field takes the focus back after a pick.
+			await input(page).blur();
+			await expect(tile(bob.page, alices.name)).toContainText(alices.note);
 			await mark(1, tile(bob.page, alices.name));
 			await hold(READ);
 
@@ -685,23 +715,25 @@ for (const locale of LOCALES) {
 			await hold(READ);
 			await tap(1, input(bob.page));
 			await hold(FOCUS);
-			await input(bob.page).pressSequentially(bobs, { delay: TYPE });
-			const pickB = bob.page.locator(`[data-ta-name="${bobs}"]`).first();
-			await expect(pickB).toBeVisible();
-			await hold(READ);
-			await tap(1, pickB);
+			for (const { name, typed } of [{ name: bobs, typed: bobs }, late]) {
+				await input(bob.page).pressSequentially(typed, { delay: TYPE });
+				const pick = bob.page.locator(`[data-ta-name="${name}"]`).first();
+				await expect(pick).toBeVisible();
+				await hold(PICK);
+				await tap(1, pick);
+				await expect(row(page, name)).toBeVisible();
+				await mark(0, row(page, name));
+				await hold(PICK);
+			}
 			await input(bob.page).blur();
-			await expect(row(page, bobs)).toBeVisible();
-			await mark(0, row(page, bobs));
 			await hold(READ);
 
 			caption(captions[6]);
-			await hold(AIM);
-			await tap(0, page.getByTestId('view-toggle-shop'));
-			await hold(AIM);
-			await tap(1, bob.page.getByTestId('view-toggle-shop'));
-			await mark(0, page.getByTestId('view-toggle'));
-			await mark(1, bob.page.getByTestId('view-toggle'));
+			for (const [i, p] of [page, bob.page].entries()) {
+				await hold(AIM);
+				await tap(i, p.getByRole('button', { name: msg(locale, 'list_go_shopping') }));
+				await expect(tile(p, alices.name)).toBeVisible();
+			}
 			await hold(READ);
 
 			caption(captions[7], 0);
@@ -711,27 +743,38 @@ for (const locale of LOCALES) {
 			await mark(1, done(bob.page, alices.name));
 			await hold(READ);
 
+			// The whole countdown, on both phones, until the aisle is gone.
+			caption(captions[8], 1);
+			await hold(AIM);
+			await tap(1, tile(bob.page, bobs));
+			await expect(done(page, bobs)).toBeVisible();
+			await mark(0, done(page, bobs));
+			for (const p of [page, bob.page]) await expect(p.locator('.aisle')).toHaveCount(1);
+			await hold(READ);
+
 			// A dead spot: Bob's phone still reports a connection, but nothing
 			// reaches the server, so his tick waits in the outbox and the sync
 			// chip turns amber with the count (offline would be the grey cloud-off).
 			// When the block lifts, the app's own 5s retry ([D-164]) sends it.
-			caption(captions[8], 1);
+			caption(captions[9], 1);
 			await bob.context.route('**/api/**', (route) => route.abort('internetdisconnected'));
 			await hold(AIM);
-			await tap(1, tile(bob.page, bobs));
+			await tap(1, tile(bob.page, late.name));
 			const chip = chipOf(bob.page);
 			await expect(chip.locator('.banner.pending')).toBeVisible();
 			await mark(1, chip);
 			await hold(READ);
-			await expect(tile(page, bobs)).toBeVisible();
+			await expect(tile(page, late.name)).toBeVisible();
 			await hold(READ);
 
-			caption(captions[9]);
+			caption(captions[10]);
 			await bob.context.unroute('**/api/**');
-			await expect(done(page, bobs)).toBeVisible({ timeout: 15_000 });
-			await mark(0, done(page, bobs));
+			await expect(done(page, late.name)).toBeVisible({ timeout: 15_000 });
+			await mark(0, done(page, late.name));
 			await expect(chip.locator('.banner.synced')).toBeVisible();
 			await mark(1, chip);
+			for (const p of [page, bob.page])
+				await expect(p.getByText(msg(locale, 'shop_all_done'))).toBeVisible();
 			await hold(READ);
 		});
 		await compose(browser, rec, { name: `${locale}/clip`, labels });
