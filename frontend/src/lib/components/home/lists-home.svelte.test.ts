@@ -193,7 +193,8 @@ describe('ListsHome card counts', () => {
 			screen.getByRole('link', { name: 'Baumarkt öffnen', description: 'leer' });
 		});
 		expect(within(cardByName('Wocheneinkauf')).getByText('2')).toBeDefined();
-		expect(within(cardByName('Grillfest')).queryByText(/\d/)).toBeNull();
+		// The activity line below says how long ago, with a digit of its own.
+		expect(within(cardByName('Grillfest')).queryByText(/^\d+$/)).toBeNull();
 	});
 });
 
