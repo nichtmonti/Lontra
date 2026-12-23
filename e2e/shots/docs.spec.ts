@@ -51,11 +51,7 @@ test('who can sign up: SHOPPINGLIST_SIGNUP=invite', async ({ browser }) => {
 	await expect(anna.getByText(msg('home_empty_title'))).toBeVisible({ timeout: 15_000 });
 	await createList(anna, 'en', 'Family');
 	await openShareSheet(anna);
-	const invite = await (
-		await showInviteLink(anna, msg('share_create_link'))
-	)
-		.locator('span')
-		.innerText();
+	const invite = await (await showInviteLink(anna, msg('share_create_link'))).inputValue();
 	await anna.keyboard.press('Escape');
 
 	// A family member opening the invite: the list's preview and the sign-up.
