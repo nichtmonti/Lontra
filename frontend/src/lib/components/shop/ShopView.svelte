@@ -9,7 +9,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Item } from '#lib/db.js';
-	import { listCategories, listCounts, listShopRows } from '#lib/state/data.js';
+	import { listCategories, listCounts, listRows } from '#lib/state/data.js';
 	import { templateLookup as templates } from '#lib/state/template-lookup.js';
 	import { recentlyChecked, tripEndsAt } from '#lib/sorting.js';
 	import { setChecked, toggleChecked } from '#lib/actions/items.js';
@@ -39,7 +39,7 @@
 	let { listId }: Props = $props();
 
 	// The rows this screen shows, never the list's whole history ([D-308]).
-	let rowsStore = $derived(listShopRows(listId));
+	let rowsStore = $derived(listRows(listId));
 	let countsStore = $derived(listCounts(listId));
 	// "Nothing on this list" vs "Dexie has not answered yet".
 	// Both, so no frame shows one without the other.

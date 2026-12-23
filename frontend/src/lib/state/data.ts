@@ -136,19 +136,17 @@ export function listLatestChange(listId: string): LiveStore<Item | undefined> {
 	);
 }
 
-/** The active list (§9.1): living, unchecked. */
+/** The living, unchecked rows: what a home card pictures ([D-362]). */
 export function listOpenItems(listId: string): LiveStore<Item[]> {
 	return live(() => queryOpenRows(listId), [], `open:${listId}`);
 }
 
-/** The latest run of check-offs, which holds the current trip ([D-18]). */
-export function listCheckOffs(listId: string): LiveStore<Item[]> {
-	return live(() => queryLatestCheckOffs(listId, TRIP_GAP_MS), [], `checkoffs:${listId}`);
-}
-
-/** The shop's rows, open and lately ticked off, read together: a tick moves a
- *  row from one to the other, and no frame may show it in neither ([D-377]). */
-export function listShopRows(listId: string): LiveStore<{ open: Item[]; checkOffs: Item[] }> {
+/** The active list (§9.1), open rows and the latest run of check-offs, which
+ *  holds the current trip ([D-18]). Read together: a tick moves a row from one
+ *  to the other, and no frame may show it in neither ([D-377]). Both views of a
+ *  list read this one query, so the tab that opens starts from what the other
+ *  kept up to date ([D-205]). */
+export function listRows(listId: string): LiveStore<{ open: Item[]; checkOffs: Item[] }> {
 	return live(
 		async () => {
 			const [open, checkOffs] = await Promise.all([
@@ -158,7 +156,7 @@ export function listShopRows(listId: string): LiveStore<{ open: Item[]; checkOff
 			return { open, checkOffs };
 		},
 		{ open: [], checkOffs: [] },
-		`shop:${listId}`
+		`rows:${listId}`
 	);
 }
 
@@ -232,9 +230,7 @@ export async function preloadList(listId: string): Promise<void> {
 		listMembership(listId),
 		listRoster(listId),
 		listCounts(listId),
-		listOpenItems(listId),
-		listCheckOffs(listId),
-		listShopRows(listId),
+		listRows(listId),
 		listCategories(listId),
 		outbox(listId),
 		listView,
@@ -248,7 +244,8 @@ export async function preloadList(listId: string): Promise<void> {
 
 /**
  * Everything the home screen reads on its first frame ([D-205]): the lists,
- * their order, and each card's counts, members and unsynced count.
+ * their order, and each card's picture, counts, members, latest change and
+ * unsynced count.
  */
 export async function preloadHome(): Promise<void> {
 	const reads = (async () => {
@@ -261,7 +258,14 @@ export async function preloadHome(): Promise<void> {
 			listSort,
 			listOrder,
 			outbox(''),
-			...rows.flatMap((m) => [listCounts(m.list), listRoster(m.list), outbox(m.list)])
+			...rows.flatMap((m) => [
+				listCounts(m.list),
+				listOpenItems(m.list),
+				listCategories(m.list),
+				listRoster(m.list),
+				listLatestChange(m.list),
+				outbox(m.list)
+			])
 		] as LiveStore<unknown>[]);
 	})();
 	await capped(reads);

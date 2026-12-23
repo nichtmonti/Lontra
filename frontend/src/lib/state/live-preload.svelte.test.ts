@@ -6,7 +6,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '#lib/db.js';
 import { wipeLocalAccountData } from '#lib/auth/account-data.js';
 import { makeItem, putMyList, putSynced, resetDb } from '#lib/test-kit/db.js';
-import { listMembership, listOpenItems, preloadList, preloadSettings } from './data';
+import {
+	listCategories,
+	listLatestChange,
+	listMembership,
+	listOpenItems,
+	listRows,
+	preloadHome,
+	preloadList,
+	preloadSettings
+} from './data';
 import { invalidateLiveCaches, live, preload, type LiveStore } from './live';
 import { listView } from './prefs';
 import { suppressedNames } from './suppression';
@@ -34,13 +43,13 @@ beforeEach(async () => {
 
 describe('preload', () => {
 	it('hands a store built afterwards its value on the first read, loaded', async () => {
-		expect(firstRead(listOpenItems('list-a'))).toEqual({ value: [], loaded: false });
+		expect(firstRead(listRows('list-a')).loaded).toBe(false);
 
 		await preloadList('list-a');
 
-		const items = firstRead(listOpenItems('list-a'));
+		const items = firstRead(listRows('list-a'));
 		expect(items.loaded).toBe(true);
-		expect(items.value.map((i) => i.name).sort()).toEqual(['Brot', 'Milch']);
+		expect(items.value.open.map((i) => i.name).sort()).toEqual(['Brot', 'Milch']);
 		expect(firstRead(listMembership('list-a')).value?.name).toBe('Wocheneinkauf');
 		expect(get(listView)).toBe('list');
 	});
@@ -54,9 +63,22 @@ describe('preload', () => {
 		expect(firstRead(suppressedNames)).toEqual({ value: ['gurkenwasser'], loaded: true });
 	});
 
+	it('home: a card shows the list as it is now, not as the home last showed it ([D-205])', async () => {
+		await preloadHome();
+		await putSynced([
+			makeItem({ list: 'list-a', name: 'Eier', updated: '2099-01-01 00:00:00.000Z' })
+		]);
+
+		await preloadHome();
+
+		expect(firstRead(listOpenItems('list-a')).value.map((i) => i.name)).toContain('Eier');
+		expect(firstRead(listLatestChange('list-a')).value?.name).toBe('Eier');
+		expect(firstRead(listCategories('list-a')).loaded).toBe(true);
+	});
+
 	it('is per query: another list is not read by preloading this one', async () => {
 		await preloadList('list-a');
-		expect(firstRead(listOpenItems('list-b'))).toEqual({ value: [], loaded: false });
+		expect(firstRead(listRows('list-b')).loaded).toBe(false);
 	});
 
 	it('refuses a store without a key — it could never be found again', async () => {
@@ -67,7 +89,10 @@ describe('preload', () => {
 		const reading = preloadList('list-a');
 		await wipeLocalAccountData();
 		await reading;
-		expect(firstRead(listOpenItems('list-a'))).toEqual({ value: [], loaded: false });
+		expect(firstRead(listRows('list-a'))).toEqual({
+			value: { open: [], checkOffs: [] },
+			loaded: false
+		});
 	});
 
 	it('drops a read that lands only after the wipe', async () => {

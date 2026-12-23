@@ -3,13 +3,7 @@
   item order ([D-115]) under the pinned add box, with the item sheet.
 -->
 <script lang="ts">
-	import {
-		listCategories,
-		listCheckOffs,
-		listCounts,
-		listOpenItems,
-		listRememberedItems
-	} from '#lib/state/data.js';
+	import { listCategories, listCounts, listRows, listRememberedItems } from '#lib/state/data.js';
 	import { templateLookup } from '#lib/state/template-lookup.js';
 	import { itemSort } from '#lib/state/prefs.js';
 	import { Now } from '#lib/state/clock.svelte.js';
@@ -36,19 +30,17 @@
 	let { listId }: Props = $props();
 
 	// The rows this screen shows, never the list's whole history ([D-308]).
-	let openStore = $derived(listOpenItems(listId));
-	let checkOffsStore = $derived(listCheckOffs(listId));
+	let rowsStore = $derived(listRows(listId));
 	let countsStore = $derived(listCounts(listId));
 	let categoriesStore = $derived(listCategories(listId));
 
 	// Distinguishes "nothing on this list" from "Dexie has not answered yet".
-	// All three, so no frame shows one without the others.
-	let openLoaded = $derived(openStore.loaded);
-	let checkOffsLoaded = $derived(checkOffsStore.loaded);
+	// Both, so no frame shows one without the other.
+	let rowsLoaded = $derived(rowsStore.loaded);
 	let countsLoaded = $derived(countsStore.loaded);
-	let itemsLoaded = $derived($openLoaded && $checkOffsLoaded && $countsLoaded);
-	let active = $derived($openStore);
-	let checkOffs = $derived($checkOffsStore);
+	let itemsLoaded = $derived($rowsLoaded && $countsLoaded);
+	let active = $derived($rowsStore.open);
+	let checkOffs = $derived($rowsStore.checkOffs);
 	let counts = $derived($countsStore);
 	let categories = $derived($categoriesStore);
 	let templatesMap = $derived($templateLookup);
