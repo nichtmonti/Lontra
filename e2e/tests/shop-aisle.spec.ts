@@ -4,7 +4,8 @@ import {
 	createList,
 	openListView,
 	openShopView,
-	registerAccount
+	registerAccount,
+	reloadInPage
 } from './helpers';
 
 // [D-377] A ticked item keeps its place; a finished aisle says where it goes,
@@ -51,6 +52,29 @@ test('a finished aisle counts down, can be kept, and goes to „Erledigt“', as
 	await expect(done).toHaveCount(2);
 	await expect(aisle).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Brot, abhaken' })).toBeVisible();
+});
+
+// A tile that slides refuses taps while it does ([D-213]), so a tile is drawn once
+// its width is known, never drawn and then moved. After a reload the items are
+// there before the shop is, the case that drew them first.
+test('the shop opens with its tiles in place', async ({ page }) => {
+	await page.addInitScript(() => {
+		new MutationObserver((changes) => {
+			if (changes.some(({ target }) => (target as Element).matches('.tile-wrap')))
+				document.documentElement.dataset.tileResized = '';
+		}).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+	});
+	await registerAccount(page, 'Runa');
+	await createList(page, 'Markt');
+	await openListView(page);
+	for (const name of ['Milch', 'Butter']) await addItemByTyping(page, name);
+	await openShopView(page);
+	await reloadInPage(page);
+
+	const top = async (name: string) =>
+		(await page.getByRole('button', { name: `${name}, abhaken` }).boundingBox())!.y;
+	await expect.poll(async () => (await top('Milch')) - (await top('Butter'))).toBe(0);
+	await expect(page.locator('html')).not.toHaveAttribute('data-tile-resized');
 });
 
 // [D-378] On a wide window the aisles stand side by side. One that folds away

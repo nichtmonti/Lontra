@@ -106,7 +106,16 @@
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 		return { fonts: { name, note, quantity } satisfies TileFonts, rem };
 	});
-	let width = $derived(probeBox?.width ?? 0);
+	// Read here until the observer's first report: the tiles are drawn once the
+	// probe is there, so they need its width at once. Drawn before it they would
+	// slide into place, and a sliding tile refuses taps ([D-213]).
+	let width = $derived(probeBox?.width ?? contentWidth(probe));
+
+	function contentWidth(el: HTMLElement | null): number {
+		if (!el) return 0;
+		const { width, paddingInlineStart, paddingInlineEnd } = getComputedStyle(el);
+		return parseFloat(width) - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd) || 0;
+	}
 	let lanes = $derived(type ? lanesFor(width, GAP, type.rem) : 1);
 
 	function spansOf(items: Item[], lane: number): number[] {
@@ -226,51 +235,53 @@
 	<span class="text-tile font-bold"></span>
 </div>
 <div class="shop-items">
-	<!-- Unreached when the route preloaded ([D-205]); the fallback for a
-	     read that outlasted the preload's cap. -->
-	{#if !loaded}
-		<EmptyState aria-busy="true" />
-	{:else if !hasAny}
-		<ViewEmptyState view="shop" state="empty" />
-	{:else if rows && items.length > 0}
-		{@render tiles(
-			marked.map((row) => row.item),
-			[],
-			1
-		)}
-	{:else if sort === 'az' && items.length > 0}
-		{@render tiles(alphabetical.items, alphabetical.spans, lanes)}
-	{:else}
-		<!-- One block for the aisles and the state after them, so the last
-		     aisle folds away like any other. The key: a new number of columns
-		     sets the aisles anew, without folding the old ones away. -->
-		{#key columns.length}
-			<div class:aisle-cards={columns.length > 1} style="--cards: {columns.length}">
-				{#each columns as column, i (i)}
-					<div class="aisle-column">
-						{#each column as { aisle, spans } (aisle.category.id)}
-							{@const id = aisle.category.id}
-							<ShopAisle
-								title={categoryName(aisle.category, templates)}
-								icon={aisle.category.icon}
-								color={aisle.category.color}
-								open={aisle.items.filter((item) => !item.checked).length}
-								card={columns.length > 1}
-								bind:kept={
-									() => kept.has(id), (keep) => void (keep ? kept.add(id) : kept.delete(id))
-								}
-								{paused}
-								onputaway={(el) => onputaway(aisle.items, el)}
-							>
-								{@render tiles(aisle.items, spans, 1)}
-							</ShopAisle>
-						{/each}
-					</div>
-				{/each}
-			</div>
-		{/key}
-		{#if items.length === 0}
-			<ViewEmptyState view="shop" state="done" />
+	{#if probe}
+		<!-- Unreached when the route preloaded ([D-205]); the fallback for a
+		     read that outlasted the preload's cap. -->
+		{#if !loaded}
+			<EmptyState aria-busy="true" />
+		{:else if !hasAny}
+			<ViewEmptyState view="shop" state="empty" />
+		{:else if rows && items.length > 0}
+			{@render tiles(
+				marked.map((row) => row.item),
+				[],
+				1
+			)}
+		{:else if sort === 'az' && items.length > 0}
+			{@render tiles(alphabetical.items, alphabetical.spans, lanes)}
+		{:else}
+			<!-- One block for the aisles and the state after them, so the last
+			     aisle folds away like any other. The key: a new number of columns
+			     sets the aisles anew, without folding the old ones away. -->
+			{#key columns.length}
+				<div class:aisle-cards={columns.length > 1} style="--cards: {columns.length}">
+					{#each columns as column, i (i)}
+						<div class="aisle-column">
+							{#each column as { aisle, spans } (aisle.category.id)}
+								{@const id = aisle.category.id}
+								<ShopAisle
+									title={categoryName(aisle.category, templates)}
+									icon={aisle.category.icon}
+									color={aisle.category.color}
+									open={aisle.items.filter((item) => !item.checked).length}
+									card={columns.length > 1}
+									bind:kept={
+										() => kept.has(id), (keep) => void (keep ? kept.add(id) : kept.delete(id))
+									}
+									{paused}
+									onputaway={(el) => onputaway(aisle.items, el)}
+								>
+									{@render tiles(aisle.items, spans, 1)}
+								</ShopAisle>
+							{/each}
+						</div>
+					{/each}
+				</div>
+			{/key}
+			{#if items.length === 0}
+				<ViewEmptyState view="shop" state="done" />
+			{/if}
 		{/if}
 	{/if}
 </div>
