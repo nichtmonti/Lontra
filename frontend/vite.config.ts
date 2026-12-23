@@ -202,7 +202,7 @@ export default defineConfig(({ command, isPreview }) => {
 			// forward API calls to PocketBase. Mirrors prod, where PocketBase serves
 			// both from one origin (see src/lib/pb.ts).
 			proxy: {
-				'/api': { target: 'http://127.0.0.1:8090', changeOrigin: true }
+				'/api': { target: `http://127.0.0.1:${process.env.PORT ?? '8090'}`, changeOrigin: true }
 			}
 		},
 		test: {
