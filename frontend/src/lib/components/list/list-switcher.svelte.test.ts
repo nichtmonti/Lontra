@@ -17,7 +17,10 @@ vi.mock('$app/paths', () => ({
 		params ? route.replace(/\[(\w+)\]/g, (_match, key: string) => params[key]) : route
 }));
 
-import { resetDb, putMyList } from '#lib/test-kit/db.js';
+import { makeItem, putMyList, putSynced, resetDb } from '#lib/test-kit/db.js';
+import { preloadSwitcher } from '#lib/state/data.js';
+import { t } from '#lib/i18n/index.js';
+import { db } from '#lib/db.js';
 import { goto } from '$app/navigation';
 import ListSwitcher from './ListSwitcher.svelte';
 
@@ -125,5 +128,28 @@ describe('ListSwitcher', () => {
 	it('has an accessible name while the list name is still unread', () => {
 		render(ListSwitcher, { props: { currentListId: 'list-a', listName: '' } });
 		expect(screen.getByRole('button', { name: 'Listen' })).toBeDefined();
+	});
+
+	// Its counts were read on the home; nothing keeps another list's since ([D-205]).
+	it('opens with the other lists counted now, not as the home last did', async () => {
+		await putMyList('list-a', 'Familie');
+		await putMyList('list-b', 'Wocheneinkauf');
+		await db.lists.toCollection().modify({ updated: '2026-01-01 00:00:00.000Z' });
+		await preloadSwitcher();
+		await putSynced([makeItem({ list: 'list-b', name: 'Milch' })]);
+
+		render(ListSwitcher, { props: { currentListId: 'list-a', listName: 'Familie' } });
+		const seen: string[] = [];
+		const watch = new MutationObserver(() => {
+			const row = [...document.querySelectorAll('[role="dialog"] button')].find((b) =>
+				b.textContent.includes('Wocheneinkauf')
+			);
+			if (row) seen.push(row.textContent);
+		});
+		watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+		await fireEvent.click(screen.getByRole('button', { name: 'Familie' }));
+		await waitFor(() => expect(seen.length).toBeGreaterThan(0));
+		watch.disconnect();
+		expect(seen[0]).toContain(t('home_card_counts', { open: 1 }));
 	});
 });

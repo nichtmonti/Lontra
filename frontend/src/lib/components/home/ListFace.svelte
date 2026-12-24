@@ -28,9 +28,16 @@
 	let face = $derived(
 		faceCategories($openStore, $categoriesStore, templateMap($categoryTemplates))
 	);
-	// Nothing to buy only once it is true ([D-185]): read, and pulled.
+	let categoriesLoaded = $derived(categoriesStore.loaded);
+	let countsLoaded = $derived(countsStore.loaded);
+	// Nothing to buy only once it is true ([D-185]): read, pulled, and the count
+	// agreeing, which is a query of its own and may land a frame later.
 	let known = $derived(
-		$openLoaded && $listIndex.some((l) => l.id === listId && l.updated !== undefined)
+		$openLoaded &&
+			$categoriesLoaded &&
+			$countsLoaded &&
+			$countsStore.open === 0 &&
+			$listIndex.some((l) => l.id === listId && l.updated !== undefined)
 	);
 
 	// Each plate's place in the 56×48px face, front to back: the first

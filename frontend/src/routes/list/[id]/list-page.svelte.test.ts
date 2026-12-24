@@ -10,8 +10,8 @@ vi.mock('$app/state', () => import('#lib/test-kit/app-state.svelte.js'));
 import { page } from '$app/state';
 import { itemSort, listView } from '#lib/state/prefs.js';
 import { invalidateLiveCaches } from '#lib/state/live.js';
-import { preloadList } from '#lib/state/data.js';
-import { makeItem, putSynced, resetDb, seedList } from '#lib/test-kit/db.js';
+import { preloadList, preloadRows } from '#lib/state/data.js';
+import { makeItem, putSynced, resetDb, seedList, updateSynced } from '#lib/test-kit/db.js';
 import { t } from '#lib/i18n/index.js';
 import Page from './+page.svelte';
 
@@ -64,6 +64,7 @@ describe('list page', () => {
 		await itemSort.set('az');
 		await listView.set(from);
 		await preloadList('list-c');
+		await preloadRows('list-c');
 		const { container } = render(Page);
 		await waitFor(() =>
 			expect(container.querySelector('.shop-view') !== null).toBe(from === 'shop')
@@ -81,5 +82,34 @@ describe('list page', () => {
 		await waitFor(() => expect(frames.length).toBeGreaterThan(0));
 		watch.disconnect();
 		expect(frames[0]).toContain('Milch');
+	});
+
+	// Rows and counts are one read ([D-205]): apart, an emptied list said
+	// "all done" for a frame, and a first item's stood beside "nothing yet".
+	it.each(['shop', 'list'] as const)('%s: no frame between empty and one item', async (view) => {
+		const listId = `list-${view}`;
+		page.params = { id: listId };
+		await seedList({ listId });
+		await itemSort.set('az');
+		await listView.set(view);
+		await preloadList(listId);
+		await preloadRows(listId);
+		const { container } = render(Page);
+		await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
+		const text = () => container.textContent.replace(/\s+/g, ' ');
+		const empty = text();
+		const frames = [empty];
+		const watch = new MutationObserver(() => {
+			if (frames.at(-1) !== text()) frames.push(text());
+		});
+		watch.observe(container, { childList: true, subtree: true, characterData: true });
+
+		const item = makeItem({ list: listId, name: 'Milch' });
+		await putSynced([item]);
+		await waitFor(() => expect(frames.at(-1)).toContain('Milch'));
+		await updateSynced(item.id, { deleted_at: new Date().toISOString() });
+		await waitFor(() => expect(frames.at(-1)).toBe(empty));
+		watch.disconnect();
+		expect(frames.map((f) => (f.includes('Milch') ? 'item' : f))).toEqual([empty, 'item', empty]);
 	});
 });

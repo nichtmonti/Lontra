@@ -7,7 +7,7 @@
 	import { goAcross, goUp } from '#lib/history-layers.svelte.js';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n/index.js';
-	import { memberships } from '#lib/state/data.js';
+	import { memberships, preloadSwitcher } from '#lib/state/data.js';
 	import Sheet from '#lib/components/ui/Sheet.svelte';
 	import ListSummary from '#lib/components/list/ListSummary.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -23,6 +23,13 @@
 	let { currentListId, listName }: Props = $props();
 
 	let open = $state(false);
+
+	// Up once the other lists' counts are current: from the home's last visit
+	// they would change while the sheet slides in ([D-205]).
+	async function show() {
+		await preloadSwitcher();
+		open = true;
+	}
 
 	// Sideways: the list replaces this one in history, so back still leads
 	// home. The sheet closes before navigating so the two never race.
@@ -47,7 +54,7 @@
 <button
 	type="button"
 	class="relative -mt-1.5 flex min-h-6 w-fit max-w-full cursor-pointer items-center gap-1 pt-1.5 type-title"
-	onclick={() => (open = true)}
+	onclick={() => void show()}
 	title={listName || undefined}
 	aria-label={listName ? undefined : t('list_switch_title')}
 >

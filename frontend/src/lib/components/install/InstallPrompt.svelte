@@ -19,6 +19,9 @@
 	} from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 
+	// Until the answer is read, a dismissed banner would show for a moment.
+	const known = installPromptDismissed.loaded;
+
 	let { class: className }: { class?: string } = $props();
 
 	async function dismiss(): Promise<void> {
@@ -26,7 +29,7 @@
 	}
 </script>
 
-{#if install.deferred && !$installPromptDismissed && !demo.enabled}
+{#if install.deferred && $known && !$installPromptDismissed && !demo.enabled}
 	<Alert role="status" class={className}>
 		<AlertTitle>{t('install_title')}</AlertTitle>
 		<AlertDescription>{t('install_body')}</AlertDescription>

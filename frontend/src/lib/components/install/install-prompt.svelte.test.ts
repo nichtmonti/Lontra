@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { resetDb } from '#lib/test-kit/db.js';
 import { t } from '#lib/i18n/index.js';
+import { installPromptDismissed } from '#lib/state/prefs.js';
+import { invalidateLiveCaches } from '#lib/state/live.js';
 import { install, listenForInstall } from '#lib/install.svelte.js';
 import { installEvent } from '#lib/test-kit/install.js';
 import InstallPrompt from './InstallPrompt.svelte';
@@ -39,5 +41,13 @@ describe('InstallPrompt', () => {
 		window.dispatchEvent(installEvent());
 		render(InstallPrompt);
 		expect(await screen.findByText(t('install_title'))).toBeDefined();
+	});
+
+	it('a dismissed banner does not show while that is read', async () => {
+		await installPromptDismissed.set(true);
+		invalidateLiveCaches();
+		window.dispatchEvent(installEvent());
+		render(InstallPrompt);
+		expect(screen.queryByText(t('install_title'))).toBeNull();
 	});
 });

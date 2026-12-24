@@ -141,21 +141,25 @@ export function listOpenItems(listId: string): LiveStore<Item[]> {
 	return live(() => queryOpenRows(listId), [], `open:${listId}`);
 }
 
-/** The active list (§9.1), open rows and the latest run of check-offs, which
- *  holds the current trip ([D-18]). Read together: a tick moves a row from one
- *  to the other, and no frame may show it in neither ([D-377]). Both views of a
+/** The active list (§9.1): its open rows, the latest run of check-offs, which
+ *  holds the current trip ([D-18]), and how many rows sit on each shelf. Read
+ *  together: a tick moves a row from one to the other, and no frame may show it
+ *  in neither ([D-377]), nor call a list done that a count says is empty. Both views of a
  *  list read this one query, so the tab that opens starts from what the other
  *  kept up to date ([D-205]). */
-export function listRows(listId: string): LiveStore<{ open: Item[]; checkOffs: Item[] }> {
+export function listRows(
+	listId: string
+): LiveStore<{ open: Item[]; checkOffs: Item[]; counts: ShelfCounts }> {
 	return live(
 		async () => {
-			const [open, checkOffs] = await Promise.all([
+			const [open, checkOffs, counts] = await Promise.all([
 				queryOpenRows(listId),
-				queryLatestCheckOffs(listId, TRIP_GAP_MS)
+				queryLatestCheckOffs(listId, TRIP_GAP_MS),
+				queryShelfCounts(listId)
 			]);
-			return { open, checkOffs };
+			return { open, checkOffs, counts };
 		},
-		{ open: [], checkOffs: [] },
+		{ open: [], checkOffs: [], counts: { open: 0, done: 0, kept: 0 } },
 		`rows:${listId}`
 	);
 }
@@ -216,9 +220,10 @@ export function capped<T>(read: Promise<T>, capMs = PRELOAD_CAP_MS): Promise<T |
 }
 
 /**
- * Everything the list screen reads on its first frame ([D-205]), awaited by its
- * route's `load`. Capped, so a stalled IndexedDB never holds a navigation; past
- * the cap the screens' `loaded` fallbacks apply.
+ * What a list's route and its sub-screens share on their first frame
+ * ([D-205]), awaited by the layout's `load`, which runs once per list. Capped,
+ * so a stalled IndexedDB never holds a navigation; past the cap the screens'
+ * `loaded` fallbacks apply.
  */
 export async function preloadList(listId: string): Promise<void> {
 	const reads = preload([
@@ -229,8 +234,6 @@ export async function preloadList(listId: string): Promise<void> {
 		categoryTemplates,
 		listMembership(listId),
 		listRoster(listId),
-		listCounts(listId),
-		listRows(listId),
 		listCategories(listId),
 		outbox(listId),
 		listView,
@@ -239,6 +242,32 @@ export async function preloadList(listId: string): Promise<void> {
 		historySort,
 		suppressedNames
 	] as LiveStore<unknown>[]);
+	await capped(reads);
+}
+
+/** The list's own rows, for its page's `load`: that one runs on the way back
+ *  from a sub-screen too, where the layout's does not. */
+export async function preloadRows(listId: string): Promise<void> {
+	await capped(preload([listRows(listId), listCategories(listId)] as LiveStore<unknown>[]));
+}
+
+/** What „Frühere Artikel“ adds to the layout's reads. */
+export async function preloadPrevious(listId: string): Promise<void> {
+	await capped(
+		preload([listRememberedItems(listId), listCategories(listId)] as LiveStore<unknown>[])
+	);
+}
+
+/** Every list's counts, for the switcher: a list's screen keeps only its own. */
+export async function preloadSwitcher(): Promise<void> {
+	const reads = (async () => {
+		const rows = await db.memberships.toArray();
+		await preload([
+			memberships,
+			listIndex,
+			...rows.flatMap((m) => [listCounts(m.list), outbox(m.list)])
+		] as LiveStore<unknown>[]);
+	})();
 	await capped(reads);
 }
 

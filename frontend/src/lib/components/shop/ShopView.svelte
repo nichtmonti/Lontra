@@ -9,7 +9,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Item } from '#lib/db.js';
-	import { listCategories, listCounts, listRows } from '#lib/state/data.js';
+	import { listCategories, listRows } from '#lib/state/data.js';
 	import { templateLookup as templates } from '#lib/state/template-lookup.js';
 	import { recentlyChecked, tripEndsAt } from '#lib/sorting.js';
 	import { setChecked, toggleChecked } from '#lib/actions/items.js';
@@ -40,14 +40,10 @@
 
 	// The rows this screen shows, never the list's whole history ([D-308]).
 	let rowsStore = $derived(listRows(listId));
-	let countsStore = $derived(listCounts(listId));
 	// "Nothing on this list" vs "Dexie has not answered yet".
-	// Both, so no frame shows one without the other.
-	let rowsLoaded = $derived(rowsStore.loaded);
-	let countsLoaded = $derived(countsStore.loaded);
-	let itemsLoaded = $derived($rowsLoaded && $countsLoaded);
+	let itemsLoaded = $derived(rowsStore.loaded);
 	let checkOffs = $derived($rowsStore.checkOffs);
-	let counts = $derived($countsStore);
+	let counts = $derived($rowsStore.counts);
 	let categoriesStore = $derived(listCategories(listId));
 	let categories = $derived($categoriesStore);
 	let templateLookup = $derived($templates);
@@ -159,7 +155,7 @@
 <div bind:this={root} tabindex="-1" class="shop-view flex flex-col outline-none">
 	<p class="sr-only" role="status">{spoken}</p>
 	<ShopItems
-		loaded={itemsLoaded}
+		loaded={$itemsLoaded}
 		hasAny={hasAnyItems}
 		items={shown}
 		{sort}

@@ -158,15 +158,22 @@
 	}
 
 	const dictionaryStore = itemDictionary();
-	const none = readable<never[]>([]);
+	const dictionaryLoaded = dictionaryStore.loaded;
+	// What a new list has: nothing, and known at once.
+	const none = { subscribe: readable<never[]>([]).subscribe, loaded: readable(true) };
 	let itemsStore = $derived(target === NEW ? none : listRememberedItems(target));
 	let categoriesStore = $derived(target === NEW ? none : listCategories(target));
+	let itemsLoaded = $derived(itemsStore.loaded);
+	let categoriesLoaded = $derived(categoriesStore.loaded);
+	// No row before all it is judged by: read one by one they moved between the
+	// aisles, and one already on the list was offered as new ([D-205]).
+	let ready = $derived($dictionaryLoaded && $itemsLoaded && $categoriesLoaded);
 	let roster = $derived(rosterCategories($categoryTemplates));
 	let categories = $derived<ListCategory[]>(target === NEW ? roster : $categoriesStore);
 	let items = $derived<Item[]>($itemsStore);
 
 	let plan = $derived(
-		parsed
+		parsed && ready
 			? planImport(
 					parsed.entries,
 					{
@@ -425,7 +432,7 @@
 			</Field>
 		{/if}
 		<Hint aria-live="polite">
-			{t('import_selected', { selected: chosen.length, count: offered })}
+			{ready ? t('import_selected', { selected: chosen.length, count: offered }) : '\u00a0'}
 		</Hint>
 		{#if parsed?.cut}
 			<Hint>
@@ -434,7 +441,7 @@
 		{/if}
 	</div>
 
-	<div class="pb-4">
+	<div class="pb-4" aria-busy={!ready}>
 		{#each groups as group (group.category.id)}
 			<AisleHeader
 				title={categoryName(group.category, $templateLookup)}

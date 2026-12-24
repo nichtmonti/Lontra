@@ -3,7 +3,7 @@
   item order ([D-115]) under the pinned add box, with the item sheet.
 -->
 <script lang="ts">
-	import { listCategories, listCounts, listRows, listRememberedItems } from '#lib/state/data.js';
+	import { listCategories, listRows, listRememberedItems } from '#lib/state/data.js';
 	import { templateLookup } from '#lib/state/template-lookup.js';
 	import { itemSort } from '#lib/state/prefs.js';
 	import { Now } from '#lib/state/clock.svelte.js';
@@ -31,17 +31,13 @@
 
 	// The rows this screen shows, never the list's whole history ([D-308]).
 	let rowsStore = $derived(listRows(listId));
-	let countsStore = $derived(listCounts(listId));
 	let categoriesStore = $derived(listCategories(listId));
 
 	// Distinguishes "nothing on this list" from "Dexie has not answered yet".
-	// Both, so no frame shows one without the other.
-	let rowsLoaded = $derived(rowsStore.loaded);
-	let countsLoaded = $derived(countsStore.loaded);
-	let itemsLoaded = $derived($rowsLoaded && $countsLoaded);
+	let itemsLoaded = $derived(rowsStore.loaded);
 	let active = $derived($rowsStore.open);
 	let checkOffs = $derived($rowsStore.checkOffs);
-	let counts = $derived($countsStore);
+	let counts = $derived($rowsStore.counts);
 	let categories = $derived($categoriesStore);
 	let templatesMap = $derived($templateLookup);
 
@@ -101,7 +97,7 @@
 	<AddBar {listId} onjump={handleJump} onopen={detail.open} />
 
 	<ListItems
-		loaded={itemsLoaded}
+		loaded={$itemsLoaded}
 		hasAny={hasAnyItems}
 		{active}
 		{sort}

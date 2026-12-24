@@ -234,7 +234,8 @@ describe('TextImportScreen', () => {
 			expect(screen.queryByLabelText('Liste als Text')).toBeNull();
 			expect(screen.getByLabelText<HTMLInputElement>('Name der neuen Liste').value).toBe('Hamburg');
 			await waitFor(() => expect(confirm).toHaveProperty('disabled', false));
-			expect(goto).not.toHaveBeenCalled();
+			// The review's own history step apart.
+			expect(goto).not.toHaveBeenCalledWith(expect.stringContaining('/list/'), expect.anything());
 		}
 	);
 
@@ -262,6 +263,21 @@ describe('TextImportScreen', () => {
 			['Erbsenmilch', 'a-dairy_eggs']
 		]);
 		expect(showToast).toHaveBeenCalledWith('3 Artikel hinzugefügt', undefined, undefined, true);
+	});
+
+	it('offers nothing before the list it goes to is read ([D-205])', async () => {
+		const { container } = render(TextImportScreen, { listId: 'list-a', sharedText: SHARE });
+		const seen = new Set<string>();
+		const look = () => {
+			for (const row of container.querySelectorAll<HTMLElement>('[data-import-row]'))
+				if (row.textContent.includes('Brot')) seen.add(row.dataset.importRow!);
+		};
+		look();
+		const watch = new MutationObserver(look);
+		watch.observe(container, { childList: true, subtree: true, attributes: true });
+		await screen.findByRole('checkbox', { name: 'Brot', description: 'schon auf der Liste' });
+		watch.disconnect();
+		expect([...seen]).toEqual(['on_list']);
 	});
 
 	// Rows written into a list that is gone are refused after the toast said
