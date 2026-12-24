@@ -6,6 +6,7 @@ import {
 	expectSynced,
 	inviteLinkFor,
 	nicknameField,
+	openListMenu,
 	openListView,
 	registerAccount
 } from './helpers';
@@ -70,7 +71,7 @@ test(
 
 		// A reopens the share sheet: the roster now lists B's account nickname
 		// (§7.4) — proof the join reached the server, not just B's own device.
-		await pageA.getByTestId('list-menu').click();
+		await openListMenu(pageA);
 		await pageA.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 		await expect(pageA.locator('.roster > *').filter({ hasText: 'Ben' })).toBeVisible({
 			timeout: 15_000
@@ -114,7 +115,7 @@ test(
 
 		// [D-310] A revokes the new link, leaving none: it no longer admits a
 		// visitor, and B stays a member.
-		await pageA.getByTestId('list-menu').click();
+		await openListMenu(pageA);
 		await pageA.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 		await pageA.getByRole('button', { name: 'Link zurückziehen' }).click();
 		await pageA.getByRole('alertdialog').getByRole('button', { name: 'Zurückziehen' }).click();
@@ -125,7 +126,7 @@ test(
 		await expect(pageA.locator('.roster > *').filter({ hasText: 'Ben' })).toBeVisible();
 		// [D-330] Opening the sheet again does not bring a link back.
 		await pageA.keyboard.press('Escape');
-		await pageA.getByTestId('list-menu').click();
+		await openListMenu(pageA);
 		await pageA.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 		await expect(pageA.getByText('Diese Liste hat gerade keinen Einladungslink.')).toBeVisible();
 		await expect(pageA.getByRole('button', { name: 'Link erstellen' })).toBeVisible();

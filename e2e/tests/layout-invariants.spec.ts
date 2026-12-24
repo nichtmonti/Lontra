@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Locator, type Page } from './fixtures';
+import { chromium, expect, test, type Page } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -8,9 +8,11 @@ import {
 	addItemByTyping,
 	createList,
 	FAKE_BARCODE,
+	openListMenu,
 	openListView,
 	openShopView,
 	registerAccount,
+	settled,
 	shareListWith,
 	showInviteLink,
 	stubBarcodeLookup
@@ -384,11 +386,6 @@ test('the list density renders check-off rows with the note back [D-83, D-313]',
 	}).toPass({ timeout: 30_000 });
 });
 
-/** Waits until a sheet's slide-in has finished, so its box is where it rests. */
-async function settled(sheet: Locator): Promise<void> {
-	await sheet.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-}
-
 /** The darkest channel value in a strip of the page: a drawn rule is darker
  *  than the sheet's surface around it. */
 async function darkest(page: Page, clip: { x: number; y: number; width: number; height: number }) {
@@ -422,7 +419,7 @@ test('an iPad mini held landscape lays out as a tablet, a phone held landscape a
 	// (`scrollbar-gutter: stable`) even with its scrollbars hidden, and the
 	// card and the column share what is left.
 	const column = async () => (await page.locator('.app-shell').boundingBox())!;
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	// By its name: the list's ⋮ is a sheet too, on its way out.
 	const sheet = page.getByRole('dialog', { name: 'Teilen & Mitglieder' });
@@ -512,7 +509,7 @@ test('an iPad mini held landscape lays out as a tablet, a phone held landscape a
 	const stacked = await actions.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
 	expect(new Set(stacked).size, 'the three actions stack').toBe(3);
 	await page.getByRole('link', { name: /Layoutprobe/ }).click();
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	await expect(sheet).toBeVisible();
 	await settled(sheet);
@@ -642,7 +639,7 @@ test('the invite QR grows with the space in the share sheet', async ({ page, bro
 		await shareListWith(page, other);
 		await other.context().close();
 	}
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Teilen & Mitglieder' });
 	await expect(sheet.getByText('Layoutqr4')).toBeVisible();

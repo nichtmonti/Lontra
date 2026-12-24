@@ -6,6 +6,7 @@ import {
 	createList,
 	itemRow,
 	nicknameField,
+	openListMenu,
 	openListView,
 	openShopView,
 	registerAccount,
@@ -189,7 +190,7 @@ test('axe scan: settings, categories, share, English, dark', async ({ page }) =>
 
 	// 15. Share sheet (invite link visible).
 	await page.goto(listUrl);
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	await showInviteLink(page);
 	await scan(page, 'share', 'share-sheet');

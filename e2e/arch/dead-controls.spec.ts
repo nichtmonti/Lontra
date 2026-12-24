@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../tests/fixtures';
 import {
 	addItemByTyping,
 	createList,
+	openListMenu,
 	openListView,
 	openShopView,
 	registerAccount,
@@ -372,7 +373,7 @@ test('dead-controls: list ⋮ settings sheet', async () => {
 	// without one the sheet offers only "Link erstellen".
 	await walkSurface(page, 'share sheet', async () => {
 		await reachSurface(page, listPath);
-		await page.getByTestId('list-menu').click();
+		await openListMenu(page);
 		await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 		await showInviteLink(page);
 		return page.getByRole('dialog', { name: 'Teilen & Mitglieder' });

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { createList, registerAccount } from './helpers';
+import { createList, openListMenu, registerAccount } from './helpers';
 
 // [D-237] A tap on an arrangement's grip brings out that row's arrows, and a
 // second tap puts them away, by touch as by mouse. The grip is
@@ -11,7 +11,7 @@ test.use({ hasTouch: true });
 test("a tap on a grip toggles that row's arrows, by touch and by mouse", async ({ page }) => {
 	await registerAccount(page, 'Clara');
 	await createList(page, 'Speisekammer');
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page
 		.getByRole('dialog', { name: 'Speisekammer' })
 		.getByRole('button', { name: 'Kategorien bearbeiten' })

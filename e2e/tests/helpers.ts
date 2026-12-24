@@ -182,12 +182,29 @@ export async function showInviteLink(page: Page, create = 'Link erstellen'): Pro
 	return link;
 }
 
+/** Waits until a sheet's or dialog's slide has finished, so it is where it rests. */
+export async function settled(layer: Locator): Promise<void> {
+	await layer.evaluate((el) =>
+		Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})))
+	);
+}
+
+/**
+ * Opens the list's ⋮ sheet and waits for it to arrive. Playwright can take a
+ * row still sliding in for a stable one on a busy machine: the mouse pressed on
+ * it is then released over the next row, and the click reaches neither.
+ */
+export async function openListMenu(page: Page): Promise<void> {
+	await page.getByTestId('list-menu').click();
+	await settled(page.locator('[data-slot="sheet-content"][data-state="open"]'));
+}
+
 /**
  * Reads the §7.1 invite link out of the open list's share sheet, creating it
  * when the list has none. Leaves the sheet closed again via Escape.
  */
 export async function inviteLinkFor(page: Page): Promise<string> {
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	const link = await (await showInviteLink(page)).inputValue();
 	await page.keyboard.press('Escape');

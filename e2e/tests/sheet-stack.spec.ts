@@ -6,8 +6,10 @@ import {
 	addItemByTyping,
 	createList,
 	itemRow,
+	openListMenu,
 	openListView,
 	registerAccount,
+	settled,
 	showInviteLink
 } from './helpers';
 
@@ -15,7 +17,7 @@ import {
 async function openShareSheet(page: Page, who: string): Promise<Locator> {
 	await registerAccount(page, who);
 	await createList(page, 'Stapel');
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	// By its element: under the confirmation it leaves the accessibility tree.
 	const sheet = page.locator('[data-slot="sheet-content"]', {
@@ -118,8 +120,6 @@ test.describe('stray taps', () => {
 
 	const name = (page: Page, item: string) => itemRow(page, item).locator('.row-name');
 	const itemSheet = (page: Page) => page.getByRole('dialog', { name: 'Artikel bearbeiten' });
-	const settled = (layer: Locator) =>
-		layer.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))));
 
 	/** The middle of `target`, for a tap that goes to whatever lies on top there. */
 	async function middle(target: Locator): Promise<[number, number]> {
@@ -165,6 +165,7 @@ test.describe('stray taps', () => {
 
 		undo = await removeBySheet(page, 'Apfel');
 		await page.getByTestId('list-menu').tap();
+		await settled(page.locator('[data-slot="sheet-content"][data-state="open"]'));
 		await page.getByRole('button', { name: 'Umbenennen' }).tap();
 		const rename = page.getByRole('dialog', { name: 'Umbenennen' });
 		await expect(rename).toBeVisible();

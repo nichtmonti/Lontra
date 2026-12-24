@@ -8,6 +8,7 @@ import {
 	createList,
 	expectSynced,
 	itemRow,
+	openListMenu,
 	openListView,
 	openSameAccountDevice,
 	registerAccount
@@ -40,7 +41,7 @@ test('rename, duplicate, export and import a list, and a fresh device sees all t
 	// ⋮ sheet, which carries the same rename action as the
 	// home card's ⋯ menu.
 	const renamedName = 'Wocheneinkauf Samstag';
-	await pageA.getByTestId('list-menu').click();
+	await openListMenu(pageA);
 	await pageA.getByRole('button', { name: 'Umbenennen', exact: true }).click();
 	const renameDialog = pageA.getByRole('dialog', { name: 'Umbenennen' });
 	await renameDialog.getByLabel('Name').fill(renamedName);

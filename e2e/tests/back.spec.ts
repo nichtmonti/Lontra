@@ -14,6 +14,7 @@ import {
 	createList,
 	inviteLinkFor,
 	itemRow,
+	openListMenu,
 	openListView,
 	registerAccount
 } from './helpers';
@@ -36,7 +37,7 @@ test('back closes what is open, and the ‹ buttons go back rather than forward'
 	expect(path(page.url())).toBe(listPath);
 
 	// The category editor's ‹ goes back to the list it came from...
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await settings.getByRole('button', { name: 'Kategorien bearbeiten' }).click();
 	await expect(page).toHaveURL(/\/categories$/);
 	await page.getByRole('button', { name: 'Zurück', exact: true }).click();
@@ -69,7 +70,7 @@ test('after a reload, the ‹ still goes back', async ({ page }) => {
 	await registerAccount(page, 'Uwe');
 	const listUrl = await createList(page, 'Baumarkt');
 
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page
 		.getByRole('dialog', { name: 'Baumarkt' })
 		.getByRole('button', { name: 'Kategorien bearbeiten' })

@@ -6,6 +6,7 @@ import {
 	expectSynced,
 	itemRow,
 	nicknameField,
+	openListMenu,
 	openListView,
 	registerAccount,
 	shareListWith
@@ -50,7 +51,7 @@ test('leave a shared list: the leaver loses it locally, the other member keeps i
 	});
 
 	// B leaves from the list's own ⋮ (two-step in-UI confirm, §7.2 [D-270]).
-	await pageB.getByTestId('list-menu').click();
+	await openListMenu(pageB);
 	await pageB.getByRole('button', { name: 'Liste verlassen' }).click();
 	await pageB.getByRole('alertdialog').getByRole('button', { name: 'Liste verlassen' }).click();
 

@@ -6,6 +6,7 @@ import {
 	createList,
 	expectSynced,
 	itemRow,
+	openListMenu,
 	openListView,
 	openSameAccountDevice,
 	registerAccount
@@ -31,7 +32,7 @@ test('the category editor: add, rename, hide, reorder, restore and reset all rea
 	await createList(pageA, 'Speisekammer');
 
 	async function openCategoryEditor(page: typeof pageA): Promise<void> {
-		await page.getByTestId('list-menu').click();
+		await openListMenu(page);
 		await page
 			.getByRole('dialog', { name: 'Speisekammer' })
 			.getByRole('button', { name: 'Kategorien bearbeiten' })

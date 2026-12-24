@@ -4,6 +4,7 @@ import {
 	addVirtualAuthenticator,
 	createList,
 	nicknameField,
+	openListMenu,
 	openListView,
 	showInviteLink
 } from './helpers';
@@ -117,7 +118,7 @@ for (const vp of VIEWPORTS) {
 				await expectNoZoom(page, 'item detail sheet', page.locator('#detail-note'));
 				await page.keyboard.press('Escape');
 
-				await page.getByTestId('list-menu').click();
+				await openListMenu(page);
 				await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 				const inviteLink = await showInviteLink(page);
 				await expectNoZoom(page, 'share sheet', inviteLink);

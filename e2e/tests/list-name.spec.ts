@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { createList, registerAccount, shareListWith } from './helpers';
+import { createList, openListMenu, registerAccount, shareListWith } from './helpers';
 
 // [D-08]: a list has one name, every member's. The joiner sees the name the
 // list already has, and a rename by either member reaches the other, so two
@@ -21,7 +21,7 @@ test('the joiner sees the list by its name, and a rename reaches the other membe
 		timeout: 15_000
 	});
 
-	await pageB.getByTestId('list-menu').click();
+	await openListMenu(pageB);
 	await pageB.getByRole('button', { name: 'Umbenennen', exact: true }).click();
 	const dialog = pageB.getByRole('dialog', { name: 'Umbenennen' });
 	// The shared name's field opens focused with the name selected, so typing

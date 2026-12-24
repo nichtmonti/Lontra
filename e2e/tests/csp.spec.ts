@@ -3,6 +3,7 @@ import {
 	addItemByTyping,
 	createList,
 	FAKE_BARCODE,
+	openListMenu,
 	openListView,
 	openShopView,
 	registerAccount,
@@ -85,7 +86,7 @@ test('CSP: the app runs its real flows without a single policy violation', async
 	// 4. The share sheet's QR code: an {@html} SVG blob, the one place the app
 	//    injects markup at runtime. A new list has no link until one is
 	//    created ([D-330]).
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	await showInviteLink(page);
 	await page.getByRole('tab', { name: 'QR', exact: true }).click();

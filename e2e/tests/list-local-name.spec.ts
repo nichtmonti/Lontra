@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import {
 	appearsAfter,
 	createList,
+	openListMenu,
 	readAuthBlob,
 	registerAccount,
 	shareListWith,
@@ -47,7 +48,7 @@ test('a private name distinguishes two same-named lists, and stays private', asy
 
 	// The rename offers Anna a name of her own under the shared one, which
 	// stands in it as its placeholder.
-	await pageA.getByTestId('list-menu').click();
+	await openListMenu(pageA);
 	await pageA.getByRole('button', { name: 'Umbenennen', exact: true }).click();
 	const dialog = pageA.getByRole('dialog', { name: 'Umbenennen' });
 	const own = dialog.getByLabel('Name nur für dich');
@@ -79,7 +80,7 @@ test('a private name distinguishes two same-named lists, and stays private', asy
 
 	// A new shared name, from the same dialog, reaches Ben; Anna's screens
 	// keep her own.
-	await pageA.getByTestId('list-menu').click();
+	await openListMenu(pageA);
 	await pageA.getByRole('button', { name: 'Umbenennen', exact: true }).click();
 	const again = pageA.getByRole('dialog', { name: 'Umbenennen' });
 	await expect(again.getByLabel('Name nur für dich')).toHaveValue('Zuhause bei Anna');
@@ -88,7 +89,7 @@ test('a private name distinguishes two same-named lists, and stays private', asy
 	await expect(again).toBeHidden();
 	await expect(pageA.getByRole('button', { name: 'Zuhause bei Anna', exact: true })).toBeVisible();
 	// Her ⋮ names the new shared name under her own, so it does not pass her by.
-	await pageA.getByTestId('list-menu').click();
+	await openListMenu(pageA);
 	await expect(pageA.getByRole('dialog', { name: 'Zuhause bei Anna' })).toHaveAccessibleDescription(
 		/Wohnung/
 	);
@@ -103,7 +104,7 @@ test('a private name distinguishes two same-named lists, and stays private', asy
 	await expect(pageB.getByText('Zuhause bei Anna')).toHaveCount(0);
 
 	// Clearing the private name brings the shared one back on Anna's screens.
-	await pageA.getByTestId('list-menu').click();
+	await openListMenu(pageA);
 	await pageA.getByRole('button', { name: 'Umbenennen', exact: true }).click();
 	const clear = pageA.getByRole('dialog', { name: 'Umbenennen' });
 	await expect(clear.getByLabel('Name nur für dich')).toHaveValue('Zuhause bei Anna');

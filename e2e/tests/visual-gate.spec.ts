@@ -7,6 +7,7 @@ import {
 	chooseItemSort,
 	createList,
 	nicknameField,
+	openListMenu,
 	openListView,
 	openShopView,
 	registerAccount,
@@ -369,7 +370,7 @@ async function runTheme(theme: Theme, browser: Browser): Promise<void> {
 
 	// ---- (6) share sheet opened from the list ----
 	await page.goto(listUrl);
-	await page.getByTestId('list-menu').click();
+	await openListMenu(page);
 	await page.getByRole('button', { name: 'Teilen & Mitglieder' }).click();
 	await showInviteLink(page);
 	await assertThemeBase(page, theme);
