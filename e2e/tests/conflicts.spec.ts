@@ -147,8 +147,12 @@ test('passive conflict notices: same-field, delete-vs-edit and duplicate-name me
 		pageB.waitForResponse((r) => r.url().includes('/api/sync/push') && r.ok()),
 		ctxB.setOffline(false)
 	]);
+	// The second wording when the create was first sent, offline, before the
+	// quantity was typed: that one then conflicts on its own ([D-40]).
 	await expect(
-		pageB.getByText('„Käse“ war schon auf der Liste. Die Menge „1 Kilo“ von Anna wurde behalten.')
+		pageB.getByText(
+			/^„Käse“ war schon auf der Liste\. Die Menge „1 Kilo“ von Anna wurde behalten\.$|^„Käse“: Anna hatte die Menge schon auf „1 Kilo“ gesetzt/
+		)
 	).toBeVisible();
 	// Exactly one Käse row, carrying A's (the survivor's) quantity — B's
 	// duplicate optimistic row is gone, not merely hidden. The quantity first:

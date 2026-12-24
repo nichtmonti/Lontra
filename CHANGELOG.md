@@ -24,6 +24,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 - **The category icons stand in even rows.** On a wide screen, an item's last row of icons came out short; the number per row now follows how many there are ([D-376]).
 - **The way to "Shopping" is easier to find.** "Go shopping" stands under the items in "Editing", whose tab now shows a pencil. After three hours away, a list with something to buy opens in "Shopping" ([D-374]).
 - **No wrong message in passing.** Removing the last item no longer says "All done" for a moment before "Nothing on the list yet". Going back to a list, switching lists and reviewing an import show what is there from the start, and an install banner you dismissed no longer flashes up ([D-205]).
+- **An amount no longer replaces another member's unseen.** Adding an item offline that someone else adds meanwhile, and typing its amount a moment later, could overwrite theirs without a word. Theirs is kept now, and a message says so ([D-40]).
 - **Updated dictionary.** The add field no longer swaps some names for a similar product: “Rapsöl” was suggested as “Speiseöl”, “ibuprofen” as “pain relievers”. Such names are now items of their own, in German and English, and more items, spellings and frozen goods are recognised ([D-24]).
 
 ## v0.20.0: a display size for each device, and taps that no longer slip through (2026-12)

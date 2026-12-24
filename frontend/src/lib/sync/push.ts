@@ -290,10 +290,12 @@ async function settleRecord(
 
 /**
  * The op after its in-flight layer is done: its pending edits, or nothing. A
- * pending field whose in-flight value the server took, or with no base yet,
- * is re-based onto the settled `record`; other bases stand, so a re-edit built
- * on a value the server refused (a lost conflict) is refused too ([D-40]). A
- * denial passes `{}`.
+ * pending field whose in-flight value the server took is re-based onto the
+ * settled `record`; other bases stand, so a re-edit built on a value the server
+ * refused (a lost conflict) is refused too ([D-40]). A field with no base yet,
+ * edited after its create was sent, was built on what the create carried: a
+ * create merged into another row must not replace what that one holds ([D-29]).
+ * A denial passes `{}`.
  */
 async function keepPending(op: PendingOp, record: Record<string, unknown>): Promise<void> {
 	const { inflight, ...rest } = op;
@@ -305,9 +307,10 @@ async function keepPending(op: PendingOp, record: Record<string, unknown>): Prom
 	const base = { ...rest.base };
 	for (const field of fields) {
 		if (isSignal(field) || !(field in record)) continue; // a signal / nothing settled
-		const took =
-			inflight && field in inflight.changed && same(record[field], inflight.changed[field]);
-		if (took || !(field in base)) {
+		const sent = inflight && field in inflight.changed ? inflight.changed : undefined;
+		if (sent && !same(record[field], sent[field])) {
+			if (!(field in base)) base[field] = sent[field] ?? null;
+		} else if (sent || !(field in base)) {
 			base[field] = record[field] ?? null;
 		}
 	}

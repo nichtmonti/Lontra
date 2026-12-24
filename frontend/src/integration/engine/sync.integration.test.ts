@@ -236,6 +236,52 @@ describe('two clients against the real backend', () => {
 		expect(await serverItems(admin, listId)).toHaveLength(1);
 	});
 
+	// The quantity typed after the create was first sent (offline, so no answer
+	// came) waits in a layer of its own. It was typed on this person's own new
+	// item, never on the survivor's quantity, so it loses to that one and says so.
+	test('an amount typed after a lost create does not replace the survivor’s', async () => {
+		const { alice, bob, listId } = await scenario();
+		// As the app's create: every field, the amount blank.
+		const bobItem = await createItem(bob, listId, { name: 'Käse', quantity: '' });
+		await bob.push.drainOutbox({ transport: () => Promise.reject(new TypeError('offline')) });
+		await editItem(bob, listId, bobItem, { quantity: '3 Stück' });
+
+		const aliceItem = await createItem(alice, listId, { name: 'Käse', quantity: '1 Kilo' });
+		await alice.push.drainOutbox();
+
+		const notices: ConflictNotice[] = [];
+		const onConflict = (n: ConflictNotice) => notices.push(n);
+		await bob.push.drainOutbox({ onConflict });
+		await bob.push.drainOutbox({ onConflict });
+
+		expect((await localItem(bob, aliceItem)).quantity).toBe('1 Kilo');
+		expect(notices.map((n) => n.conflicts)).toEqual([
+			[expect.objectContaining({ field: 'quantity', theirs: '1 Kilo' })]
+		]);
+		await alice.cycle.runSyncCycle();
+		expect((await localItem(alice, aliceItem)).quantity).toBe('1 Kilo');
+		expect(await bob.db.pending_ops.count()).toBe(0);
+	});
+
+	test('an amount typed after a lost create fills a survivor without one', async () => {
+		const { alice, bob, listId } = await scenario();
+		// As the app's create: every field, the amount blank.
+		const bobItem = await createItem(bob, listId, { name: 'Käse', quantity: '' });
+		await bob.push.drainOutbox({ transport: () => Promise.reject(new TypeError('offline')) });
+		await editItem(bob, listId, bobItem, { quantity: '3 Stück' });
+		const aliceItem = await createItem(alice, listId, { name: 'Käse' });
+		await alice.push.drainOutbox();
+
+		const notices: ConflictNotice[] = [];
+		const onConflict = (n: ConflictNotice) => notices.push(n);
+		await bob.push.drainOutbox({ onConflict });
+		await bob.push.drainOutbox({ onConflict });
+		await alice.cycle.runSyncCycle();
+
+		expect((await localItem(alice, aliceItem)).quantity).toBe('3 Stück');
+		expect(notices).toHaveLength(0);
+	});
+
 	// A blank is not a value ([D-29]): the survivor takes the quantity the
 	// merged create carried, and nothing was lost, so no notice.
 	test('duplicate-name create into a row without a quantity fills it, silently', async () => {
