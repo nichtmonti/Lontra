@@ -39,18 +39,22 @@ test("a tap on a tile another device's tick just slid into place ticks nothing",
 		polling: 'raf'
 	});
 	// Late in the slide, once the tile is drawn (nearly) in the slot: at its
-	// start the flip still draws it where it was. Watched every frame, not
-	// timed, so a slow machine neither taps too early (and misses it) nor too
-	// late (past the guard).
+	// start the flip still draws it where it was. Tapped by the page itself, in
+	// that frame: a tap sent from here came after the guard on a busy machine,
+	// and ticked it as a later tap should.
 	await page.waitForFunction(
-		({ x, y }) => {
+		({ x, y, width, height }) => {
 			const r = document.querySelector('[aria-label="Brot, abhaken"]')?.getBoundingClientRect();
-			return !!r && Math.abs(r.x - x) < 4 && Math.abs(r.y - y) < 4;
+			if (!r || Math.abs(r.x - x) >= 4 || Math.abs(r.y - y) >= 4) return false;
+			const at = { clientX: x + width / 2, clientY: y + height / 2 };
+			document
+				.elementFromPoint(at.clientX, at.clientY)!
+				.dispatchEvent(new MouseEvent('click', { ...at, detail: 1, bubbles: true }));
+			return true;
 		},
-		{ x: slot.x, y: slot.y },
+		slot,
 		{ polling: 'raf' }
 	);
-	await page.mouse.click(slot.x + slot.width / 2, slot.y + slot.height / 2);
 
 	// eslint-disable-next-line playwright/no-wait-for-timeout -- the absence below needs its window ([D-342])
 	await page.waitForTimeout(1000);
