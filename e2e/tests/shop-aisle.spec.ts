@@ -115,6 +115,36 @@ test.describe('on a laptop', () => {
 		expect(await box('Milch')).toEqual(milk);
 	});
 
+	// [D-377] The focus of an aisle that leaves goes to the next, which may be at
+	// the top of another column: a keyboard sees it there.
+	test('the focus a leaving aisle hands on is on the screen', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 300 });
+		await registerAccount(page, 'Runa');
+		await createList(page, 'Markt');
+		await openListView(page);
+		// A first aisle tall enough for the page to scroll.
+		const fruit = ['Apfel', 'Banane', 'Birne', 'Orange', 'Kiwi', 'Mango', 'Ananas', 'Traube'];
+		for (const name of [...fruit, 'Brot', 'Milch', 'Reis']) await addItemByTyping(page, name);
+		await openShopView(page);
+
+		const rice = page.getByRole('button', { name: 'Reis, abhaken' });
+		const milk = page.getByRole('button', { name: 'Milch, abhaken' });
+		// Under the bread, so the last of its column; the next is the third column's first.
+		await page.keyboard.press('Tab');
+		await rice.focus();
+		await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+		await expect(milk).not.toBeInViewport();
+		await page.keyboard.press('Enter');
+		await expect(milk).toBeFocused({ timeout: 15_000 });
+		await expect(milk).toBeInViewport({ ratio: 1 });
+		// And not under the bar at the top.
+		const covered = await milk.evaluate((el) => {
+			const { x, y, width, height } = el.getBoundingClientRect();
+			return document.elementFromPoint(x + width / 2, y + height / 2) !== el;
+		});
+		expect(covered).toBe(false);
+	});
+
 	test('an aisle told to stay still does after the window changes its columns', async ({
 		page
 	}) => {

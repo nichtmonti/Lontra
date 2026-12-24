@@ -55,6 +55,7 @@ import {
 	putSynced,
 	resetDb
 } from '#lib/test-kit/db.js';
+import { invalidateLiveCaches } from '#lib/state/live.js';
 import { online as onlineStore } from '#lib/state/online.js';
 import { importBackup, importListFromFile } from '#lib/actions/lists.js';
 import { BACKUP_FORMAT } from '#lib/field-contract.js';
@@ -278,6 +279,29 @@ describe('TextImportScreen', () => {
 		await screen.findByRole('checkbox', { name: 'Brot', description: 'schon auf der Liste' });
 		watch.disconnect();
 		expect([...seen]).toEqual(['on_list']);
+	});
+
+	it('counts nothing for a new list before its aisles are read ([D-205])', async () => {
+		invalidateLiveCaches();
+		const templates = await db.category_templates.toArray();
+		const slow = vi
+			.spyOn(db.category_templates, 'toArray')
+			.mockImplementation(
+				(() => new Promise((done) => setTimeout(() => done(templates), 200))) as never
+			);
+		const { container } = render(TextImportScreen, { sharedText: SHARE });
+		let empty = false;
+		const look = () => {
+			const ready = container.querySelector('[aria-busy="false"]');
+			if (ready && !ready.querySelector('[data-import-row]')) empty = true;
+		};
+		look();
+		const watch = new MutationObserver(look);
+		watch.observe(container, { childList: true, subtree: true, attributes: true });
+		await screen.findByRole('checkbox', { name: 'Mango' });
+		watch.disconnect();
+		slow.mockRestore();
+		expect(empty).toBe(false);
 	});
 
 	// Rows written into a list that is gone are refused after the toast said

@@ -11,6 +11,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { t } from '#lib/i18n/index.js';
 	import { AISLE_FOLD_MS, dur } from '#lib/state/motion.js';
+	import { createTapGuard, tapPoint } from './tap-guard';
 
 	/** Long enough to read the header and reach its button. */
 	const PUT_AWAY_MS = 5000;
@@ -51,6 +52,14 @@
 		if (section) onputaway(section);
 	}
 
+	// A double tap's second press would land on the button's other meaning ([D-213]).
+	const acceptTap = createTapGuard();
+	function toggleKept(event: MouseEvent): void {
+		if (!acceptTap(tapPoint(event))) return;
+		if (kept) putAway();
+		else kept = true;
+	}
+
 	// An aisle already scrolled past goes at once, and what is on screen stays
 	// put: WebKit has no scroll anchoring to see to that. Not a card: scrolling for
 	// one column would move the others, so it slides ([D-378]).
@@ -79,7 +88,7 @@
 		size="pill"
 		class="ms-auto"
 		aria-label={`${label}, ${title}`}
-		onclick={() => (kept ? putAway() : (kept = true))}
+		onclick={toggleKept}
 	>
 		{label}
 	</Button>

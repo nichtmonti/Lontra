@@ -1,7 +1,7 @@
 // [D-374] "Bearbeiten" lapses once the app was left for a trip's pause, on a
 // list with something to buy.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMeta } from '#lib/db.js';
+import { db, getMeta } from '#lib/db.js';
 import { TRIP_GAP_MS } from '#lib/sorting.js';
 import { makeItem, resetDb, seedList } from '#lib/test-kit/db.js';
 import { chooseView, settleView, watchLeaving } from './view-choice';
@@ -60,7 +60,7 @@ describe('settleView', () => {
 		expect(await getMeta('list_view')).toBe('list');
 	});
 
-	it('keeps a list with nothing to buy where it can be filled, and still settles the next', async () => {
+	it('keeps a list with nothing to buy where it can be filled, also once it has an item', async () => {
 		const other = 'list-b';
 		await seedList({
 			listId: other,
@@ -69,8 +69,14 @@ describe('settleView', () => {
 		await away(TRIP_GAP_MS);
 		await settleView(other);
 		expect(await getMeta('list_view')).toBe('list');
+		await db.items.add(makeItem({ list: other, name: 'Milch' }));
 		await away(1000);
-		await settleView(LIST);
+		await settleView(other);
+		expect(await getMeta('list_view')).toBe('list');
+		// The next long pause counts anew.
+		await vi.waitFor(async () => expect(await getMeta('left_at')).toBeNull());
+		await away(TRIP_GAP_MS + 1000);
+		await settleView(other);
 		expect(await getMeta('list_view')).toBe('shop');
 	});
 

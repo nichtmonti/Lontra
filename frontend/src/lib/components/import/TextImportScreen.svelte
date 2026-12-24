@@ -167,7 +167,9 @@
 	let categoriesLoaded = $derived(categoriesStore.loaded);
 	// No row before all it is judged by: read one by one they moved between the
 	// aisles, and one already on the list was offered as new ([D-205]).
-	let ready = $derived($dictionaryLoaded && $itemsLoaded && $categoriesLoaded);
+	// The templates are a new list's aisles.
+	const templatesLoaded = categoryTemplates.loaded;
+	let ready = $derived($dictionaryLoaded && $itemsLoaded && $categoriesLoaded && $templatesLoaded);
 	let roster = $derived(rosterCategories($categoryTemplates));
 	let categories = $derived<ListCategory[]>(target === NEW ? roster : $categoriesStore);
 	let items = $derived<Item[]>($itemsStore);

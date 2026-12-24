@@ -80,13 +80,15 @@
 
 	function putAway(items: Item[], aisle: HTMLElement): void {
 		// Its focus goes to the next aisle, else the one before, else "edit list".
-		if (aisle.contains(document.activeElement)) {
+		// It scrolls there for a keyboard only, as focusNeighbour does.
+		const focused = document.activeElement;
+		if (focused && aisle.contains(focused)) {
 			const next = neighbourOf(aisle, {
 				within: (el) => el.closest('.shop-items'),
 				rows: '.aisle'
 			});
 			(next?.querySelector<HTMLElement>('.tile-check') ?? addButton)?.focus({
-				preventScroll: true
+				preventScroll: !focused.matches(':focus-visible')
 			});
 		}
 		// What stands below, in its column and under the aisles, slides up, for

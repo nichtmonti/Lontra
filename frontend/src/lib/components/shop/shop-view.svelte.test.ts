@@ -955,6 +955,16 @@ describe('ShopView — a finished aisle', () => {
 		);
 	});
 
+	it('a double tap on „Nicht ausblenden“ keeps the aisle', async () => {
+		await twoAisles();
+		await fireEvent.click(screen.getByRole('button', { name: 'Milch, abhaken' }), { detail: 0 });
+		const keep = await screen.findByRole('button', { name: 'Nicht ausblenden, Molkerei' });
+		await fireEvent.click(keep, { detail: 1, clientX: 300, clientY: 80 });
+		await fireEvent.click(keep, { detail: 2, clientX: 302, clientY: 81 });
+		expect(screen.getByRole('button', { name: 'Ausblenden, Molkerei' })).toBe(keep);
+		expect(done()).toEqual([]);
+	});
+
 	it('puts what was ticked off before under „Erledigt“ from the start', async () => {
 		const cat = makeCategory({ list: LIST_ID, slug: 'produce', name: 'Obst', sort_order: 1 });
 		const at = new Date().toISOString();

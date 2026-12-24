@@ -141,7 +141,7 @@ old enough. Concrete cases already in the tree, each checked against the floor:
 
 | Feature | Where | Note |
 |---|---|---|
-| `:has()` | `shop-tile.css` (tile states, compact density) | Safari 15.4, Chrome 105 |
+| `:has()` | `shop-tile.css` (tile states, a label's parts) | Safari 15.4, Chrome 105 |
 | `color-mix()` | category chips | Safari 16.2, Chrome 111 |
 | `text-wrap: balance` | tile names | Safari 17.5, **above the floor**; degrades to normal wrapping, which is why it is used only where the fallback is acceptable |
 | `content-visibility` / `contain-intrinsic-size` | long lists | Safari 18, Chrome 85. Same reasoning: a progressive enhancement, never a correctness dependency |

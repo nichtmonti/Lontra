@@ -41,14 +41,15 @@ export function watchLeaving(): () => void {
 }
 
 /** Before a list shows: after a long pause, back to "Einkaufen" if it has
- *  something to buy. An empty one keeps the view that can fill it. */
+ *  something to buy. An empty one keeps the view that can fill it. Either way
+ *  the pause is over, or the view would turn once the list had an item. */
 export async function settleView(listId: string): Promise<void> {
 	if (!lapsed(await getMeta('left_at'))) return;
-	if ((await getMeta('list_view')) !== 'list') return;
 	const open = await db.items
 		.where('list')
 		.equals(listId)
 		.filter((item) => item.deleted_at === null && !item.checked)
 		.count();
 	if (open > 0) await chooseView('shop');
+	else await setMeta('left_at', null);
 }

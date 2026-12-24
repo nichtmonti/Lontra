@@ -37,7 +37,11 @@
 </script>
 
 <Card class="press-card relative isolate grid grid-cols-[minmax(0,1fr)_auto] text-start">
+	<!-- Its load settles the view ([D-374]), so it runs for the list opened, not
+	     for one under a passing pointer or a scrolling finger. -->
 	<a
+		data-sveltekit-preload-data="off"
+		data-sveltekit-preload-code="hover"
 		class="absolute inset-0 rounded-[inherit]"
 		href={resolve('/list/[id]', { id: membership.list })}
 		aria-label={t('home_open_list', { name: membership.name })}
