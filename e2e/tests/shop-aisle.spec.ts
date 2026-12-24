@@ -54,6 +54,62 @@ test('a finished aisle counts down, can be kept, and goes to „Erledigt“', as
 	await expect(page.getByRole('button', { name: 'Brot, abhaken' })).toBeVisible();
 });
 
+// [D-381] An item out of stock keeps its aisle; what was ticked beside it goes
+// with the next tick elsewhere, unseen: the tile tapped stays where it is, in a
+// browser that anchors the scroll position and in one that does not.
+for (const anchors of [true, false]) {
+	test(`ticked items beside a missing one go once out of sight, scroll anchoring ${anchors ? 'on' : 'off'}`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 360, height: 420 });
+		// As in WebKit, where nothing is anchored.
+		if (!anchors)
+			await page.addInitScript(() => {
+				addEventListener('DOMContentLoaded', () => {
+					document.documentElement.style.setProperty('overflow-anchor', 'none');
+				});
+			});
+		await registerAccount(page, 'Runa');
+		await createList(page, 'Markt');
+		await openListView(page);
+		const fruit = ['Apfel', 'Banane', 'Birne', 'Orange', 'Kiwi', 'Mango'];
+		const rest = ['Brot', 'Milch', 'Butter', 'Reis', 'Nudeln', 'Zahnpasta', 'Shampoo'];
+		for (const name of [...fruit, ...rest]) await addItemByTyping(page, name);
+		await openShopView(page);
+
+		const aisle = page.locator('.aisle').filter({ hasText: 'Mango' });
+		for (const name of fruit.slice(0, 5))
+			await aisle.getByRole('button', { name: `${name}, abhaken` }).tap();
+		await expect(aisle.getByRole('button', { name: /wieder auf die Liste$/ })).toHaveCount(5);
+
+		const next = page.getByRole('button', { name: 'Shampoo, abhaken' });
+		await next.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		await expect(aisle).not.toBeInViewport();
+		await next.evaluate((el) => {
+			const at = el.getBoundingClientRect().top;
+			const seen = { off: 0, frames: 0 };
+			Object.assign(window, { seen });
+			const look = () => {
+				seen.off = Math.max(seen.off, Math.abs(el.getBoundingClientRect().top - at));
+				seen.frames++;
+				requestAnimationFrame(look);
+			};
+			requestAnimationFrame(look);
+		});
+		await next.tap();
+		await expect(aisle.getByRole('button', { name: /wieder auf die Liste$/ })).toHaveCount(0);
+		await expect(aisle.getByRole('button', { name: 'Mango, abhaken' })).toHaveCount(1);
+		await expect(page.getByTestId('done-row')).toHaveCount(5);
+		await expect(page.getByRole('button', { name: 'Shampoo, wieder auf die Liste' })).toBeVisible();
+		// Watched for longer than a tile's slide.
+		const frames = () =>
+			page.evaluate(() => (window as unknown as { seen: { off: number; frames: number } }).seen);
+		const { frames: from } = await frames();
+		await expect.poll(async () => (await frames()).frames - from).toBeGreaterThan(30);
+		expect((await frames()).off).toBeLessThan(1);
+	});
+}
+
 // A tile that slides refuses taps while it does ([D-213]), so a tile is drawn once
 // its width is known, never drawn and then moved. After a reload the items are
 // there before the shop is, the case that drew them first.

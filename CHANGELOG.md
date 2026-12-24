@@ -13,6 +13,7 @@ Changes land under **Unreleased** in the commit that makes them; the release com
 - **The shopping view has new tiles.** Each is one low label, as wide as its text needs, with the quantity large at the right, so far more fits on a screen. A photo stands small at the left; tap it, or the ⓘ, for everything a label cannot show. "Tiles" replaces “Comfortable” and “Compact”; "List" stays ([D-377]).
 - **On a tablet or laptop, the aisles stand side by side.** Each is a card about as wide as a phone, two or three to a row, so a whole list often fits without scrolling. A finished aisle moves only the cards below it ([D-378]).
 - **An aisle no longer disappears item by item.** What you check off stays in place, crossed out, and a second tap brings it back. Once the whole aisle is done, it says "Moving to “Done”" and folds away after five seconds; "Don't hide", a small button in the aisle's color, keeps it there. In "A–Z" and "List", an item still leaves at once ([D-377]).
+- **One missing item does not keep the rest.** When something is out of stock, the items you ticked beside it go to "Done" once you check off something in another aisle and theirs is off the screen. Nothing you are looking at moves. Where the aisles stand side by side, they stay ([D-381]).
 - **No message each time you check off a tile.** In aisle order the item stays where it is and a second tap undoes it, so nothing covers the tiles below any more. The message with "Undo" still shows wherever an item leaves its place ([D-379]).
 - **Add a note as you type.** What follows a comma becomes the note: “Milk 2 l, organic”. The amount can come after the comma too: “Milk, organic 2 l” ([D-373]).
 - **Edit what you just added without looking for it.** The message after an add now has "Edit" beside "Undo". It stays above the on-screen keyboard and disappears when you type the next item ([D-373]).
@@ -1199,3 +1200,4 @@ First tagged build: a distroless multi-arch container (amd64 + arm64) with the S
 [D-377]: docs/internals/decisions.md#D-377
 [D-378]: docs/internals/decisions.md#D-378
 [D-379]: docs/internals/decisions.md#D-379
+[D-381]: docs/internals/decisions.md#D-381

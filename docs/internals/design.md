@@ -616,7 +616,7 @@ Categories exist for **ordering** the store walk, not for labelling. A list's ca
 - **„Kacheln“ or „Liste“**, `meta.ui_density` (tiles or list, [D-313]), is a device-local choice in the sort menu ([D-271]).
 - **A tile never drops a field**, only truncates it.
 - **The info door shows exactly while the tile hides something** the read-only details sheet would show: a cut name or note, a barcode, or a photo, which it shows only small. The sheet shows image, barcode, quantity, category, note and attribution.
-- **A tile has one gesture, the tap**, which checks it off. In category order a checked item keeps its place, struck out, and a second tap restores it; a finished category counts down five seconds, unless told to stay, and folds away. In A→Z and „Liste“ a checked item leaves at once. Checked items end in a collapsible **„Erledigt“** section at the bottom (open by default), newest first, where a tap restores one. A check that leaves its place raises the undo toast ([D-379]).
+- **A tile has one gesture, the tap**, which checks it off. In category order a checked item keeps its place, struck out, and a second tap restores it; with the next tick in another category it goes to „Erledigt“, if its own is off the screen ([D-381]); a finished category counts down five seconds, unless told to stay, and folds away. In A→Z and „Liste“ a checked item leaves at once. Checked items end in a collapsible **„Erledigt“** section at the bottom (open by default), newest first, where a tap restores one. A check that leaves its place raises the undo toast ([D-379]).
 - **No adding or editing here**: „Liste bearbeiten“ opens the list view with the add field focused ([D-213]).
 
 **List view.**
@@ -1123,3 +1123,4 @@ The standing rules it set are in [§14].
 [D-377]: decisions.md#D-377
 [D-378]: decisions.md#D-378
 [D-379]: decisions.md#D-379
+[D-381]: decisions.md#D-381

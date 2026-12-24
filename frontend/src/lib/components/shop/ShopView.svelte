@@ -7,7 +7,7 @@
   editing here: the pencil button hands off to the list view's add box (startAdding).
 -->
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import type { Item } from '#lib/db.js';
 	import { listCategories, listRows } from '#lib/state/data.js';
 	import { templateLookup as templates } from '#lib/state/template-lookup.js';
@@ -102,6 +102,35 @@
 				noteMoved(el, at);
 		for (const item of items) here.delete(item.id);
 	}
+	// One item out of stock keeps its aisle unfinished, and all that was ticked
+	// there with it. A tick elsewhere says the shopper has moved on: the ticked
+	// items of every unfinished aisle off the screen go to "Erledigt" ([D-381]).
+	// Not of cards side by side, where scrolling would move the other columns.
+	function tidyAway(tile: Element): void {
+		if (tile.closest('.aisle-cards')) return;
+		const ticked = new Set(held.map((item) => item.id));
+		const gone = [...(root?.querySelectorAll('.aisle') ?? [])]
+			.filter((aisle) => {
+				const { top, bottom } = aisle.getBoundingClientRect();
+				return bottom < 0 || top > innerHeight;
+			})
+			.map((aisle) =>
+				[...aisle.querySelectorAll<HTMLElement>('[data-item]')].map((el) => el.dataset.item ?? '')
+			)
+			// A finished one has its countdown, or was told to stay.
+			.filter((ids) => ids.some((id) => !ticked.has(id)))
+			.flatMap((ids) => ids.filter((id) => ticked.has(id)));
+		if (gone.length === 0) return;
+		const at = tile.getBoundingClientRect().top;
+		flushSync(() => {
+			for (const id of gone) here.delete(id);
+		});
+		// Not left to the browser's scroll anchoring: WebKit has none, and it comes
+		// after Svelte has compared the tiles' places, so they jumped and slid back.
+		scrollBy({ top: tile.getBoundingClientRect().top - at, behavior: 'instant' });
+		for (const row of root?.querySelectorAll('.done-row') ?? []) noteMoved(row);
+	}
+
 	// The history less the trip's rows, which are in the done pile.
 	let previousCount = $derived(counts.done + counts.kept - done.length);
 
@@ -115,6 +144,7 @@
 		const tile = button instanceof HTMLElement ? button.closest('[data-item]') : null;
 		if (!acceptTap(tapPoint(event), tile)) return;
 		if (holds) {
+			if (tile && !item.checked) tidyAway(tile);
 			void tickInPlace(item);
 			return;
 		}
