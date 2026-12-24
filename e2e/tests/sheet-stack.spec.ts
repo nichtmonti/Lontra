@@ -184,10 +184,13 @@ test.describe('stray taps', () => {
 
 		const doubleTap = async (target: Locator) => {
 			const at = await middle(target);
-			await page.touchscreen.tap(...at);
-			// eslint-disable-next-line playwright/no-wait-for-timeout -- the gap between a finger's two taps
-			await page.waitForTimeout(120);
-			await page.touchscreen.tap(...at);
+			// The second is sent on time, not once the page is done with the first:
+			// on a busy machine that made it a later tap, which does close.
+			await Promise.all([
+				page.touchscreen.tap(...at),
+				// eslint-disable-next-line playwright/no-wait-for-timeout -- the gap between a finger's two taps
+				page.waitForTimeout(120).then(() => page.touchscreen.tap(...at))
+			]);
 			// eslint-disable-next-line playwright/no-wait-for-timeout -- the absence below needs its window ([D-342])
 			await page.waitForTimeout(700);
 		};
