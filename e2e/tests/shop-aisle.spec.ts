@@ -118,6 +118,63 @@ for (const anchors of [true, false]) {
 	});
 }
 
+// [D-377] The top of a finished aisle is often scrolled out by its last tick.
+// What follows closes up to the bar and not past it, for a finger, for a
+// keyboard and with motion off, in a browser that anchors the scroll position
+// and in one that does not.
+for (const [how, anchors] of [
+	['a finger', true],
+	['a finger', false],
+	['a keyboard', false],
+	['reduced motion', false]
+] as const) {
+	test(`the aisle after a finished one stays in sight, with ${how}, scroll anchoring ${anchors ? 'on' : 'off'}`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 360, height: 420 });
+		if (how === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
+		if (!anchors)
+			await page.addInitScript(() => {
+				addEventListener('DOMContentLoaded', () => {
+					document.documentElement.style.setProperty('overflow-anchor', 'none');
+				});
+			});
+		await registerAccount(page, 'Runa');
+		await createList(page, 'Markt');
+		await openListView(page);
+		const fruit = ['Apfel', 'Banane', 'Birne', 'Orange', 'Kiwi', 'Mango', 'Ananas', 'Traube'];
+		const rest = ['Brot', 'Milch', 'Butter', 'Reis', 'Nudeln', 'Zahnpasta', 'Shampoo'];
+		for (const name of [...fruit, 'Zitrone', 'Gurke', 'Tomate', 'Zwiebel', ...rest])
+			await addItemByTyping(page, name);
+		await openShopView(page);
+
+		const aisle = page.locator('.aisle').filter({ hasText: 'Mango' });
+		const open = aisle.getByRole('button', { name: /, abhaken$/ });
+		for (let left = 11; left > 0; left--) {
+			await open.first().tap();
+			await expect(open).toHaveCount(left);
+		}
+		await open.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+		expect((await aisle.boundingBox())!.y).toBeLessThan(0);
+		const bread = page.getByRole('button', { name: 'Brot, abhaken' });
+		if (how === 'a keyboard') {
+			await page.keyboard.press('Tab');
+			await open.focus();
+			await page.keyboard.press('Enter');
+		} else await open.tap();
+
+		await expect(aisle).toHaveCount(0, { timeout: 15_000 });
+		await expect(bread).toBeFocused();
+		await expect(bread).toBeInViewport({ ratio: 1 });
+		// And not under the header held at the top.
+		const covered = await bread.evaluate((el) => {
+			const { x, y, width, height } = el.getBoundingClientRect();
+			return document.elementFromPoint(x + width / 2, y + height / 2) !== el;
+		});
+		expect(covered).toBe(false);
+	});
+}
+
 // A tile that slides refuses taps while it does ([D-213]), so a tile is drawn once
 // its width is known, never drawn and then moved. After a reload the items are
 // there before the shop is, the case that drew them first.

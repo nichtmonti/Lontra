@@ -60,14 +60,22 @@
 		else kept = true;
 	}
 
-	// An aisle already scrolled past goes at once, and what is on screen stays
-	// put: WebKit has no scroll anchoring to see to that. Not a card: scrolling for
-	// one column would move the others, so it slides ([D-378]).
+	// What follows closes up to where a header stands under the bar, never past
+	// it: the rows already scrolled out of sight take nothing on screen with
+	// them. An aisle scrolled past goes at once, and nothing moves. Measured, as
+	// WebKit has no scroll anchoring. Not a card: scrolling for one column would
+	// move the others ([D-378]).
 	function fold(node: HTMLElement): TransitionConfig {
-		const { bottom, height } = node.getBoundingClientRect();
-		if (card || bottom >= 0) return slide(node, { duration: dur(AISLE_FOLD_MS) });
-		if (!CSS.supports('overflow-anchor', 'auto')) scrollBy(0, -height);
-		return { duration: 0 };
+		if (card) return slide(node, { duration: dur(AISLE_FOLD_MS) });
+		const bottom = () => node.getBoundingClientRect().bottom;
+		const header = node.querySelector('.cat-head');
+		const stop = Math.min(bottom(), header ? parseFloat(getComputedStyle(header).top) : 0);
+		return {
+			...slide(node, { duration: bottom() < 0 ? 0 : dur(AISLE_FOLD_MS) }),
+			tick: () => {
+				if (bottom() < stop) scrollBy({ top: bottom() - stop, behavior: 'instant' });
+			}
+		};
 	}
 
 	$effect(() => {
