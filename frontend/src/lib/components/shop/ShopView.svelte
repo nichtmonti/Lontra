@@ -121,12 +121,16 @@
 			.filter((ids) => ids.some((id) => !ticked.has(id)))
 			.flatMap((ids) => ids.filter((id) => ticked.has(id)));
 		if (gone.length === 0) return;
+		// A focus in there goes to the tile tapped, which not every browser focuses.
+		const focused = document.activeElement?.closest<HTMLElement>('[data-item]')?.dataset.item;
+		if (focused && gone.includes(focused))
+			tile.querySelector<HTMLElement>('.tile-check')?.focus({ preventScroll: true });
 		const at = tile.getBoundingClientRect().top;
 		flushSync(() => {
 			for (const id of gone) here.delete(id);
 		});
-		// Not left to the browser's scroll anchoring: WebKit has none, and it comes
-		// after Svelte has compared the tiles' places, so they jumped and slid back.
+		// Not left to the browser's scroll anchoring: WebKit has none, and in the
+		// others it did not act on this change, which left the tile a row higher.
 		scrollBy({ top: tile.getBoundingClientRect().top - at, behavior: 'instant' });
 		for (const row of root?.querySelectorAll('.done-row') ?? []) noteMoved(row);
 	}

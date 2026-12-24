@@ -96,8 +96,16 @@ for (const anchors of [true, false]) {
 			};
 			requestAnimationFrame(look);
 		});
+		// Where a tap does not take the focus (Safari), it was on a tile that goes.
+		await aisle
+			.getByRole('button', { name: 'Kiwi, wieder auf die Liste' })
+			.evaluate((el: HTMLElement) => {
+				el.focus({ preventScroll: true });
+				addEventListener('mousedown', (event) => event.preventDefault(), { once: true });
+			});
 		await next.tap();
 		await expect(aisle.getByRole('button', { name: /wieder auf die Liste$/ })).toHaveCount(0);
+		await expect(page.locator(':focus')).toHaveAccessibleName(/^Shampoo/);
 		await expect(aisle.getByRole('button', { name: 'Mango, abhaken' })).toHaveCount(1);
 		await expect(page.getByTestId('done-row')).toHaveCount(5);
 		await expect(page.getByRole('button', { name: 'Shampoo, wieder auf die Liste' })).toBeVisible();
