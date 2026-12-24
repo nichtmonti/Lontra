@@ -76,6 +76,10 @@ func TestPush_Create_Merged_DuplicateName(t *testing.T) {
 	if c.TheirsBy != acctA {
 		t.Errorf("conflict theirs_by = %v, want %s", c.TheirsBy, acctA)
 	}
+	// The merge took nothing, so the row keeps its last editor ([D-29]).
+	if got := resultsB[0].Record["modified_by"]; got != acctA {
+		t.Errorf("modified_by = %v, want %s", got, acctA)
+	}
 }
 
 // TestPush_Create_Merged_BlankFieldTakesTheCreatesValue ([D-29]): a blank

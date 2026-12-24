@@ -2,6 +2,7 @@ package sync
 
 import (
 	"cmp"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -187,16 +188,20 @@ func mergeRestore(txApp core.App, op pushOp, tomb *core.Record, callerID string)
 }
 
 // settleMerge ends every [D-29] merge: the op's check intent on the survivor,
-// which is saved, and the given-up id logged so a retry replays instead of
+// which is saved if that changed it, and the given-up id logged so a retry replays instead of
 // merging twice ([D-108]). Same transaction as the merge, so neither exists
 // without the other.
 func settleMerge(txApp core.App, op pushOp, survivor *core.Record, callerID string, conflicts []conflictEntry) (pushResult, bool, error) {
 	// The op may carry the caller's OWN coalesced post-create edits (§8.2
 	// step 3); re-activation must not overrule them ([D-108]).
 	applyCheckIntent(survivor, boolFromChanged(op.Changed, "checked"))
-	survivor.Set("modified_by", callerID)
-	if err := txApp.SaveNoValidate(survivor); err != nil {
-		return pushResult{}, false, err
+	// A merge that took nothing is no edit: the row keeps its last editor, whom
+	// a conflict on the caller's next edit names (theirs_by).
+	if !reflect.DeepEqual(survivor.FieldsData(), survivor.Original().FieldsData()) {
+		survivor.Set("modified_by", callerID)
+		if err := txApp.SaveNoValidate(survivor); err != nil {
+			return pushResult{}, false, err
+		}
 	}
 	if err := recordMerge(txApp, op, survivor.Id); err != nil {
 		return pushResult{}, false, err

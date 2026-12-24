@@ -240,7 +240,7 @@ describe('two clients against the real backend', () => {
 	// came) waits in a layer of its own. It was typed on this person's own new
 	// item, never on the survivor's quantity, so it loses to that one and says so.
 	test('an amount typed after a lost create does not replace the survivor’s', async () => {
-		const { alice, bob, listId } = await scenario();
+		const { admin, alice, bob, listId } = await scenario();
 		// As the app's create: every field, the amount blank.
 		const bobItem = await createItem(bob, listId, { name: 'Käse', quantity: '' });
 		await bob.push.drainOutbox({ transport: () => Promise.reject(new TypeError('offline')) });
@@ -249,6 +249,9 @@ describe('two clients against the real backend', () => {
 		const aliceItem = await createItem(alice, listId, { name: 'Käse', quantity: '1 Kilo' });
 		await alice.push.drainOutbox();
 
+		// The merge takes nothing of Bob's, so the notice names Alice, not him.
+		const editor = (await serverItem(admin, aliceItem)).modified_by;
+
 		const notices: ConflictNotice[] = [];
 		const onConflict = (n: ConflictNotice) => notices.push(n);
 		await bob.push.drainOutbox({ onConflict });
@@ -256,7 +259,7 @@ describe('two clients against the real backend', () => {
 
 		expect((await localItem(bob, aliceItem)).quantity).toBe('1 Kilo');
 		expect(notices.map((n) => n.conflicts)).toEqual([
-			[expect.objectContaining({ field: 'quantity', theirs: '1 Kilo' })]
+			[expect.objectContaining({ field: 'quantity', theirs: '1 Kilo', theirs_by: editor })]
 		]);
 		await alice.cycle.runSyncCycle();
 		expect((await localItem(alice, aliceItem)).quantity).toBe('1 Kilo');
