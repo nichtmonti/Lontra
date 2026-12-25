@@ -402,10 +402,10 @@ tasks:
       DIFF_BASE:
         sh: |
           if [ -z "$CI" ]; then git rev-parse {{.BASE}}; exit; fi
-          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch -q --unshallow origin; fi
-          if [ -n "$CI_COMMIT_PULL_REQUEST" ] && git fetch -q --no-tags origin "$CI_COMMIT_TARGET_BRANCH"; then
+          scripts/ci-fetch.sh origin >&2
+          if [ -n "$CI_COMMIT_PULL_REQUEST" ] && scripts/ci-fetch.sh --no-tags origin "$CI_COMMIT_TARGET_BRANCH"; then
             git merge-base HEAD FETCH_HEAD
-          elif [ -n "$CI_COMMIT_TAG" ] && git fetch -q --tags origin && prev=$(git describe --tags --abbrev=0 HEAD^); then
+          elif [ -n "$CI_COMMIT_TAG" ] && scripts/ci-fetch.sh --tags origin && prev=$(git describe --tags --abbrev=0 HEAD^); then
             git rev-parse "$prev^{commit}"
           elif [ -n "$CI_PREV_COMMIT_SHA" ] && git cat-file -e "$CI_PREV_COMMIT_SHA^{commit}" 2>/dev/null; then
             git merge-base HEAD "$CI_PREV_COMMIT_SHA"
@@ -539,8 +539,7 @@ tasks:
   # --- the previous release ([D-343]) ---------------------------------------------
   # The release this build updates: on a release commit the one before it,
   # otherwise the newest. A worktree outside the checkout (docs/internals/impl-notes.md
-  # says why), sharing this one's objects, which a partial clone (CI's)
-  # fetches when they are first read. Only under the machine lock (e2e:upgrade
+  # says why), sharing this one's objects. Only under the machine lock (e2e:upgrade
   # and e2e:all take it), as everything that reads it: another checkout's
   # previous tag replaces it.
   prev-release:

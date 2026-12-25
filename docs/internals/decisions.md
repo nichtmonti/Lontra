@@ -638,6 +638,7 @@ The `HEALTHCHECK` is `/shoppinglist healthcheck`, since the image has no shell o
 | `scripts/lib/markdown.mjs` | Codeberg's heading anchors and the spec's section numbers, which `doc-links.mjs` and `decisions-index.mjs` both read |
 | `.githooks/pre-push` | gitleaks ships a hook only for the pre-commit framework, and the host has no gitleaks: it runs CI's scan in the devcontainer, and refuses the push when it cannot ([D-274]); git has no setting that keeps a tag on a branch, so it also refuses a release tag off main ([D-368]) |
 | `scripts/ci-image-tag.sh` | Woodpecker cannot compute an image name; a content tag must be written into the workflows ([D-203]) |
+| `scripts/ci-fetch.sh` | git does not repeat a failed fetch, Woodpecker has no retry for a step, and its clone plugin repeats only "ref not found" |
 | `scripts/dev.sh` | the dev servers' flags, ports and OIDC settings around `concurrently`, and the URL once this tree answers ([D-71]) |
 | `scripts/shots.sh` | the screenshot harness's launcher: the machine lock, the build it shoots, its flags, and copying the README's pairs into `docs/`; as go-task tasks the flags would become variables and the copying would still need a script |
 | `e2e/shots/pair.ts` | two PNGs side by side through sharp's `composite`, as a file because `shots.sh` calls it per README pair ([D-286]) |

@@ -109,7 +109,7 @@ steps:
       # by its fingerprint. The gate's gitleaks task: the history scan, plus
       # scans of the uncommitted and untracked files, which a CI clone has
       # none of.
-      - if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch -q --unshallow origin; fi
+      - scripts/ci-fetch.sh origin
       - task gitleaks
 
   go-test:

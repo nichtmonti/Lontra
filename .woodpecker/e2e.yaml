@@ -64,6 +64,10 @@ steps:
       - *pnpm_cache
       - *go_build_cache
     commands:
+      # The previous release's tag, and the history that finds it, for the
+      # upgrade harness ([D-343]): a push's clone has neither. First, so a
+      # Codeberg that does not answer fails before the suites, not after.
+      - scripts/ci-fetch.sh --tags origin
       - *task_env
       - go -C tools/task install tool
       - task build-app
@@ -143,10 +147,6 @@ steps:
       - *prev_release_cache
     commands:
       - *task_env
-      # The previous release's tag, and the history that finds it, for the
-      # upgrade harness ([D-343]): a push's clone has neither.
-      - if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch -q --unshallow origin; fi
-      - git fetch -q --tags origin
       - task e2e:upgrade
 
   # Go coverage ([D-203]): the backend suite (go.yaml's run, mostly from the
