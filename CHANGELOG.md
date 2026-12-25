@@ -6,7 +6,7 @@ Every release tag sits on main, on the commit that adds its entry here (`docs(re
 
 Changes land under **Unreleased** in the commit that makes them; the release commit turns that heading into the version's.
 
-## Unreleased
+## v0.21.0: a calmer shopping view, and notes and pack sizes as you type (2026-12)
 
 **For operators.** Nothing to do before upgrading.
 
